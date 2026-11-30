@@ -4,8 +4,8 @@ Contributors: qriouslad
 Donate link: https://bowo.io/asenha-sp-rdm  
 Tags: enhancements, tweaks, optimizations, tools  
 Requires at least: 4.6  
-Tested up to: 7.1.5  
-Stable tag: 9.4.0  
+Tested up to: 7.2  
+Stable tag: 9.5.0  
 Requires PHP: 5.6  
 License: GPLv2 or later  
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
@@ -42,8 +42,8 @@ _"ASE is an amazing plugin! **Time and money saver**. Thank you!"_ ~[Iulian Baci
 
 ### FEATURES & MODULES
 
-**81 modules** in total:  
-**63 free modules** (35 has Pro features) | **18 Pro modules**
+**82 modules** in total:  
+**63 free modules** (35 has Pro features) | **19 Pro modules**
 
 [**See all features >>**](https://www.wpase.com/features/)
 
@@ -72,6 +72,7 @@ _"ASE is an amazing plugin! **Time and money saver**. Thank you!"_ ~[Iulian Baci
 * **Hide Admin Notices**. Move notices into a panel in the admin bar. [ASE Pro](https://www.wpase.com/rdme-to-web) can hide them entirely for non-admins.
 * **Disable Dashboard Widgets**. Disable some or all dashboard widgets.
 * **Hide Admin Bar**. Hide on the frontend for some or all roles. [ASE Pro](https://www.wpase.com/rdme-to-web) adds backend hiding and a toggleable frontend admin bar.
+* **[[ASE Pro](https://www.wpase.com/rdme-to-web)] Dashboard Access Control**. Control which user role(s) can access the dashboard (wp-admin).
 * **[[ASE Pro](https://www.wpase.com/rdme-to-web)] Admin Logo**. Show a custom logo in the admin bar or admin menu.
 * **Wider Admin Menu**. Up to 300px wide.
 * **Admin Menu Editor / Organizer**. Reorder, rename or hide admin menu items. [ASE Pro](https://www.wpase.com/rdme-to-web) adds per-role hiding, custom menu and submenu items, submenu reordering, parent-to-submenu repositioning and access overrides.
@@ -211,34 +212,38 @@ ASE does not officially support multisite. Please use at your own risk. That sai
 
 ## Changelog
 
-**Admin and Site Enhancements (ASE) v1.0.0** was released on October 17, 2022. Since then, there have been **94 _major_ releases** (e.g. 1.1.0 ) and **215 _minor_ releases** (e.g. 4.9.1), for a **total of 309 releases**.
+**Admin and Site Enhancements (ASE) v1.0.0** was released on October 17, 2022. Since then, there have been **95 _major_ releases** (e.g. 1.1.0 ) and **215 _minor_ releases** (e.g. 4.9.1), for a **total of 310 releases**.
 
 Each **_major release_** usually corresponds with the addition of one new module/feature. Each module/feature usually is the equivalent of one (or more) single-purpose plugin. Each **_minor release_** usually contain one or more bugfix or improvements to existing modules/features.
 
 [**Upgrade to ASE Pro**](https://www.wpase.com/chnlg-to-web). **Currently on YEAR END SALE, 20% discount on new license and license upgrade**. Lifetime Deal (LTD) available.
 
-### 9.4.0 (unreleased) - ASE Free and Pro
+### 9.5.0 (2026.11.30) - ASE Free and Pro
 
-* **[ADDED in Free and Pro] Utilities >> User Role Manager**: Create, edit, clone and delete user roles and manage capabilities from Users >> Roles, with essentials-first editing, capabilities grouped by area, batch select / deselect and lockout protection. **[ADDED in Pro]**: the All capabilities view (explicit deny, filters and batch actions), adding custom capabilities, two-role compare, undo history with snapshots, per-user capability overrides, bulk actions, permissions audit, roles JSON export / import (in Enhancements >> Export | Import), and a migration wizard for User Role Editor, Members, PublishPress Capabilities and WPFront User Role Editor.
+* **[SECURITY FIX in Free and Pro] Utilities >> Password Protection & Maintenance Mode**: the Novamira OAuth discovery exception now matches exact paths only, and no longer applies to REST, AJAX or XML-RPC requests. This closes an unauthenticated access bypass. Props to [Mateusz Bedzinski](https://mbedzinski.pl/) and Attila K. for responsibly disclosing this.
 
-* **[IMPROVED in Free and Pro] Disable Components >> Disable Smaller Components**: added an option to disable the [random content redirect](https://make.wordpress.org/core/2026/11/05/your-content-is-going-to-get-more-random/) (the /random/ URL) introduced in WordPress 7.2. Props to Ed H. for prompting this improvement.
+* **[FIXED and IMPROVED in Free and Pro] Content Management >> Content Order**: Fix Content Order for ACF, and add a separate Order submenu for field groups, post types, taxonomies, and options pages. Props to Dominik R. for prompting this improvement.
 
-* **[FIXED in Free and Pro] Change Login URL / CAPTCHA Protection**: Change Login URL now recognizes logins from the Elementor Pro Login widget on any page and CAPTCHA Protection now adds the selected CAPTCHA (ALTCHA, reCAPTCHA or Turnstile) to the widget when the "Login form" location is enabled. Props to Nils L. for reporting the issue in great detail and facilitating the troubleshooting process.
+* **[IMPROVED in Free and Pro] Security >> Limit Login Attempts**: a successful login no longer resets the failed-login counter for the whole IP address. It only clears failures for the account that logged in, so a user with any account can't use it to keep guessing another account's password. Props to [Mateusz Bedzinski](https://mbedzinski.pl/) for prompting this.
 
-* **[FIXED in Free and Pro] Log In/Out & Register >> Change Login URL**: hardened REST API detection to prevent skippage of the custom login URL checks, and hid the custom login slug in login, lost-password and register links on wp-login.php and wp-admin for visitors who haven't opened the custom login URL. Props to Kim v.D. for reporting the issue in detail.
+* **[IMPROVED in Free and Pro] Translation**: Bundled translations now take priority over WordPress.org language packs, which remains as fallback for when there are no bundled translation for a particular language.
 
-* **[IMPROVED in Pro] Utilities >> Site Backup and Migration**: New "Site Backup and Migration" section under "Export | Import" in ASE settings to copy backup templates, remote locations and policies to another site. Props to Uli L. for prompting this improvement.
+* **[FIXED in Free and Pro] Internationalization**: Make hardcoded strings translatable in Custom Content Types, Code Snippets Manager, Form Builder, Local User Avatar, Multiple User Roles, Media Replacement, Image Sizes Panel, Content Order, Image Upload Control and Site Backup logs. Props to Catalin T. for reporting the issue.
 
-* **[IMPROVED in Pro] Content Management >> Custom Content Types >> Custom Post Types**. Props to Stijn V. for prompting the following improvements:
-  * Menu icon preview now works when copy pasting a custom `data:image/svg+xml;base64` value, i.e. using an icon not part of the preset icons.
-  * The Frntend tab now are in sync between the create and edit screens regarding field visibility, i.e. which field shows up on page load when other field is checked/shown.
+* **[ADDED in Pro] Admin Interface >> Dashboard Access Control**: Added a module to control which user role(s) can access the dashboard (wp-admin). Administrators will always have access.
 
-* **[FIXED in Pro] Admin Interface >> Admin Menu Organizer**: Custom menu items added via "Add Menu or Separator" now save again on sites where they silently disappeared after saving. Props to Kristopher H. for reporting the issue in detail.
+* **[IMPROVED in Pro] Content Management >> Media Categories**: 
+  * Added category selector in "Add Media File" screen to enable direct upload to the selected category.
+  * Drag-and-dropping media files from one category to another will now reassign the category, i.e. unassign the old/source category and assign the new/destination category.
+  * Added integration with the Bricks builder's Media Browser (Bricks v2.4+). Media categories now show up as folders in the Media Browser, where you can filter by category, upload into a category, move media files between categories and create, rename, nest or delete categories.
+
+* **[FIXED in Pro] Utilities >> Site Backup and Migration**: 
+  * fixed media being left out of backups on sites that use the UPLOADS constant to keep uploads outside wp-content. Props to Andy D. for prompting this fix.
 
 * **[TRANSLATION in Free and Pro]** ASE is now being translated into [41 languages](https://translate.wpase.com/):
   * **Added new/improved translation** for:
-    * ASE Free: Updated Turkish, Spanish (Spain), Slovak, Serbian, Portuguese (Brazil), Polish, Norwegian, German (Formal), Galician, Dutch (Netherlands).
-    * ASE Pro: Updated Portuguese (Brazil), Norwegian.
+    * ASE Free: Updated Turkish, Spanish (Spain), Slovak, Serbian, Romanian, Portuguese (Brazil), Polish, Norwegian, Dutch (Netherlands), Galician, Indonesian.
+    * ASE Pro: Updated Norwegian, Indonesian, Romanian.
   * **More strings have been internationalized**. @Translators, please visit the respective project pages for the Free and Pro versions to translate the new strings, if you havent' done so already.
   * **Interested to help translate or improve the translation?** Please go to [https://translate.wpase.com](https://translate.wpase.com) for more info.
   * **[Chinese (China)](https://translate.wordpress.org/locale/zh-cn/default/wp-plugins/admin-site-enhancements/)**: ASE Free and Pro (completed). Props to [@bricksvip](https://profiles.wordpress.org/bricksvip/) et al. Current status: [39 strings untranslated](https://translate.wordpress.org/projects/wp-plugins/admin-site-enhancements/stable/zh-cn/default/?filters%5Bstatus%5D=untranslated).

@@ -1527,7 +1527,7 @@ function asenha_admin_scripts(  $hook_suffix  ) {
 function asenha_block_editor_scripts() {
     // Front-end block editors (e.g. forum / membership plugins) may fire
     // enqueue_block_editor_assets outside wp-admin, where the screen API is not loaded.
-    if ( ! is_admin() || ! function_exists( 'get_current_screen' ) ) {
+    if ( !is_admin() || !function_exists( 'get_current_screen' ) ) {
         return;
     }
     $current_screen = get_current_screen();

@@ -19,6 +19,14 @@ class Limit_Login_Attempts {
     const FAILED_LOGINS_VARCHAR_MAX = 255;
 
     /**
+     * Value of the info column when failures for more than one username were
+     * recorded for the same IP. Such a row is not cleared by a successful login.
+     *
+     * @since 9.3.4
+     */
+    const INFO_MULTIPLE_USERNAMES = 'multiple_usernames';
+
+    /**
      * Ensure failed logins log table schema is up to date.
      *
      * @since 9.0.2
@@ -451,6 +459,10 @@ class Limit_Login_Attempts {
         // single statement. The UNIQUE (ip_address) index serializes concurrent requests
         // on a row lock, so each failed attempt increments the counter exactly once.
         // This closes the read-modify-write race that let parallel requests bypass lockout.
+        // The info assignment marks the row when this failure is for a different username
+        // than the previous one, so clear_failed_login_log() can tell that the IP also
+        // tried other accounts. It must come before the username assignment: MySQL
+        // evaluates the assignments left to right, using values already updated.
         // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
         $db_result = $wpdb->query(
             $wpdb->prepare(
@@ -458,6 +470,7 @@ class Limit_Login_Attempts {
                     ( ip_address, username, fail_count, lockout_count, request_uri, unixtime, datetime_wp, info )
                 VALUES ( %s, %s, 1, 0, %s, %d, %s, '' )
                 ON DUPLICATE KEY UPDATE
+                    info        = CASE WHEN username = VALUES( username ) THEN info ELSE %s END,
                     username    = VALUES( username ),
                     fail_count  = fail_count + 1,
                     request_uri = VALUES( request_uri ),
@@ -467,7 +480,8 @@ class Limit_Login_Attempts {
                 $username,
                 $request_uri,
                 $unixtime,
-                $datetime_wp
+                $datetime_wp,
+                self::INFO_MULTIPLE_USERNAMES
             )
         );
 
@@ -508,27 +522,82 @@ class Limit_Login_Attempts {
         }
     }
 
-    /** 
-     * Clear failed login attempts log after successful login
+    /**
+     * Clear the failed login attempts log of the current IP after a successful login.
+     *
+     * The log has one row per IP. The row is cleared only when every failure recorded
+     * on it was for the account that just logged in (by username or email). If the IP
+     * also failed for another account, the row is kept: otherwise anyone with an
+     * account, e.g. a Subscriber, could reset the counter between guesses against
+     * another account's password.
      *
      * @since 2.5.0
+     * @since 9.3.4 Only clears the row of the account that logged in.
+     * @param string       $user_login Username of the user who logged in.
+     * @param WP_User|null $user       The user who logged in.
      */
-    public function clear_failed_login_log() {
+    public function clear_failed_login_log( $user_login = '', $user = null ) {
         global $wpdb, $asenha_limit_login;
+
+        if ( ! $user instanceof \WP_User ) {
+            $user = ( '' !== (string) $user_login ) ? get_user_by( 'login', $user_login ) : false;
+        }
+
+        if ( ! $user instanceof \WP_User ) {
+            return;
+        }
 
         $table_name = $wpdb->prefix . 'asenha_failed_logins';
         $ip_address = isset( $asenha_limit_login['ip_address'] ) ? $asenha_limit_login['ip_address'] : '';
 
+        if ( '' === $ip_address ) {
+            return;
+        }
+
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+        $row = $wpdb->get_row(
+            $wpdb->prepare( "SELECT username, info FROM `{$table_name}` WHERE `ip_address` = %s", $ip_address ),
+            ARRAY_A
+        );
+
+        if ( empty( $row ) ) {
+            return;
+        }
+
+        // Failures for other accounts were recorded for this IP. Keep counting them.
+        if ( isset( $row['info'] ) && self::INFO_MULTIPLE_USERNAMES === $row['info'] ) {
+            return;
+        }
+
+        $logged_username = $this->normalize_failed_login_username( isset( $row['username'] ) ? $row['username'] : '' );
+        $own_usernames   = array(
+            $this->normalize_failed_login_username( $user->user_login ),
+            $this->normalize_failed_login_username( $user->user_email ),
+        );
+
+        if ( '' === $logged_username || ! in_array( $logged_username, $own_usernames, true ) ) {
+            return;
+        }
+
         // Remove the DB log entry for the current IP address.
-
-        $where = array( 'ip_address' => $ip_address );
-        $where_format = array( '%s' );
-
         $wpdb->delete(
             $table_name,
-            $where,
-            $where_format
+            array( 'ip_address' => $ip_address ),
+            array( '%s' )
         );
+    }
+
+    /**
+     * Normalize a username or email for comparison with the failed logins log.
+     *
+     * @since 9.3.4
+     * @param string $value Username or email.
+     * @return string
+     */
+    private function normalize_failed_login_username( $value ) {
+        $value = $this->truncate_failed_login_db_string( $value );
+
+        return function_exists( 'mb_strtolower' ) ? mb_strtolower( $value ) : strtolower( $value );
     }
 
     /**

@@ -42,7 +42,7 @@ use WP_User;
  */
 class Timber
 {
-    public const VERSION = '2.5.1'; // x-release-please-version
+    public const VERSION = '2.5.2'; // x-release-please-version
 
     /**
      * Minimum WordPress version Timber is tested against.
@@ -200,6 +200,18 @@ class Timber
         // ⚠️ Don't filter imported data if the current post ID is not the preview post ID.
         // You might alter every `Timber::get_post()`!
         if ($current_post_id !== $preview_post_id) {
+            return $data;
+        }
+
+        if (
+            !isset($_GET['preview_nonce'])
+            || !\is_string($_GET['preview_nonce'])
+            || !\wp_verify_nonce($_GET['preview_nonce'], 'post_preview_' . $preview_post_id)
+        ) {
+            return $data;
+        }
+
+        if (!\current_user_can('edit_post', $preview_post_id)) {
             return $data;
         }
 
