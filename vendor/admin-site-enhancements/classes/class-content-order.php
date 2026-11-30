@@ -46,6 +46,328 @@ class Content_Order {
      */
     private $orderby_menu_order_settings = null;
 
+    /**
+     * ACF post types that share the single ACF top-level admin menu.
+     *
+     * acf-field is intentionally excluded. It has no list screen, and ordering it
+     * would rewrite each field's menu_order inside its field group.
+     *
+     * @since 9.4.1
+     *
+     * @return string[] Post type slugs.
+     */
+    private function get_acf_shared_menu_post_types() {
+        return array(
+            'acf-field-group',
+            'acf-post-type',
+            'acf-taxonomy',
+            'acf-ui-options-page'
+        );
+    }
+
+    /**
+     * Register the Order submenu for one enabled post type.
+     *
+     * @since 9.4.1
+     *
+     * @param string $post_type_slug   Post type slug.
+     * @param object $post_type_object Post type object.
+     */
+    private function register_order_submenu_for_post_type( $post_type_slug, $post_type_object ) {
+        if ( 'acf-field' === $post_type_slug ) {
+            return;
+        }
+        $post_type_name_plural = $post_type_object->labels->name;
+        $menu_slug = 'custom-order-' . $post_type_slug;
+        if ( 'post' === $post_type_slug ) {
+            $this->add_order_submenu_page(
+                'edit.php',
+                'post',
+                $post_type_name_plural . ' Order',
+                __( 'Order', 'admin-site-enhancements' ),
+                'custom-order-posts'
+            );
+            return;
+        }
+        if ( 'attachment' === $post_type_slug ) {
+            $this->add_order_submenu_page(
+                'upload.php',
+                'attachment',
+                $post_type_name_plural . ' Order',
+                __( 'Order', 'admin-site-enhancements' ),
+                'custom-order-attachments'
+            );
+            return;
+        }
+        if ( 'sfwd-courses' === $post_type_slug ) {
+            $page_title = $post_type_name_plural . ' ' . __( 'Order', 'admin-site-enhancements' );
+            // Visible item under the LearnDash menu. admin_init redirects it to the edit.php screen.
+            $this->add_order_submenu_page(
+                'learndash-lms',
+                $post_type_slug,
+                $page_title,
+                $page_title,
+                $menu_slug
+            );
+            // Functional screen at edit.php?post_type=sfwd-courses&page=custom-order-sfwd-courses.
+            $this->add_order_submenu_page(
+                'edit.php?post_type=' . $post_type_slug,
+                $post_type_slug,
+                $page_title,
+                $page_title,
+                $menu_slug
+            );
+            return;
+        }
+        if ( in_array( $post_type_slug, $this->get_acf_shared_menu_post_types(), true ) ) {
+            $this->register_acf_order_submenu( $post_type_slug, $post_type_name_plural );
+            return;
+        }
+        $this->add_order_submenu_page(
+            'edit.php?post_type=' . $post_type_slug,
+            $post_type_slug,
+            $post_type_name_plural . ' Order',
+            __( 'Order', 'admin-site-enhancements' ),
+            $menu_slug
+        );
+    }
+
+    /**
+     * Add one labeled Order item to the shared ACF menu.
+     *
+     * The parent slug is always the ACF menu. The page slug identifies which type is ordered.
+     *
+     * @since 9.4.1
+     *
+     * @param string $post_type_slug         Post type slug.
+     * @param string $post_type_name_plural  Plural label, already translated by the post type.
+     */
+    private function register_acf_order_submenu( $post_type_slug, $post_type_name_plural ) {
+        $parent_slug = 'edit.php?post_type=acf-field-group';
+        $menu_slug = 'custom-order-' . $post_type_slug;
+        /* translators: %s: plural post type label, e.g. Field Groups. */
+        $order_title = sprintf( __( 'Order %s', 'admin-site-enhancements' ), $post_type_name_plural );
+        $this->add_order_submenu_page(
+            $parent_slug,
+            $post_type_slug,
+            $order_title,
+            $order_title,
+            $menu_slug
+        );
+        $this->place_acf_order_submenu_after_list( $parent_slug, 'edit.php?post_type=' . $post_type_slug, $menu_slug );
+    }
+
+    /**
+     * Add an Order admin page and alias every hook name WordPress may look up for it.
+     *
+     * @since 9.4.1
+     *
+     * @param string $parent_slug    Parent menu slug.
+     * @param string $post_type_slug Post type the screen orders.
+     * @param string $page_title     Page title.
+     * @param string $menu_title     Menu title.
+     * @param string $menu_slug      Page slug.
+     */
+    private function add_order_submenu_page(
+        $parent_slug,
+        $post_type_slug,
+        $page_title,
+        $menu_title,
+        $menu_slug
+    ) {
+        if ( 'edit.php' === $parent_slug && 'custom-order-posts' === $menu_slug ) {
+            $hook_suffix = add_posts_page(
+                $page_title,
+                $menu_title,
+                'edit_others_posts',
+                $menu_slug,
+                [$this, 'custom_order_page_output']
+            );
+        } elseif ( 'upload.php' === $parent_slug && 'custom-order-attachments' === $menu_slug ) {
+            $hook_suffix = add_media_page(
+                $page_title,
+                $menu_title,
+                'edit_others_posts',
+                $menu_slug,
+                [$this, 'custom_order_page_output']
+            );
+        } else {
+            $hook_suffix = add_submenu_page(
+                $parent_slug,
+                $page_title,
+                $menu_title,
+                'edit_others_posts',
+                $menu_slug,
+                [$this, 'custom_order_page_output'],
+                9999
+            );
+        }
+        if ( !is_string( $hook_suffix ) || '' === $hook_suffix ) {
+            return;
+        }
+        $this->alias_content_order_page_hooks(
+            $hook_suffix,
+            $parent_slug,
+            $post_type_slug,
+            $menu_slug
+        );
+    }
+
+    /**
+     * Attach the Order screen callback to every hook prefix WordPress might resolve.
+     *
+     * Registration and lookup can disagree when a parent menu is created during admin_menu
+     * (ACF sets the prefix to "acf") or when a list URL is a submenu of another menu.
+     *
+     * @since 9.4.1
+     *
+     * @param string $hook_suffix     Hook returned by add_submenu_page().
+     * @param string $parent_slug     Parent menu slug used at registration.
+     * @param string $post_type_slug  Post type the screen orders.
+     * @param string $menu_slug       Page slug.
+     */
+    private function alias_content_order_page_hooks(
+        $hook_suffix,
+        $parent_slug,
+        $post_type_slug,
+        $menu_slug
+    ) {
+        global $admin_page_hooks, $_registered_pages;
+        $menu_slug_hook = preg_replace( '!\\.php!', '', $menu_slug );
+        $prefixes = array('admin');
+        if ( is_string( $post_type_slug ) && '' !== $post_type_slug ) {
+            $prefixes[] = sanitize_title( $post_type_slug );
+        }
+        if ( isset( $admin_page_hooks[$parent_slug] ) && is_string( $admin_page_hooks[$parent_slug] ) && '' !== $admin_page_hooks[$parent_slug] ) {
+            $prefixes[] = $admin_page_hooks[$parent_slug];
+        }
+        if ( is_string( $hook_suffix ) && false !== strpos( $hook_suffix, '_page_' ) ) {
+            $prefixes[] = substr( $hook_suffix, 0, strpos( $hook_suffix, '_page_' ) );
+        }
+        // List-table Order buttons use edit.php?post_type={type}, which WordPress resolves to the ACF menu.
+        if ( in_array( $post_type_slug, $this->get_acf_shared_menu_post_types(), true ) ) {
+            $acf_parent = 'edit.php?post_type=acf-field-group';
+            if ( isset( $admin_page_hooks[$acf_parent] ) && is_string( $admin_page_hooks[$acf_parent] ) && '' !== $admin_page_hooks[$acf_parent] ) {
+                $prefixes[] = $admin_page_hooks[$acf_parent];
+            } else {
+                $prefixes[] = 'acf';
+            }
+        }
+        $prefixes = array_unique( array_filter( $prefixes ) );
+        foreach ( $prefixes as $prefix ) {
+            $alias_hook = $prefix . '_page_' . $menu_slug_hook;
+            if ( !has_action( $alias_hook, [$this, 'custom_order_page_output'] ) ) {
+                add_action( $alias_hook, [$this, 'custom_order_page_output'] );
+            }
+            $_registered_pages[$alias_hook] = true;
+            add_action( 'admin_print_styles-' . $alias_hook, [$this, 'enqueue_content_order_styles'] );
+            add_action( 'admin_print_scripts-' . $alias_hook, [$this, 'enqueue_content_order_scripts'] );
+            if ( in_array( $post_type_slug, $this->get_acf_shared_menu_post_types(), true ) ) {
+                add_action( 'load-' . $alias_hook, [$this, 'prepare_acf_order_screen'] );
+            }
+        }
+    }
+
+    /**
+     * Set the ACF Order screen title before the admin header is printed.
+     *
+     * List-table Order buttons use edit.php?post_type={type}, and WordPress then
+     * cannot match the submenu title because every ACF Order item is registered
+     * on the shared ACF menu.
+     *
+     * @since 9.4.1
+     */
+    public function prepare_acf_order_screen() {
+        $post_type_slug = $this->get_acf_order_post_type_from_request();
+        if ( '' === $post_type_slug ) {
+            return;
+        }
+        $post_type_object = get_post_type_object( $post_type_slug );
+        if ( !is_object( $post_type_object ) || empty( $post_type_object->labels->name ) ) {
+            return;
+        }
+        global $title, $submenu_file;
+        /* translators: %s: plural post type label, e.g. Field Groups. */
+        $title = sprintf( __( 'Order %s', 'admin-site-enhancements' ), $post_type_object->labels->name );
+        $submenu_file = 'custom-order-' . $post_type_slug;
+    }
+
+    /**
+     * Move an ACF Order submenu so it sits directly after that type's list item.
+     *
+     * Leaves the item where add_submenu_page() appended it when the list entry is missing.
+     *
+     * @since 9.4.1
+     *
+     * @param string $parent_slug Parent menu slug.
+     * @param string $list_slug   Existing submenu slug for the type's list screen.
+     * @param string $menu_slug   Order page slug to move.
+     */
+    private function place_acf_order_submenu_after_list( $parent_slug, $list_slug, $menu_slug ) {
+        global $submenu;
+        if ( empty( $submenu[$parent_slug] ) || !is_array( $submenu[$parent_slug] ) ) {
+            return;
+        }
+        $items = array_values( $submenu[$parent_slug] );
+        $order_item = null;
+        $order_index = null;
+        $list_index = null;
+        foreach ( $items as $index => $item ) {
+            if ( !isset( $item[2] ) ) {
+                continue;
+            }
+            if ( $menu_slug === $item[2] ) {
+                $order_item = $item;
+                $order_index = $index;
+            }
+            if ( null === $list_index && $list_slug === $item[2] ) {
+                $list_index = $index;
+            }
+        }
+        if ( null === $order_item || null === $list_index || $order_index === $list_index + 1 ) {
+            return;
+        }
+        array_splice( $items, $order_index, 1 );
+        if ( $list_index > $order_index ) {
+            $list_index--;
+        }
+        array_splice(
+            $items,
+            $list_index + 1,
+            0,
+            array($order_item)
+        );
+        $submenu[$parent_slug] = $items;
+    }
+
+    /**
+     * Post type ordered by the current ACF Order screen, taken from the page slug.
+     *
+     * Every ACF Order item is registered on the ACF menu, so get_admin_page_parent()
+     * reports acf-field-group for all of them.
+     *
+     * @since 9.4.1
+     *
+     * @return string Post type slug, or an empty string when this is not an ACF Order screen.
+     */
+    private function get_acf_order_post_type_from_request() {
+        if ( !isset( $_GET['page'] ) ) {
+            // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+            return '';
+        }
+        $page = sanitize_key( wp_unslash( $_GET['page'] ) );
+        // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+        $prefix = 'custom-order-';
+        if ( 0 !== strpos( $page, $prefix ) ) {
+            return '';
+        }
+        $candidate = substr( $page, strlen( $prefix ) );
+        if ( in_array( $candidate, $this->get_acf_shared_menu_post_types(), true ) && post_type_exists( $candidate ) ) {
+            return $candidate;
+        }
+        return '';
+    }
+
     /** 
      * Add "Custom Order" sub-menu for post types
      * 
@@ -60,78 +382,7 @@ class Content_Order {
                 if ( $is_custom_order_enabled ) {
                     $post_type_object = get_post_type_object( $post_type_slug );
                     if ( is_object( $post_type_object ) && property_exists( $post_type_object, 'labels' ) ) {
-                        $post_type_name_plural = $post_type_object->labels->name;
-                        if ( 'post' == $post_type_slug ) {
-                            $hook_suffix = add_posts_page(
-                                $post_type_name_plural . ' Order',
-                                // Page title
-                                __( 'Order', 'admin-site-enhancements' ),
-                                // Menu title
-                                'edit_others_posts',
-                                // Capability required
-                                'custom-order-posts',
-                                // Menu and page slug
-                                [$this, 'custom_order_page_output']
-                            );
-                        } else {
-                            if ( 'sfwd-courses' == $post_type_slug ) {
-                                // LearnDash LMS Courses
-                                // Add 'Order' submenu item under LearnDash menu
-                                // Linked URL will be /wp-admin/admin.php?page=custom-order-sfwd-courses
-                                // We will add a redirect to the correct URL via $this->maybe_perform_menu_link_redirects() hooked in admin_init
-                                $hook_suffix = add_submenu_page(
-                                    'learndash-lms',
-                                    // Parent (menu) slug. Ref: https://developer.wordpress.org/reference/functions/add_submenu_page/#comment-1404
-                                    $post_type_name_plural . ' ' . __( 'Order', 'admin-site-enhancements' ),
-                                    // Page title
-                                    $post_type_name_plural . ' ' . __( 'Order', 'admin-site-enhancements' ),
-                                    // Menu title
-                                    'edit_others_posts',
-                                    // Capability required
-                                    'custom-order-' . $post_type_slug,
-                                    // Menu and page slug
-                                    [$this, 'custom_order_page_output'],
-                                    // Callback function that outputs page content
-                                    9999
-                                );
-                                // Add the actual, functional 'Order' submenu page at /edit.php?post_type=sfwd-courses&page=custom-order-sfwd-courses
-                                // We will redirect to this URL from /wp-admin/admin.php?page=custom-order-sfwd-courses created above using $this->maybe_perform_menu_link_redirects() hooked in admin_init
-                                $hook_suffix = add_submenu_page(
-                                    'edit.php?post_type=' . $post_type_slug,
-                                    // Parent (menu) slug. Ref: https://developer.wordpress.org/reference/functions/add_submenu_page/#comment-1404
-                                    //                                 'learndash-lms', // Parent (menu) slug. Ref: https://developer.wordpress.org/reference/functions/add_submenu_page/#comment-1404
-                                    $post_type_name_plural . ' ' . __( 'Order', 'admin-site-enhancements' ),
-                                    // Page title
-                                    $post_type_name_plural . ' ' . __( 'Order', 'admin-site-enhancements' ),
-                                    // Menu title
-                                    'edit_others_posts',
-                                    // Capability required
-                                    'custom-order-' . $post_type_slug,
-                                    // Menu and page slug
-                                    [$this, 'custom_order_page_output'],
-                                    // Callback function that outputs page content
-                                    9999
-                                );
-                            } else {
-                                $hook_suffix = add_submenu_page(
-                                    'edit.php?post_type=' . $post_type_slug,
-                                    // Parent (menu) slug. Ref: https://developer.wordpress.org/reference/functions/add_submenu_page/#comment-1404
-                                    $post_type_name_plural . ' Order',
-                                    // Page title
-                                    __( 'Order', 'admin-site-enhancements' ),
-                                    // Menu title
-                                    'edit_others_posts',
-                                    // Capability required
-                                    'custom-order-' . $post_type_slug,
-                                    // Menu and page slug
-                                    [$this, 'custom_order_page_output'],
-                                    // Callback function that outputs page content
-                                    9999
-                                );
-                            }
-                        }
-                        add_action( 'admin_print_styles-' . $hook_suffix, [$this, 'enqueue_content_order_styles'] );
-                        add_action( 'admin_print_scripts-' . $hook_suffix, [$this, 'enqueue_content_order_scripts'] );
+                        $this->register_order_submenu_for_post_type( $post_type_slug, $post_type_object );
                     }
                 }
             }
@@ -241,6 +492,11 @@ class Content_Order {
             $post_status = array('inherit', 'private');
         } else {
             $post_type_slug = str_replace( 'edit.php?post_type=', '', $parent_slug );
+        }
+        // ACF Order items all live on the ACF menu, so the parent slug is acf-field-group for every type.
+        $acf_order_post_type = $this->get_acf_order_post_type_from_request();
+        if ( '' !== $acf_order_post_type ) {
+            $post_type_slug = $acf_order_post_type;
         }
         // Pro-only: featured image thumbnails are rendered only when explicitly enabled via query arg.
         $this->show_featured_thumbnails = false;

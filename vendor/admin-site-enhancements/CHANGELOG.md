@@ -1,10 +1,37 @@
 ## Changelog
 
-**Admin and Site Enhancements (ASE) v1.0.0** was released on October 17, 2022. Since then, there have been **94 _major_ releases** (e.g. 1.1.0 ) and **215 _minor_ releases** (e.g. 4.9.1), for a **total of 309 releases**.
+**Admin and Site Enhancements (ASE) v1.0.0** was released on October 17, 2022. Since then, there have been **95 _major_ releases** (e.g. 1.1.0 ) and **215 _minor_ releases** (e.g. 4.9.1), for a **total of 310 releases**.
 
 Each **_major release_** usually corresponds with the addition of one new module/feature. Each module/feature usually is the equivalent of one (or more) single-purpose plugin. Each **_minor release_** usually contain one or more bugfix or improvements to existing modules/features.
 
 [**Upgrade to ASE Pro**](https://www.wpase.com/chnlg-to-web). **Currently on YEAR END SALE, 20% discount on new license and license upgrade**. Lifetime Deal (LTD) available.
+
+### 9.5.0 (2026.11.30) - ASE Free and Pro
+
+* **[SECURITY FIX in Free and Pro] Utilities >> Password Protection & Maintenance Mode**: the Novamira OAuth discovery exception now matches exact paths only, and no longer applies to REST, AJAX or XML-RPC requests. This closes an unauthenticated access bypass. Props to [Mateusz Bedzinski](https://mbedzinski.pl/) and Attila K. for responsibly disclosing this.
+
+* **[FIXED and IMPROVED in Free and Pro] Content Management >> Content Order**: Fix Content Order for ACF, and add a separate Order submenu for field groups, post types, taxonomies, and options pages. Props to Dominik R. for prompting this improvement.
+
+* **[IMPROVED in Free and Pro] Security >> Limit Login Attempts**: a successful login no longer resets the failed-login counter for the whole IP address. It only clears failures for the account that logged in, so a user with any account can't use it to keep guessing another account's password. Props to [Mateusz Bedzinski](https://mbedzinski.pl/) for prompting this.
+
+* **[IMPROVED in Free and Pro] Translation**: Bundled translations now take priority over WordPress.org language packs, which remains as fallback for when there are no bundled translation for a particular language.
+
+* **[FIXED in Free and Pro] Internationalization**: Make hardcoded strings translatable in Custom Content Types, Code Snippets Manager, Form Builder, Local User Avatar, Multiple User Roles, Media Replacement, Image Sizes Panel, Content Order, Image Upload Control and Site Backup logs. Props to Catalin T. for reporting the issue.
+
+* **[ADDED in Pro] Admin Interface >> Dashboard Access Control**: Added a module to control which user role(s) can access the dashboard (wp-admin). Administrators will always have access.
+
+* **[IMPROVED in Pro] Content Management >> Media Categories**: 
+  * Added category selector in "Add Media File" screen to enable direct upload to the selected category.
+  * Drag-and-dropping media files from one category to another will now reassign the category, i.e. unassign the old/source category and assign the new/destination category.
+  * Added integration with the Bricks builder's Media Browser (Bricks v2.4+). Media categories now show up as folders in the Media Browser, where you can filter by category, upload into a category, move media files between categories and create, rename, nest or delete categories.
+
+* **[FIXED in Pro] Utilities >> Site Backup and Migration**: 
+  * fixed media being left out of backups on sites that use the UPLOADS constant to keep uploads outside wp-content. Props to Andy D. for prompting this fix.
+
+* **[TRANSLATION in Free and Pro]** ASE is now being translated into [41 languages](https://translate.wpase.com/):
+  * **Added new/improved translation** for:
+    * ASE Free: Updated Turkish, Spanish (Spain), Slovak, Serbian, Romanian, Portuguese (Brazil), Polish, Norwegian, Dutch (Netherlands), Galician, Indonesian.
+    * ASE Pro: Updated Norwegian, Indonesian, Romanian.
 
 ### 9.4.0 (unreleased) - ASE Free and Pro
 
@@ -21,8 +48,6 @@ Each **_major release_** usually corresponds with the addition of one new module
 * **[IMPROVED in Pro] Content Management >> Custom Content Types >> Custom Post Types**. Props to Stijn V. for prompting the following improvements:
   * Menu icon preview now works when copy pasting a custom `data:image/svg+xml;base64` value, i.e. using an icon not part of the preset icons.
   * The Frntend tab now are in sync between the create and edit screens regarding field visibility, i.e. which field shows up on page load when other field is checked/shown.
-
-* **[FIXED in Pro] Admin Interface >> Admin Menu Organizer**: Custom menu items added via "Add Menu or Separator" now save again on sites where they silently disappeared after saving. Props to Kristopher H. for reporting the issue in detail.
 
 * **[TRANSLATION in Free and Pro]** ASE is now being translated into [41 languages](https://translate.wpase.com/):
   * **Added new/improved translation** for:

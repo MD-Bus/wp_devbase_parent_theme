@@ -2,14 +2,14 @@
 # This file is distributed under the GPL-2.0+.
 msgid ""
 msgstr ""
-"Project-Id-Version: Admin and Site Enhancements (ASE) 9.4.0\n"
+"Project-Id-Version: Admin and Site Enhancements (ASE) 9.5.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/admin-site-enhancements\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-11-20T02:15:41+00:00\n"
+"POT-Creation-Date: 2026-11-30T06:09:11+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: admin-site-enhancements\n"
@@ -120,8 +120,8 @@ msgstr ""
 
 #: classes/class-change-login-url.php:1106
 #: classes/class-change-login-url.php:1111
-#: classes/class-limit-login-attempts.php:337
-#: classes/class-limit-login-attempts.php:403
+#: classes/class-limit-login-attempts.php:345
+#: classes/class-limit-login-attempts.php:411
 msgid "Error:"
 msgstr ""
 
@@ -130,8 +130,8 @@ msgid "Your account has been disabled."
 msgstr ""
 
 #: classes/class-change-login-url.php:1111
-#: classes/class-limit-login-attempts.php:337
-#: classes/class-limit-login-attempts.php:403
+#: classes/class-limit-login-attempts.php:345
+#: classes/class-limit-login-attempts.php:411
 msgid "Invalid username/email or incorrect password."
 msgstr ""
 
@@ -158,14 +158,19 @@ msgstr ""
 msgid "Skipping import of Elementor placeholder image."
 msgstr ""
 
-#: classes/class-content-order.php:68
-#: classes/class-content-order.php:85
 #: classes/class-content-order.php:87
+#: classes/class-content-order.php:97
 #: classes/class-content-order.php:103
-#: classes/class-content-order.php:105
-#: classes/class-content-order.php:121
-#: classes/class-content-order.php:168
+#: classes/class-content-order.php:130
+#: classes/class-content-order.php:419
 msgid "Order"
+msgstr ""
+
+#. translators: %s: plural post type label, e.g. Field Groups.
+#: classes/class-content-order.php:149
+#: classes/class-content-order.php:291
+#, php-format
+msgid "Order %s"
 msgstr ""
 
 #: classes/class-disable-comments.php:261
@@ -343,6 +348,10 @@ msgstr ""
 msgid "Click to view hidden admin notices"
 msgstr ""
 
+#: classes/class-image-sizes-panel.php:22
+msgid "Image Sizes"
+msgstr ""
+
 #: classes/class-last-login-column.php:32
 msgid "Last Login"
 msgstr ""
@@ -352,7 +361,7 @@ msgid "Never"
 msgstr ""
 
 #. translators: %s: remaining lockout duration, e.g. "14 minutes and 59 seconds".
-#: classes/class-limit-login-attempts.php:137
+#: classes/class-limit-login-attempts.php:145
 #, php-format
 msgid "<b>WARNING:</b> You've been locked out. You can login again in %s."
 msgstr ""
@@ -405,6 +414,10 @@ msgstr ""
 msgid "Maintenance mode is currently enabled for this site."
 msgstr ""
 
+#: classes/class-media-replacement.php:19
+msgid "Edit or Replace"
+msgstr ""
+
 #: classes/class-media-replacement.php:67
 msgid "The current file will be replaced with the uploaded / selected file (of the same type) while retaining the current ID, publish date and file name. Thus, no existing links will break."
 msgstr ""
@@ -416,6 +429,14 @@ msgstr ""
 #: classes/class-media-replacement.php:77
 #: settings.php:1167
 msgid "Select New Media File"
+msgstr ""
+
+#: classes/class-multiple-user-roles.php:48
+#: includes/user-role-manager/class-role-manager-admin.php:59
+#: includes/user-role-manager/class-role-manager-admin.php:85
+#: includes/user-role-manager/class-role-manager-admin.php:96
+#: includes/user-role-manager/class-role-manager-admin.php:285
+msgid "Roles"
 msgstr ""
 
 #: classes/class-navigation-menu-duplicator.php:55
@@ -602,46 +623,46 @@ msgstr ""
 msgid "Reset Menu"
 msgstr ""
 
-#: classes/class-settings-fields-render.php:1387
+#: classes/class-settings-fields-render.php:1400
 msgid "IP Address<br />Last Username"
 msgstr ""
 
-#: classes/class-settings-fields-render.php:1390
+#: classes/class-settings-fields-render.php:1403
 msgid "Attempts<br />Lockouts"
 msgstr ""
 
-#: classes/class-settings-fields-render.php:1393
+#: classes/class-settings-fields-render.php:1406
 msgid "Last Attempt On"
 msgstr ""
 
-#: classes/class-settings-fields-render.php:1396
+#: classes/class-settings-fields-render.php:1409
 #: includes/rollback/classes/class-rollback-admin-page.php:276
 msgid "Actions"
 msgstr ""
 
-#: classes/class-settings-fields-render.php:1448
+#: classes/class-settings-fields-render.php:1461
 msgid "Release Lock"
 msgstr ""
 
-#: classes/class-settings-fields-render.php:1481
+#: classes/class-settings-fields-render.php:1494
 msgid "with AVIF support"
 msgstr ""
 
-#: classes/class-settings-fields-render.php:1483
+#: classes/class-settings-fields-render.php:1496
 msgid "without AVIF support"
 msgstr ""
 
-#: classes/class-settings-fields-render.php:1488
-#: classes/class-settings-fields-render.php:1509
+#: classes/class-settings-fields-render.php:1501
+#: classes/class-settings-fields-render.php:1522
 #: includes/rollback/classes/class-rollback-admin-page.php:355
 msgid "Not available"
 msgstr ""
 
-#: classes/class-settings-fields-render.php:1512
+#: classes/class-settings-fields-render.php:1525
 msgid "AVIF Support Status"
 msgstr ""
 
-#: classes/class-settings-fields-render.php:1518
+#: classes/class-settings-fields-render.php:1531
 msgid "Full AVIF support requires that your server / hosting has <a href=\"https://php.watch/versions/8.1/gd-avif\" target=\"_blank\">GD extension</a> compiled with AVIF support in PHP 8.1 or greater, or, <a href=\"https://web.archive.org/web/20240104012918/https://avif.io/blog/tutorials/imagemagick/\" target=\"_blank\">ImageMagick 7.0.25 or greater</a> installed. Without either, you can still upload AVIF files but without auto-generation of the smaller thumbnail sizes. A majority of <a href=\"https://web.archive.org/web/20231207174740/https://avif.io/blog/articles/avif-browser-support/\" target=\"_blank\">modern desktop and mobile browsers</a> support the display of AVIF files."
 msgstr ""
 
@@ -723,6 +744,10 @@ msgstr ""
 
 #: classes/class-settings-sections-fields.php:224
 msgid "Enable custom ordering of various \"hierarchical\" content types or those supporting \"page attributes\". A new 'Order' sub-menu will appear for enabled content type(s). The \"All {Posts}\" list page for enabled post types in wp-admin will automatically use the custom order."
+msgstr ""
+
+#: classes/class-settings-sections-fields.php:239
+msgid "Hierarchical"
 msgstr ""
 
 #: classes/class-settings-sections-fields.php:262
@@ -2592,13 +2617,6 @@ msgstr ""
 
 #: includes/rollback/classes/class-rollback-versions.php:507
 msgid "- installed"
-msgstr ""
-
-#: includes/user-role-manager/class-role-manager-admin.php:59
-#: includes/user-role-manager/class-role-manager-admin.php:85
-#: includes/user-role-manager/class-role-manager-admin.php:96
-#: includes/user-role-manager/class-role-manager-admin.php:285
-msgid "Roles"
 msgstr ""
 
 #: includes/user-role-manager/class-role-manager-admin.php:119

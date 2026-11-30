@@ -898,6 +898,7 @@
       subfieldsToggler( 'hide_modify_elements', 'hide-modify-elements' );
       
       subfieldsToggler( 'hide_admin_bar', 'hide-admin-bar' );
+      
       subfieldsToggler( 'change_login_url', 'change-login-url' );
       subfieldsToggler( 'login_id_type_restriction', 'login-id-type-restriction' );
       
@@ -921,6 +922,8 @@
       subfieldsToggler( 'image_upload_control', 'image-upload-control' );
       subfieldsToggler( 'enable_revisions_control', 'enable-revisions-control' );
       subfieldsToggler( 'enable_heartbeat_control', 'enable-heartbeat-control' );
+      
+      
       
 
       // Enable Heartbeat Control => Check if "Modify interval" is chosen/clicked and show/hide the corresponding select field
