@@ -45,7 +45,7 @@ class Multiple_User_Roles {
                 <table class="form-table">
                     <tr class="asenha-multiple-roles-row">
                         <th>
-                            <label>Roles</label>
+                            <label><?php esc_html_e( 'Roles', 'admin-site-enhancements' ); ?></label>
                         </th>
                         <td>
                             <?php

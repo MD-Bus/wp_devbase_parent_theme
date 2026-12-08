@@ -1,11 +1,11 @@
 /******/ (() => { // webpackBootstrap
 /******/ 	var __webpack_modules__ = ({
 
-/***/ "./assets/src/js/_acf-hooks.js":
+/***/ "./assets/src/js/_acf-hooks.js"
 /*!*************************************!*\
   !*** ./assets/src/js/_acf-hooks.js ***!
   \*************************************/
-/***/ (() => {
+() {
 
 (function (window, undefined) {
   'use strict';
@@ -243,13 +243,13 @@
   acf.hooks = new EventManager();
 })(window);
 
-/***/ }),
+/***/ },
 
-/***/ "./assets/src/js/_acf-modal.js":
+/***/ "./assets/src/js/_acf-modal.js"
 /*!*************************************!*\
   !*** ./assets/src/js/_acf-modal.js ***!
   \*************************************/
-/***/ (() => {
+() {
 
 (function ($, undefined) {
   acf.models.Modal = acf.Model.extend({
@@ -354,13 +354,13 @@
   };
 })(jQuery);
 
-/***/ }),
+/***/ },
 
-/***/ "./assets/src/js/_acf-model.js":
+/***/ "./assets/src/js/_acf-model.js"
 /*!*************************************!*\
   !*** ./assets/src/js/_acf-model.js ***!
   \*************************************/
-/***/ (() => {
+() {
 
 (function ($, undefined) {
   // Cached regex to split keys for `addEvent`.
@@ -1222,13 +1222,13 @@
   };
 })(jQuery);
 
-/***/ }),
+/***/ },
 
-/***/ "./assets/src/js/_acf-notice.js":
+/***/ "./assets/src/js/_acf-notice.js"
 /*!**************************************!*\
   !*** ./assets/src/js/_acf-notice.js ***!
   \**************************************/
-/***/ (() => {
+() {
 
 (function ($, undefined) {
   var Notice = acf.Model.extend({
@@ -1375,13 +1375,13 @@
   });
 })(jQuery);
 
-/***/ }),
+/***/ },
 
-/***/ "./assets/src/js/_acf-panel.js":
+/***/ "./assets/src/js/_acf-panel.js"
 /*!*************************************!*\
   !*** ./assets/src/js/_acf-panel.js ***!
   \*************************************/
-/***/ (() => {
+() {
 
 (function ($, undefined) {
   var panel = new acf.Model({
@@ -1409,13 +1409,13 @@
   });
 })(jQuery);
 
-/***/ }),
+/***/ },
 
-/***/ "./assets/src/js/_acf-popup.js":
+/***/ "./assets/src/js/_acf-popup.js"
 /*!*************************************!*\
   !*** ./assets/src/js/_acf-popup.js ***!
   \*************************************/
-/***/ (() => {
+() {
 
 (function ($, undefined) {
   acf.models.Popup = acf.Model.extend({
@@ -1631,13 +1631,13 @@
   };
 })(jQuery);
 
-/***/ }),
+/***/ },
 
-/***/ "./assets/src/js/_acf-tooltip.js":
+/***/ "./assets/src/js/_acf-tooltip.js"
 /*!***************************************!*\
   !*** ./assets/src/js/_acf-tooltip.js ***!
   \***************************************/
-/***/ (() => {
+() {
 
 (function ($, undefined) {
   acf.newTooltip = function (props) {
@@ -1937,13 +1937,13 @@
   });
 })(jQuery);
 
-/***/ }),
+/***/ },
 
-/***/ "./assets/src/js/_acf.js":
+/***/ "./assets/src/js/_acf.js"
 /*!*******************************!*\
   !*** ./assets/src/js/_acf.js ***!
   \*******************************/
-/***/ ((__unused_webpack_module, __unused_webpack_exports, __webpack_require__) => {
+(__unused_webpack_module, __unused_webpack_exports, __webpack_require__) {
 
 (function ($, undefined) {
   /**
@@ -4663,13 +4663,13 @@
   });
 })(jQuery);
 
-/***/ }),
+/***/ },
 
-/***/ "./node_modules/dompurify/dist/purify.cjs.js":
+/***/ "./node_modules/dompurify/dist/purify.cjs.js"
 /*!***************************************************!*\
   !*** ./node_modules/dompurify/dist/purify.cjs.js ***!
   \***************************************************/
-/***/ ((module) => {
+(module) {
 
 "use strict";
 /*! @license DOMPurify 3.4.18 | (c) Cure53 and other contributors | Released under the Apache license 2.0 and Mozilla Public License 2.0 | github.com/cure53/DOMPurify/blob/3.4.18/LICENSE */
@@ -7128,28 +7128,34 @@ module.exports = purify_default;
 
 //# sourceMappingURL=purify.cjs.js.map
 
-/***/ })
+/***/ }
 
 /******/ 	});
 /************************************************************************/
 /******/ 	// The module cache
-/******/ 	var __webpack_module_cache__ = {};
+/******/ 	const __webpack_module_cache__ = {};
 /******/ 	
 /******/ 	// The require function
 /******/ 	function __webpack_require__(moduleId) {
 /******/ 		// Check if module is in cache
-/******/ 		var cachedModule = __webpack_module_cache__[moduleId];
+/******/ 		const cachedModule = __webpack_module_cache__[moduleId];
 /******/ 		if (cachedModule !== undefined) {
 /******/ 			return cachedModule.exports;
 /******/ 		}
 /******/ 		// Create a new module (and put it into the cache)
-/******/ 		var module = __webpack_module_cache__[moduleId] = {
+/******/ 		const module = __webpack_module_cache__[moduleId] = {
 /******/ 			// no module.id needed
 /******/ 			// no module.loaded needed
 /******/ 			exports: {}
 /******/ 		};
 /******/ 	
 /******/ 		// Execute the module function
+/******/ 		if (!(moduleId in __webpack_modules__)) {
+/******/ 			delete __webpack_module_cache__[moduleId];
+/******/ 			const e = new Error("Cannot find module '" + moduleId + "'");
+/******/ 			e.code = 'MODULE_NOT_FOUND';
+/******/ 			throw e;
+/******/ 		}
 /******/ 		__webpack_modules__[moduleId](module, module.exports, __webpack_require__);
 /******/ 	
 /******/ 		// Return the exports of the module
@@ -7157,48 +7163,14 @@ module.exports = purify_default;
 /******/ 	}
 /******/ 	
 /************************************************************************/
-/******/ 	/* webpack/runtime/compat get default export */
-/******/ 	(() => {
-/******/ 		// getDefaultExport function for compatibility with non-harmony modules
-/******/ 		__webpack_require__.n = (module) => {
-/******/ 			var getter = module && module.__esModule ?
-/******/ 				() => (module['default']) :
-/******/ 				() => (module);
-/******/ 			__webpack_require__.d(getter, { a: getter });
-/******/ 			return getter;
-/******/ 		};
-/******/ 	})();
-/******/ 	
-/******/ 	/* webpack/runtime/define property getters */
-/******/ 	(() => {
-/******/ 		// define getter functions for harmony exports
-/******/ 		__webpack_require__.d = (exports, definition) => {
-/******/ 			for(var key in definition) {
-/******/ 				if(__webpack_require__.o(definition, key) && !__webpack_require__.o(exports, key)) {
-/******/ 					Object.defineProperty(exports, key, { enumerable: true, get: definition[key] });
-/******/ 				}
-/******/ 			}
-/******/ 		};
-/******/ 	})();
-/******/ 	
-/******/ 	/* webpack/runtime/hasOwnProperty shorthand */
-/******/ 	(() => {
-/******/ 		__webpack_require__.o = (obj, prop) => (Object.prototype.hasOwnProperty.call(obj, prop))
-/******/ 	})();
-/******/ 	
 /******/ 	/* webpack/runtime/make namespace object */
-/******/ 	(() => {
-/******/ 		// define __esModule on exports
-/******/ 		__webpack_require__.r = (exports) => {
-/******/ 			if(typeof Symbol !== 'undefined' && Symbol.toStringTag) {
-/******/ 				Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
-/******/ 			}
-/******/ 			Object.defineProperty(exports, '__esModule', { value: true });
-/******/ 		};
-/******/ 	})();
+/******/ 	// define __esModule on exports
+/******/ 	__webpack_require__.r = (exports) => {
+/******/ 		Object.defineProperties(exports, { [Symbol.toStringTag]: { value: 'Module' }, __esModule: { value: true } });
+/******/ 	};
 /******/ 	
 /************************************************************************/
-var __webpack_exports__ = {};
+let __webpack_exports__ = {};
 // This entry needs to be wrapped in an IIFE because it needs to be in strict mode.
 (() => {
 "use strict";
@@ -7207,21 +7179,13 @@ var __webpack_exports__ = {};
   \******************************/
 __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var _acf_js__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./_acf.js */ "./assets/src/js/_acf.js");
-/* harmony import */ var _acf_js__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(_acf_js__WEBPACK_IMPORTED_MODULE_0__);
 /* harmony import */ var _acf_hooks_js__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./_acf-hooks.js */ "./assets/src/js/_acf-hooks.js");
-/* harmony import */ var _acf_hooks_js__WEBPACK_IMPORTED_MODULE_1___default = /*#__PURE__*/__webpack_require__.n(_acf_hooks_js__WEBPACK_IMPORTED_MODULE_1__);
 /* harmony import */ var _acf_model_js__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./_acf-model.js */ "./assets/src/js/_acf-model.js");
-/* harmony import */ var _acf_model_js__WEBPACK_IMPORTED_MODULE_2___default = /*#__PURE__*/__webpack_require__.n(_acf_model_js__WEBPACK_IMPORTED_MODULE_2__);
 /* harmony import */ var _acf_popup_js__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ./_acf-popup.js */ "./assets/src/js/_acf-popup.js");
-/* harmony import */ var _acf_popup_js__WEBPACK_IMPORTED_MODULE_3___default = /*#__PURE__*/__webpack_require__.n(_acf_popup_js__WEBPACK_IMPORTED_MODULE_3__);
 /* harmony import */ var _acf_modal_js__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ./_acf-modal.js */ "./assets/src/js/_acf-modal.js");
-/* harmony import */ var _acf_modal_js__WEBPACK_IMPORTED_MODULE_4___default = /*#__PURE__*/__webpack_require__.n(_acf_modal_js__WEBPACK_IMPORTED_MODULE_4__);
 /* harmony import */ var _acf_panel_js__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! ./_acf-panel.js */ "./assets/src/js/_acf-panel.js");
-/* harmony import */ var _acf_panel_js__WEBPACK_IMPORTED_MODULE_5___default = /*#__PURE__*/__webpack_require__.n(_acf_panel_js__WEBPACK_IMPORTED_MODULE_5__);
 /* harmony import */ var _acf_notice_js__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! ./_acf-notice.js */ "./assets/src/js/_acf-notice.js");
-/* harmony import */ var _acf_notice_js__WEBPACK_IMPORTED_MODULE_6___default = /*#__PURE__*/__webpack_require__.n(_acf_notice_js__WEBPACK_IMPORTED_MODULE_6__);
 /* harmony import */ var _acf_tooltip_js__WEBPACK_IMPORTED_MODULE_7__ = __webpack_require__(/*! ./_acf-tooltip.js */ "./assets/src/js/_acf-tooltip.js");
-/* harmony import */ var _acf_tooltip_js__WEBPACK_IMPORTED_MODULE_7___default = /*#__PURE__*/__webpack_require__.n(_acf_tooltip_js__WEBPACK_IMPORTED_MODULE_7__);
 
 
 

@@ -16,7 +16,7 @@ class Media_Replacement {
         $new_actions = array();
         foreach ( $actions as $key => $value ) {
             if ( $key == 'edit' ) {
-                $new_actions['edit'] = '<a href="' . get_edit_post_link( $post ) . '" aria-label="Edit or Replace">Edit or Replace</a>';
+                $new_actions['edit'] = '<a href="' . esc_url( get_edit_post_link( $post ) ) . '" aria-label="' . esc_attr__( 'Edit or Replace', 'admin-site-enhancements' ) . '">' . esc_html__( 'Edit or Replace', 'admin-site-enhancements' ) . '</a>';
             } else {
                 $new_actions[$key] = $value;
             }

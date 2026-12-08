@@ -23,6 +23,33 @@ class Change_Login_URL {
     const FRONTEND_LOGIN_NONCE_FIELD = 'asenha_clu_login_nonce';
 
     /**
+     * ID of the user that wp_logout() logged out in this request, or 0.
+     *
+     * Static, because bootstrap.php and other classes create separate instances.
+     *
+     * @since 9.5.1
+     *
+     * @var int
+     */
+    private static $logged_out_user_id = 0;
+
+    /**
+     * Remember which user was just logged out.
+     *
+     * Lets visitor_knows_custom_login_slug() keep the custom login slug in the
+     * logout redirect that WordPress builds from wp_login_url() on wp-login.php.
+     *
+     * Hooked to wp_logout.
+     *
+     * @since 9.5.1
+     *
+     * @param int $user_id ID of the user that was logged out (WordPress 5.5+).
+     */
+    public function remember_logged_out_user( $user_id = 0 ) {
+        self::$logged_out_user_id = absint( $user_id );
+    }
+
+    /**
      * Add a hidden marker to the Elementor Pro Login widget's form.
      *
      * The widget posts log/pwd straight to wp-login.php from any page, e.g. an
@@ -820,6 +847,12 @@ class Change_Login_URL {
             // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only action detection
             $action = ( isset( $_REQUEST['action'] ) && is_string( $_REQUEST['action'] ) ? sanitize_text_field( wp_unslash( $_REQUEST['action'] ) ) : '' );
             if ( in_array( $action, array('rp', 'resetpass'), true ) ) {
+                return true;
+            }
+            // Logout. WordPress has verified the log-out nonce and logged a real user out
+            // in this request, then builds its redirect from wp_login_url(). Keep the slug
+            // there, as before 9.5.0, or the redirect lands on the default login redirect slug (404).
+            if ( 'logout' === $action && self::$logged_out_user_id > 0 ) {
                 return true;
             }
         }

@@ -1,10 +1,74 @@
 ## Changelog
 
-**Admin and Site Enhancements (ASE) v1.0.0** was released on October 17, 2022. Since then, there have been **94 _major_ releases** (e.g. 1.1.0 ) and **215 _minor_ releases** (e.g. 4.9.1), for a **total of 309 releases**.
+**Admin and Site Enhancements (ASE) v1.0.0** was released on October 17, 2022. Since then, there have been **95 _major_ releases** (e.g. 1.1.0 ) and **217 _minor_ releases** (e.g. 4.9.1), for a **total of 312 releases**.
 
 Each **_major release_** usually corresponds with the addition of one new module/feature. Each module/feature usually is the equivalent of one (or more) single-purpose plugin. Each **_minor release_** usually contain one or more bugfix or improvements to existing modules/features.
 
 [**Upgrade to ASE Pro**](https://www.wpase.com/chnlg-to-web). **Currently on YEAR END SALE, 20% discount on new license and license upgrade**. Lifetime Deal (LTD) available.
+
+### 9.5.1 (2026.12.07) - ASE Free and Pro
+
+* **[FIXED in Free and Pro] Content Management >> SVG Upload**: SVG uploads no longer fail on sites that keep uploads behind a stream wrapper, such as S3 Uploads (s3://). Props to Rajan D. for reporting the issue.
+
+* **[FIXED in Free and Pro] Log In/Out & Register >> Change Login URL**: Logging out now returns you to the custom login page again, instead of the not-found (404) page. This was a regression in v9.5.0. Props to Toby B. and Lucas for reporting the issue.
+
+* **[FIXED in Free and Pro] Utilities >> Maintenance Mode & Password Protection**: Novamira 2.0 connections no longer break when Maintenance Mode or Password Protection is on. Its new authorize link, its fallback endpoints for MCP clients, and its signed status links can now get through. The rest of the REST API stays blocked for logged-out visitors. Props to Killian S. for reporting the issue in detail.
+
+* **[IMPROVED in Pro] Utilities >> Form Builder**: added an option to allow non-administrator roles access to form entries, across all forms or only for selected forms. Props to Simon for suggesting this improvement.
+
+* **[IMPROVED in Pro] Disable Components >> Disable REST API**: add a toggleable list of REST API Routes for reference when excluding routes from being disabled.
+
+* **[FIXED in Pro] Utilities >> Site Backup and Migration**: 
+  * Migrating from a site that has Disable REST API, Password Protection or Maintenance Mode turned on no longer fails with "The REST API has been restricted to authenticated users." or a similar error. Those modules now let the migration's transfer requests through, and each request still has to pass its own transfer key check. Disable REST API also no longer blocks the backup worker's REST fallback. Props to Uli L. for reporting the issue.
+  * Sync (Push and Pull) now renames prefix-scoped keys such as user_roles and capabilities to the destination's table prefix, so admins are no longer locked out when the two sites use different table prefixes. Props to Matija S. for reporting the issue in great detail.
+
+* **[FIXED in Pro] Custom Code >> Code Snippets Manager**:
+  * A PHP snippet whose hook callback ends the request with `exit` (e.g. right after a redirect) no longer gets unrelated PHP notices or errors from other plugins blamed on it. Warnings and notices are now only attributed to a snippet when they come from the snippet's own file. Props to Anthony V. for reporting the issue in great detail.
+  * A snippet's error status is no longer saved during `plugins_loaded`. It is now saved once WordPress has finished loading. The early save could crash plugins that react to post meta updates (e.g. WP Grid Builder's indexer together with ACF) and cause intermittent HTTP 500 errors. Props to Anthony V. for reporting the issue in great detail.
+
+* **[FIXED in Pro] Content Management >> Content Order**: fixed the PHP warning "Attempt to read property "object_type" on false" on category, tag and taxonomy archive pages that use JetEngine or JetWooBuilder listings. Props to @clickdreams for reporting the issue.
+
+* **[FIXED in Pro] Content Management >> Media Replacement**: fixed replaced media files getting a ./filename.jpg path when uploads are not organized into year/month folders, which broke their URLs. Affected media files are repaired automatically after updating. Props to Rainer B. for reporting the issue.
+
+* **[TRANSLATION in Free and Pro]** ASE is now being translated into [41 languages](https://translate.wpase.com/):
+  * **Added new/improved translation** for:
+    * ASE Free: Updated Turkish, Spanish (Spain), Slovak, Serbian, Portuguese (Brazil), Polish, Norwegian, German (Formal), Galician, Dutch (Netherlands), Arabic.
+    * ASE Pro: Updated German (Formal), Portuguese (Brazil), Indonesian, Czech, Dutch, Spanish, Norwegian, Polish.
+
+### 9.5.0.1 (2026.12.02) - ASE Pro
+
+* **[FIXED in Pro] Security >> Two-Factor Authentication (2FA)**: the Administrator role is listed again under "Enable and require 2FA only for" and in the "Different settings per user role" settings. It went missing in 9.5.0. If you saved ASE settings while on 9.5.0, please re-check Administrator and save again.
+
+* **[FIXED in Pro] Disable Components >> Disable REST API**: the Administrator role is listed again under "Enable access for the following, authenticated user role(s)". In 9.5.0, saving ASE settings could turn off REST API access for administrators, which breaks the block editor, Elementor and similar tools. Administrator access is turned back on once on update.
+
+* **[FIXED in Pro] Log In/Out & Register >> Redirect After Login / Logout**: the Administrator role is listed again. If you saved ASE settings while on 9.5.0, please re-check the redirect for administrators.
+
+### 9.5.0 (2026.11.30) - ASE Free and Pro
+
+* **[SECURITY FIX in Free and Pro] Utilities >> Password Protection & Maintenance Mode**: the Novamira OAuth discovery exception now matches exact paths only, and no longer applies to REST, AJAX or XML-RPC requests. This closes an unauthenticated access bypass. Props to [Mateusz Bedzinski](https://mbedzinski.pl/) and Attila K. for responsibly disclosing this.
+
+* **[FIXED and IMPROVED in Free and Pro] Content Management >> Content Order**: Fix Content Order for ACF, and add a separate Order submenu for field groups, post types, taxonomies, and options pages. Props to Dominik R. for prompting this improvement.
+
+* **[IMPROVED in Free and Pro] Security >> Limit Login Attempts**: a successful login no longer resets the failed-login counter for the whole IP address. It only clears failures for the account that logged in, so a user with any account can't use it to keep guessing another account's password. Props to [Mateusz Bedzinski](https://mbedzinski.pl/) for prompting this.
+
+* **[IMPROVED in Free and Pro] Translation**: Bundled translations now take priority over WordPress.org language packs, which remains as fallback for when there are no bundled translation for a particular language.
+
+* **[FIXED in Free and Pro] Internationalization**: Make hardcoded strings translatable in Custom Content Types, Code Snippets Manager, Form Builder, Local User Avatar, Multiple User Roles, Media Replacement, Image Sizes Panel, Content Order, Image Upload Control and Site Backup logs. Props to Catalin T. for reporting the issue.
+
+* **[ADDED in Pro] Admin Interface >> Dashboard Access Control**: Added a module to control which user role(s) can access the dashboard (wp-admin). Administrators will always have access.
+
+* **[IMPROVED in Pro] Content Management >> Media Categories**: 
+  * Added category selector in "Add Media File" screen to enable direct upload to the selected category.
+  * Drag-and-dropping media files from one category to another will now reassign the category, i.e. unassign the old/source category and assign the new/destination category.
+  * Added integration with the Bricks builder's Media Browser (Bricks v2.4+). Media categories now show up as folders in the Media Browser, where you can filter by category, upload into a category, move media files between categories and create, rename, nest or delete categories.
+
+* **[FIXED in Pro] Utilities >> Site Backup and Migration**: 
+  * fixed media being left out of backups on sites that use the UPLOADS constant to keep uploads outside wp-content. Props to Andy D. for prompting this fix.
+
+* **[TRANSLATION in Free and Pro]** ASE is now being translated into [41 languages](https://translate.wpase.com/):
+  * **Added new/improved translation** for:
+    * ASE Free: Updated Turkish, Spanish (Spain), Slovak, Serbian, Romanian, Portuguese (Brazil), Polish, Norwegian, Dutch (Netherlands), Galician, Indonesian.
+    * ASE Pro: Updated Norwegian, Indonesian, Romanian.
 
 ### 9.4.0 (unreleased) - ASE Free and Pro
 
@@ -21,8 +85,6 @@ Each **_major release_** usually corresponds with the addition of one new module
 * **[IMPROVED in Pro] Content Management >> Custom Content Types >> Custom Post Types**. Props to Stijn V. for prompting the following improvements:
   * Menu icon preview now works when copy pasting a custom `data:image/svg+xml;base64` value, i.e. using an icon not part of the preset icons.
   * The Frntend tab now are in sync between the create and edit screens regarding field visibility, i.e. which field shows up on page load when other field is checked/shown.
-
-* **[FIXED in Pro] Admin Interface >> Admin Menu Organizer**: Custom menu items added via "Add Menu or Separator" now save again on sites where they silently disappeared after saving. Props to Kristopher H. for reporting the issue in detail.
 
 * **[TRANSLATION in Free and Pro]** ASE is now being translated into [41 languages](https://translate.wpase.com/):
   * **Added new/improved translation** for:

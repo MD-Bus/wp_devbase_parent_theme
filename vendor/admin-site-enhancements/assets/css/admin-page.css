@@ -1072,6 +1072,86 @@ input[type="search"]#module-search-input.has-text-input {
     margin-top: 8px;
 }
 
+.asenha-subfield-scrollable-content {
+    display: block;
+    box-sizing: border-box;
+    width: 100%;
+    height: 320px;
+    overflow-y: scroll;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    background: #f0f0f1;
+    padding: 8px 16px;
+}
+
+.rest-api-routes-list .asenha-subfield-scrollable-content {
+    height: auto;
+    max-height: 332px;
+    overflow-y: auto;
+    line-break: anywhere;
+}
+
+.asenha-subfield-scrollable-content h4 {
+    margin: 0.5em 0 1em;
+    padding-bottom: 8px;
+    border-bottom: 1px solid #ccc;
+}
+
+/* Collapsible REST API route groups (namespaces) */
+
+.rest-api-route-group {
+    margin: 0 0 6px;
+}
+
+.rest-api-route-group > summary {
+    padding: 2px 0;
+    font-weight: 600;
+    list-style: none;
+    cursor: pointer;
+}
+
+.rest-api-route-group > summary::-webkit-details-marker {
+    display: none;
+}
+
+.rest-api-route-group > summary::before {
+    content: '▸';
+    display: inline-block;
+    width: 12px;
+    margin-right: 6px;
+    color: #646970;
+}
+
+.rest-api-route-group[open] > summary::before {
+    content: '▾';
+}
+
+.rest-api-route-group > summary:hover {
+    color: #2271b1;
+}
+
+.rest-api-route-group .route-count {
+    font-weight: normal;
+    color: #646970;
+}
+
+.asenha-subfields .rest-api-route-group > ul:not(.ui-sortable) {
+    margin: 6px 0 10px 18px;
+    padding-left: 0;
+    list-style: none;
+}
+
+.rest-api-routes-message {
+    margin: 0 0 8px;
+    color: #646970;
+    font-style: italic;
+}
+
+.rest-api-routes-message.is-error {
+    color: #d63638;
+    font-style: normal;
+}
+
 .form-table .asenha-subfields td:not(.datatable-td) label {
     position: relative;
     top: -2px;

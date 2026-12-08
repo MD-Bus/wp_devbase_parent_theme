@@ -19,7 +19,7 @@ class Image_Sizes_Panel {
         if ( is_object( $post ) && property_exists( $post, 'post_mime_type' ) && false !== strpos( $post->post_mime_type, 'image' ) ) {
             add_meta_box(
                 'image_sizes',
-                'Image Sizes',
+                __( 'Image Sizes', 'admin-site-enhancements' ),
                 [$this, 'image_sizes_table'],
                 'attachment',
                 'side'

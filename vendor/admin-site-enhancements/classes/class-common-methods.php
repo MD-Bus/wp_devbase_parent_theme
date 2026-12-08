@@ -1021,12 +1021,23 @@ class Common_Methods {
      * Password Protection and Maintenance Mode gate anonymous traffic.
      * Novamira must still be able to discover the authorization server,
      * register a public client, and exchange a device or authorization code.
-     * Matching is a prefix with a slash boundary, so mcp/novamira does not
-     * also allow mcp/novamira-oauth, and mcp/novamira-oauth-extra stays gated.
-     * Well-known documents are matched on the request path, including
-     * subdirectory installs and path-inserted subpaths.
+     * REST routes are matched as a prefix with a slash boundary, so
+     * mcp/novamira does not also allow mcp/novamira-oauth, and
+     * mcp/novamira-oauth-extra stays gated. A REST request whose route is
+     * not a Novamira route is never treated as a discovery request.
+     *
+     * Well-known discovery documents are matched on exact request paths
+     * only. See is_novamira_discovery_request(). Novamira 2.0's front-end
+     * authorization URL (/?novamira_oauth=authorize) is matched exactly too.
+     * See is_novamira_authorize_request(). Novamira's signed status URLs
+     * (confirmations/{id}/wait and the Block Editor Queue finalizer status
+     * and events) are matched as exact routes, and its legacy root /token,
+     * /register and /authorize fallback is matched too. See
+     * is_novamira_legacy_fallback_request().
      *
      * @since 9.1.4
+     * @since 9.4.0 Well-known paths are matched exactly, never as a substring.
+     * @since 9.5.1 Allows Novamira 2.0's front-end authorization URL.
      *
      * @return bool
      */
@@ -1044,25 +1055,236 @@ class Common_Methods {
                     return true;
                 }
             }
-        }
-        $request_uri_raw = ( isset( $_SERVER['REQUEST_URI'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REQUEST_URI'] ) ) : '' );
-        $request_uri_parts = explode( '?', $request_uri_raw );
-        $request_path = $request_uri_parts[0];
-        if ( '' === $request_path ) {
+            // Signed status URLs that Novamira hands to the AI client: the approval wait
+            // stream and the Block Editor Queue status. Novamira checks the HMAC token
+            // itself, and these routes return only a state. Matched exactly.
+            if ( 1 === preg_match( '#^novamira/v1/confirmations/[a-f0-9]{32}/wait$#', $rest_route ) ) {
+                return true;
+            }
+            if ( in_array( $rest_route, array('novamira/v1/gutenberg/finalizer-runtime/status', 'novamira/v1/gutenberg/finalizer-runtime/events'), true ) ) {
+                return true;
+            }
+            // Any other REST route stays gated, whatever the request path holds.
             return false;
         }
-        $well_known_paths = array('/.well-known/oauth-authorization-server', '/.well-known/oauth-protected-resource');
-        foreach ( $well_known_paths as $well_known_path ) {
-            $position = strpos( $request_path, $well_known_path );
-            if ( false === $position ) {
-                continue;
+        return $this->is_novamira_discovery_request() || $this->is_novamira_authorize_request() || $this->is_novamira_legacy_fallback_request();
+    }
+
+    /**
+     * Whether the current request is one of Novamira's legacy MCP fallback endpoints.
+     *
+     * MCP clients that skip OAuth discovery call /authorize, /token and
+     * /register at the domain root. Novamira 2.0 answers those on
+     * template_redirect when WordPress found no page there, and replays
+     * /token and /register through the REST server with the route passed
+     * directly, so the rest_route query var stays empty. Both the front-end
+     * gates and the REST gate must let these through.
+     *
+     * Matches the exact root paths only (as Novamira does), with the method
+     * and parameters each endpoint requires, and only while Novamira is
+     * active. A request that sets rest_route is never matched here.
+     *
+     * @since 9.5.1
+     *
+     * @return bool
+     */
+    private function is_novamira_legacy_fallback_request() {
+        if ( function_exists( 'wp_doing_ajax' ) && wp_doing_ajax() ) {
+            return false;
+        }
+        if ( defined( 'XMLRPC_REQUEST' ) && XMLRPC_REQUEST ) {
+            return false;
+        }
+        if ( !empty( $GLOBALS['wp']->query_vars['rest_route'] ) ) {
+            return false;
+        }
+        if ( !isset( $_SERVER['REQUEST_URI'] ) ) {
+            return false;
+        }
+        // Compared strictly against fixed paths, never output or stored.
+        $request_uri = (string) wp_unslash( $_SERVER['REQUEST_URI'] );
+        // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
+        $request_path = wp_parse_url( $request_uri, PHP_URL_PATH );
+        if ( !is_string( $request_path ) ) {
+            return false;
+        }
+        $method = $this->get_request_method();
+        $matched = false;
+        // phpcs:disable WordPress.Security.NonceVerification
+        if ( '/token' === $request_path && 'POST' === $method ) {
+            // OAuth token requests are form-encoded and always name a grant type.
+            $matched = isset( $_POST['grant_type'] ) && is_string( $_POST['grant_type'] );
+        } elseif ( '/register' === $request_path && 'POST' === $method ) {
+            // Dynamic client registration sends a JSON body.
+            $content_type = ( isset( $_SERVER['CONTENT_TYPE'] ) ? strtolower( (string) wp_unslash( $_SERVER['CONTENT_TYPE'] ) ) : '' );
+            // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
+            $matched = 0 === strpos( $content_type, 'application/json' );
+        } elseif ( '/authorize' === $request_path && 'GET' === $method ) {
+            $matched = isset( $_GET['response_type'], $_GET['client_id'] ) && is_string( $_GET['response_type'] ) && is_string( $_GET['client_id'] );
+        }
+        // phpcs:enable WordPress.Security.NonceVerification
+        if ( !$matched ) {
+            return false;
+        }
+        return $this->is_novamira_plugin_active();
+    }
+
+    /**
+     * Upper-case HTTP method of the current request, or an empty string.
+     *
+     * @since 9.5.1
+     *
+     * @return string
+     */
+    private function get_request_method() {
+        if ( !isset( $_SERVER['REQUEST_METHOD'] ) || !is_string( $_SERVER['REQUEST_METHOD'] ) ) {
+            return '';
+        }
+        return strtoupper( sanitize_key( wp_unslash( $_SERVER['REQUEST_METHOD'] ) ) );
+    }
+
+    /**
+     * Whether the current request is Novamira 2.0's front-end authorization URL.
+     *
+     * Novamira 2.0 publishes its authorization endpoint as the home URL with
+     * ?novamira_oauth=authorize. A logged-out browser must reach it so
+     * Novamira can send the user to log in and approve the connection.
+     * Novamira still requires a logged-in user and consent on that screen.
+     *
+     * Matches only the home URL path and the exact value "authorize", only
+     * while Novamira is active, and never for REST, AJAX or XML-RPC requests,
+     * so the parameter cannot be added to other URLs to pass the gates.
+     *
+     * @since 9.5.1
+     *
+     * @return bool
+     */
+    private function is_novamira_authorize_request() {
+        if ( function_exists( 'wp_doing_ajax' ) && wp_doing_ajax() ) {
+            return false;
+        }
+        if ( defined( 'XMLRPC_REQUEST' ) && XMLRPC_REQUEST ) {
+            return false;
+        }
+        if ( defined( 'REST_REQUEST' ) && REST_REQUEST ) {
+            return false;
+        }
+        if ( !empty( $GLOBALS['wp']->query_vars['rest_route'] ) ) {
+            return false;
+        }
+        // Novamira serves this entry for GET only.
+        if ( 'GET' !== $this->get_request_method() ) {
+            return false;
+        }
+        // Compared strictly against a fixed value, never output or stored.
+        if ( !isset( $_GET['novamira_oauth'] ) || !is_string( $_GET['novamira_oauth'] ) ) {
+            // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+            return false;
+        }
+        // A client that appends its parameters with "?" folds them into the value: authorize?response_type=...
+        $entry = (string) wp_unslash( $_GET['novamira_oauth'] );
+        // phpcs:ignore WordPress.Security.NonceVerification.Recommended, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
+        if ( 'authorize' !== $entry && 0 !== strpos( $entry, 'authorize?' ) ) {
+            return false;
+        }
+        if ( !isset( $_SERVER['REQUEST_URI'] ) ) {
+            return false;
+        }
+        // sanitize_text_field() would strip %xx octets and change the path.
+        $request_uri = (string) wp_unslash( $_SERVER['REQUEST_URI'] );
+        // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
+        $request_path = wp_parse_url( $request_uri, PHP_URL_PATH );
+        if ( !is_string( $request_path ) || '' === $request_path ) {
+            return false;
+        }
+        $home_path = untrailingslashit( (string) wp_parse_url( home_url(), PHP_URL_PATH ) );
+        if ( untrailingslashit( $request_path ) !== $home_path ) {
+            return false;
+        }
+        return $this->is_novamira_plugin_active();
+    }
+
+    /**
+     * Whether the Novamira plugin is active on this site or network-wide.
+     *
+     * @since 9.5.1
+     *
+     * @return bool
+     */
+    private function is_novamira_plugin_active() {
+        $active_plugins = get_option( 'active_plugins', array() );
+        if ( is_multisite() ) {
+            $sitewide_plugins = get_site_option( 'active_sitewide_plugins', array() );
+            if ( is_array( $sitewide_plugins ) ) {
+                $active_plugins = array_merge( (array) $active_plugins, array_keys( $sitewide_plugins ) );
             }
-            $remainder = substr( $request_path, $position + strlen( $well_known_path ) );
-            if ( '' === $remainder || '/' === $remainder[0] ) {
+        }
+        foreach ( (array) $active_plugins as $plugin_basename ) {
+            if ( is_string( $plugin_basename ) && 0 === strpos( $plugin_basename, 'novamira/' ) ) {
                 return true;
             }
         }
         return false;
+    }
+
+    /**
+     * Whether the current request is for one of Novamira's OAuth discovery documents.
+     *
+     * Mirrors the exact paths Novamira itself answers on
+     * (Novamira\OAuth\Endpoints\Discovery\discovery_url_paths()):
+     * the append forms under the home path, and the RFC 8414 / RFC 9728
+     * insert forms at the domain root. One trailing slash is ignored.
+     *
+     * Never true for REST, AJAX or XML-RPC requests. A substring match let
+     * a visitor add a discovery path as PATH_INFO (e.g.
+     * /index.php/.well-known/oauth-authorization-server?rest_route=/wp/v2/users)
+     * and pass the Password Protection and Maintenance Mode gates.
+     *
+     * @since 9.4.0
+     *
+     * @return bool
+     */
+    private function is_novamira_discovery_request() {
+        if ( function_exists( 'wp_doing_ajax' ) && wp_doing_ajax() ) {
+            return false;
+        }
+        if ( defined( 'XMLRPC_REQUEST' ) && XMLRPC_REQUEST ) {
+            return false;
+        }
+        if ( defined( 'REST_REQUEST' ) && REST_REQUEST ) {
+            return false;
+        }
+        if ( !isset( $_SERVER['REQUEST_URI'] ) ) {
+            return false;
+        }
+        // Compared strictly against a fixed list below, never output or stored.
+        // sanitize_text_field() would strip %xx octets and change the path.
+        $request_uri = (string) wp_unslash( $_SERVER['REQUEST_URI'] );
+        // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
+        $request_path = wp_parse_url( $request_uri, PHP_URL_PATH );
+        if ( !is_string( $request_path ) || '' === $request_path ) {
+            return false;
+        }
+        $request_path = untrailingslashit( $request_path );
+        $home_path = untrailingslashit( (string) wp_parse_url( home_url(), PHP_URL_PATH ) );
+        $resource_path = untrailingslashit( (string) wp_parse_url( rest_url( 'mcp/novamira-oauth' ), PHP_URL_PATH ) );
+        $protected_resource = '/.well-known/oauth-protected-resource';
+        $authorization_server = '/.well-known/oauth-authorization-server';
+        $openid_configuration = '/.well-known/openid-configuration';
+        $discovery_paths = array(
+            $home_path . $protected_resource,
+            // RFC 9728 append form.
+            $protected_resource . $resource_path,
+            // RFC 9728 insert form.
+            $home_path . $authorization_server,
+            // OAuth append form.
+            $authorization_server . $home_path,
+            // RFC 8414 insert form.
+            $home_path . $openid_configuration,
+            // OpenID Connect append form.
+            $openid_configuration . $home_path,
+        );
+        return in_array( $request_path, $discovery_paths, true );
     }
 
     /**
