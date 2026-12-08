@@ -1,11 +1,11 @@
 /******/ (() => { // webpackBootstrap
 /******/ 	var __webpack_modules__ = ({
 
-/***/ "./assets/src/js/_acf-compatibility.js":
+/***/ "./assets/src/js/_acf-compatibility.js"
 /*!*********************************************!*\
   !*** ./assets/src/js/_acf-compatibility.js ***!
   \*********************************************/
-/***/ (() => {
+() {
 
 (function ($, undefined) {
   /**
@@ -700,13 +700,13 @@
   _acf.ajax = acf.screen;
 })(jQuery);
 
-/***/ }),
+/***/ },
 
-/***/ "./assets/src/js/_acf-condition-types.js":
+/***/ "./assets/src/js/_acf-condition-types.js"
 /*!***********************************************!*\
   !*** ./assets/src/js/_acf-condition-types.js ***!
   \***********************************************/
-/***/ (() => {
+() {
 
 (function ($, undefined) {
   const __ = acf.__;
@@ -1819,13 +1819,13 @@
   acf.registerConditionType(SelectionLessThan);
 })(jQuery);
 
-/***/ }),
+/***/ },
 
-/***/ "./assets/src/js/_acf-condition.js":
+/***/ "./assets/src/js/_acf-condition.js"
 /*!*****************************************!*\
   !*** ./assets/src/js/_acf-condition.js ***!
   \*****************************************/
-/***/ (() => {
+() {
 
 (function ($, undefined) {
   // vars
@@ -2069,13 +2069,13 @@
   };
 })(jQuery);
 
-/***/ }),
+/***/ },
 
-/***/ "./assets/src/js/_acf-conditions.js":
+/***/ "./assets/src/js/_acf-conditions.js"
 /*!******************************************!*\
   !*** ./assets/src/js/_acf-conditions.js ***!
   \******************************************/
-/***/ (() => {
+() {
 
 (function ($, undefined) {
   // vars
@@ -2358,13 +2358,13 @@
   });
 })(jQuery);
 
-/***/ }),
+/***/ },
 
-/***/ "./assets/src/js/_acf-field-accordion.js":
+/***/ "./assets/src/js/_acf-field-accordion.js"
 /*!***********************************************!*\
   !*** ./assets/src/js/_acf-field-accordion.js ***!
   \***********************************************/
-/***/ (() => {
+() {
 
 (function ($, undefined) {
   var i = 0;
@@ -2406,7 +2406,7 @@
         var $table = this.$el.closest('table');
         var $newLabel = $('<div class="acf-accordion-title"/>');
         var $newInput = $('<div class="acf-accordion-content"/>');
-        var $newTable = $('<table class="' + $table.attr('class') + '"/>');
+        var $newTable = $('<table class="' + acf.escAttr($table.attr('class')) + '"/>');
         var $newWrap = $('<tbody/>');
 
         // dom
@@ -2609,13 +2609,13 @@
   });
 })(jQuery);
 
-/***/ }),
+/***/ },
 
-/***/ "./assets/src/js/_acf-field-button-group.js":
+/***/ "./assets/src/js/_acf-field-button-group.js"
 /*!**************************************************!*\
   !*** ./assets/src/js/_acf-field-button-group.js ***!
   \**************************************************/
-/***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
+(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
 
 "use strict";
 __webpack_require__.r(__webpack_exports__);
@@ -2697,13 +2697,13 @@ __webpack_require__.r(__webpack_exports__);
   acf.registerFieldType(Field);
 })(jQuery);
 
-/***/ }),
+/***/ },
 
-/***/ "./assets/src/js/_acf-field-checkbox.js":
+/***/ "./assets/src/js/_acf-field-checkbox.js"
 /*!**********************************************!*\
   !*** ./assets/src/js/_acf-field-checkbox.js ***!
   \**********************************************/
-/***/ (() => {
+() {
 
 (function ($, undefined) {
   var Field = acf.Field.extend({
@@ -2780,7 +2780,7 @@ __webpack_require__.r(__webpack_exports__);
       }
     },
     onClickAdd: function (e, $el) {
-      var html = '<li><input class="acf-checkbox-custom" type="checkbox" checked="checked" /><input type="text" name="' + this.getInputName() + '[]" /></li>';
+      var html = '<li><input class="acf-checkbox-custom" type="checkbox" checked="checked" /><input type="text" name="' + acf.escAttr(this.getInputName()) + '[]" /></li>';
       $el.parent('li').before(html);
       $el.parent('li').parent().find('input[type="text"]').last().trigger('focus');
     },
@@ -2826,13 +2826,13 @@ __webpack_require__.r(__webpack_exports__);
   acf.registerFieldType(Field);
 })(jQuery);
 
-/***/ }),
+/***/ },
 
-/***/ "./assets/src/js/_acf-field-color-picker.js":
+/***/ "./assets/src/js/_acf-field-color-picker.js"
 /*!**************************************************!*\
   !*** ./assets/src/js/_acf-field-color-picker.js ***!
   \**************************************************/
-/***/ (() => {
+() {
 
 (function ($, undefined) {
   var Field = acf.Field.extend({
@@ -2906,13 +2906,13 @@ __webpack_require__.r(__webpack_exports__);
   acf.registerFieldType(Field);
 })(jQuery);
 
-/***/ }),
+/***/ },
 
-/***/ "./assets/src/js/_acf-field-date-picker.js":
+/***/ "./assets/src/js/_acf-field-date-picker.js"
 /*!*************************************************!*\
   !*** ./assets/src/js/_acf-field-date-picker.js ***!
   \*************************************************/
-/***/ (() => {
+() {
 
 (function ($, undefined) {
   var Field = acf.Field.extend({
@@ -3090,13 +3090,13 @@ __webpack_require__.r(__webpack_exports__);
   };
 })(jQuery);
 
-/***/ }),
+/***/ },
 
-/***/ "./assets/src/js/_acf-field-date-time-picker.js":
+/***/ "./assets/src/js/_acf-field-date-time-picker.js"
 /*!******************************************************!*\
   !*** ./assets/src/js/_acf-field-date-time-picker.js ***!
   \******************************************************/
-/***/ (() => {
+() {
 
 (function ($, undefined) {
   var Field = acf.models.DatePickerField.extend({
@@ -3244,13 +3244,13 @@ __webpack_require__.r(__webpack_exports__);
   };
 })(jQuery);
 
-/***/ }),
+/***/ },
 
-/***/ "./assets/src/js/_acf-field-file.js":
+/***/ "./assets/src/js/_acf-field-file.js"
 /*!******************************************!*\
   !*** ./assets/src/js/_acf-field-file.js ***!
   \******************************************/
-/***/ (() => {
+() {
 
 (function ($, undefined) {
   const Field = acf.models.ImageField.extend({
@@ -3400,13 +3400,13 @@ __webpack_require__.r(__webpack_exports__);
   acf.registerFieldType(Field);
 })(jQuery);
 
-/***/ }),
+/***/ },
 
-/***/ "./assets/src/js/_acf-field-google-map.js":
+/***/ "./assets/src/js/_acf-field-google-map.js"
 /*!************************************************!*\
   !*** ./assets/src/js/_acf-field-google-map.js ***!
   \************************************************/
-/***/ (() => {
+() {
 
 (function ($, undefined) {
   var Field = acf.Field.extend({
@@ -3968,13 +3968,13 @@ __webpack_require__.r(__webpack_exports__);
   }
 })(jQuery);
 
-/***/ }),
+/***/ },
 
-/***/ "./assets/src/js/_acf-field-icon-picker.js":
+/***/ "./assets/src/js/_acf-field-icon-picker.js"
 /*!*************************************************!*\
   !*** ./assets/src/js/_acf-field-icon-picker.js ***!
   \*************************************************/
-/***/ (() => {
+() {
 
 (function ($, undefined) {
   const Field = acf.Field.extend({
@@ -4170,7 +4170,7 @@ __webpack_require__.r(__webpack_exports__);
       if ('dashicons' !== tabName) {
         style = `background: center / contain url( ${acf.strEscape(icon.url)} ) no-repeat;`;
       }
-      return `<div class="${tabName} ${acf.strEscape(icon.key)} acf-icon-picker-list-icon" role="radio" data-icon="${acf.strEscape(icon.key)}" style="${style}" title="${acf.strEscape(icon.label)}">
+      return `<div class="${acf.strEscape(tabName)} ${acf.strEscape(icon.key)} acf-icon-picker-list-icon" role="radio" data-icon="${acf.strEscape(icon.key)}" style="${style}" title="${acf.strEscape(icon.label)}">
 				<label for="${acf.strEscape(id)}">${acf.strEscape(icon.label)}</label>
 				<input id="${acf.strEscape(id)}" type="radio" class="acf-icon-picker-list-icon-radio" name="acf-icon-picker-list-icon-radio" value="${acf.strEscape(icon.key)}">
 			</div>`;
@@ -4368,13 +4368,13 @@ __webpack_require__.r(__webpack_exports__);
   acf.registerFieldType(Field);
 })(jQuery);
 
-/***/ }),
+/***/ },
 
-/***/ "./assets/src/js/_acf-field-image.js":
+/***/ "./assets/src/js/_acf-field-image.js"
 /*!*******************************************!*\
   !*** ./assets/src/js/_acf-field-image.js ***!
   \*******************************************/
-/***/ (() => {
+() {
 
 (function ($) {
   const Field = acf.Field.extend({
@@ -4608,13 +4608,13 @@ __webpack_require__.r(__webpack_exports__);
   acf.registerFieldType(Field);
 })(jQuery);
 
-/***/ }),
+/***/ },
 
-/***/ "./assets/src/js/_acf-field-link.js":
+/***/ "./assets/src/js/_acf-field-link.js"
 /*!******************************************!*\
   !*** ./assets/src/js/_acf-field-link.js ***!
   \******************************************/
-/***/ (() => {
+() {
 
 (function ($, undefined) {
   var Field = acf.Field.extend({
@@ -4785,13 +4785,13 @@ __webpack_require__.r(__webpack_exports__);
   });
 })(jQuery);
 
-/***/ }),
+/***/ },
 
-/***/ "./assets/src/js/_acf-field-oembed.js":
+/***/ "./assets/src/js/_acf-field-oembed.js"
 /*!********************************************!*\
   !*** ./assets/src/js/_acf-field-oembed.js ***!
   \********************************************/
-/***/ (() => {
+() {
 
 (function ($, undefined) {
   var Field = acf.Field.extend({
@@ -4935,13 +4935,13 @@ __webpack_require__.r(__webpack_exports__);
   acf.registerFieldType(Field);
 })(jQuery);
 
-/***/ }),
+/***/ },
 
-/***/ "./assets/src/js/_acf-field-page-link.js":
+/***/ "./assets/src/js/_acf-field-page-link.js"
 /*!***********************************************!*\
   !*** ./assets/src/js/_acf-field-page-link.js ***!
   \***********************************************/
-/***/ (() => {
+() {
 
 (function ($, undefined) {
   var Field = acf.models.SelectField.extend({
@@ -4950,13 +4950,13 @@ __webpack_require__.r(__webpack_exports__);
   acf.registerFieldType(Field);
 })(jQuery);
 
-/***/ }),
+/***/ },
 
-/***/ "./assets/src/js/_acf-field-post-object.js":
+/***/ "./assets/src/js/_acf-field-post-object.js"
 /*!*************************************************!*\
   !*** ./assets/src/js/_acf-field-post-object.js ***!
   \*************************************************/
-/***/ (() => {
+() {
 
 (function ($, undefined) {
   var Field = acf.models.SelectField.extend({
@@ -4965,13 +4965,13 @@ __webpack_require__.r(__webpack_exports__);
   acf.registerFieldType(Field);
 })(jQuery);
 
-/***/ }),
+/***/ },
 
-/***/ "./assets/src/js/_acf-field-radio.js":
+/***/ "./assets/src/js/_acf-field-radio.js"
 /*!*******************************************!*\
   !*** ./assets/src/js/_acf-field-radio.js ***!
   \*******************************************/
-/***/ (() => {
+() {
 
 (function ($, undefined) {
   var Field = acf.Field.extend({
@@ -5057,13 +5057,13 @@ __webpack_require__.r(__webpack_exports__);
   acf.registerFieldType(Field);
 })(jQuery);
 
-/***/ }),
+/***/ },
 
-/***/ "./assets/src/js/_acf-field-range.js":
+/***/ "./assets/src/js/_acf-field-range.js"
 /*!*******************************************!*\
   !*** ./assets/src/js/_acf-field-range.js ***!
   \*******************************************/
-/***/ (() => {
+() {
 
 (function ($, undefined) {
   var Field = acf.Field.extend({
@@ -5098,13 +5098,13 @@ __webpack_require__.r(__webpack_exports__);
   acf.registerFieldType(Field);
 })(jQuery);
 
-/***/ }),
+/***/ },
 
-/***/ "./assets/src/js/_acf-field-relationship.js":
+/***/ "./assets/src/js/_acf-field-relationship.js"
 /*!**************************************************!*\
   !*** ./assets/src/js/_acf-field-relationship.js ***!
   \**************************************************/
-/***/ (() => {
+() {
 
 (function ($, undefined) {
   var Field = acf.Field.extend({
@@ -5164,7 +5164,7 @@ __webpack_require__.r(__webpack_exports__);
     },
     newValue: function (props) {
       const id = acf.strEscape(String(props.id));
-      return ['<li>', '<input type="hidden" name="' + this.getInputName() + '[]" value="' + id + '" />', '<span tabindex="0" data-id="' + id + '" class="acf-rel-item acf-rel-item-remove">' + props.text, '<a href="#" class="acf-icon -minus small dark" data-name="remove_item"></a>', '</span>', '</li>'].join('');
+      return ['<li>', '<input type="hidden" name="' + acf.escAttr(this.getInputName()) + '[]" value="' + id + '" />', '<span tabindex="0" data-id="' + id + '" class="acf-rel-item acf-rel-item-remove">' + props.text, '<a href="#" class="acf-icon -minus small dark" data-name="remove_item"></a>', '</span>', '</li>'].join('');
     },
     initialize: function () {
       // Delay initialization until "interacted with" or "in view".
@@ -5508,13 +5508,13 @@ __webpack_require__.r(__webpack_exports__);
   acf.registerFieldType(Field);
 })(jQuery);
 
-/***/ }),
+/***/ },
 
-/***/ "./assets/src/js/_acf-field-select.js":
+/***/ "./assets/src/js/_acf-field-select.js"
 /*!********************************************!*\
   !*** ./assets/src/js/_acf-field-select.js ***!
   \********************************************/
-/***/ (() => {
+() {
 
 (function ($, undefined) {
   var Field = acf.Field.extend({
@@ -5577,13 +5577,13 @@ __webpack_require__.r(__webpack_exports__);
   acf.registerFieldType(Field);
 })(jQuery);
 
-/***/ }),
+/***/ },
 
-/***/ "./assets/src/js/_acf-field-tab.js":
+/***/ "./assets/src/js/_acf-field-tab.js"
 /*!*****************************************!*\
   !*** ./assets/src/js/_acf-field-tab.js ***!
   \*****************************************/
-/***/ (() => {
+() {
 
 (function ($, undefined) {
   // vars
@@ -5789,7 +5789,7 @@ __webpack_require__.r(__webpack_exports__);
         if (this.get('key') === 'acf_field_settings_tabs') {
           ulClass = 'acf-field-settings-tab-bar';
         }
-        this.$el = $('<div class="acf-tab-wrap -' + placement + '"><ul class="' + ulClass + '"></ul></div>');
+        this.$el = $('<div class="acf-tab-wrap -' + acf.escAttr(placement) + '"><ul class="' + ulClass + '"></ul></div>');
       }
 
       // append
@@ -6089,13 +6089,13 @@ __webpack_require__.r(__webpack_exports__);
   });
 })(jQuery);
 
-/***/ }),
+/***/ },
 
-/***/ "./assets/src/js/_acf-field-taxonomy.js":
+/***/ "./assets/src/js/_acf-field-taxonomy.js"
 /*!**********************************************!*\
   !*** ./assets/src/js/_acf-field-taxonomy.js ***!
   \**********************************************/
-/***/ (() => {
+() {
 
 (function ($, undefined) {
   var Field = acf.Field.extend({
@@ -6162,7 +6162,7 @@ __webpack_require__.r(__webpack_exports__);
       var step1 = function () {
         // popup
         popup = acf.newPopup({
-          title: $el.attr('title'),
+          title: acf.strEscape($el.attr('title') || ''),
           loading: true,
           width: '300px'
         });
@@ -6327,7 +6327,7 @@ __webpack_require__.r(__webpack_exports__);
       }
 
       // create new li
-      var $li = $(['<li data-id="' + term.term_id + '">', '<label>', '<input type="' + this.get('ftype') + '" value="' + term.term_id + '" name="' + name + '" /> ', '<span>' + term.term_name + '</span>', '</label>', '</li>'].join(''));
+      var $li = $(['<li data-id="' + term.term_id + '">', '<label>', '<input type="' + acf.escAttr(this.get('ftype')) + '" value="' + term.term_id + '" name="' + acf.escAttr(name) + '" /> ', '<span>' + term.term_name + '</span>', '</label>', '</li>'].join(''));
 
       // find parent
       if (term.term_parent) {
@@ -6387,13 +6387,13 @@ __webpack_require__.r(__webpack_exports__);
   acf.registerFieldType(Field);
 })(jQuery);
 
-/***/ }),
+/***/ },
 
-/***/ "./assets/src/js/_acf-field-time-picker.js":
+/***/ "./assets/src/js/_acf-field-time-picker.js"
 /*!*************************************************!*\
   !*** ./assets/src/js/_acf-field-time-picker.js ***!
   \*************************************************/
-/***/ (() => {
+() {
 
 (function ($, undefined) {
   var Field = acf.models.DatePickerField.extend({
@@ -6486,13 +6486,13 @@ __webpack_require__.r(__webpack_exports__);
   };
 })(jQuery);
 
-/***/ }),
+/***/ },
 
-/***/ "./assets/src/js/_acf-field-true-false.js":
+/***/ "./assets/src/js/_acf-field-true-false.js"
 /*!************************************************!*\
   !*** ./assets/src/js/_acf-field-true-false.js ***!
   \************************************************/
-/***/ (() => {
+() {
 
 (function ($, undefined) {
   var Field = acf.Field.extend({
@@ -6577,13 +6577,13 @@ __webpack_require__.r(__webpack_exports__);
   acf.registerFieldType(Field);
 })(jQuery);
 
-/***/ }),
+/***/ },
 
-/***/ "./assets/src/js/_acf-field-url.js":
+/***/ "./assets/src/js/_acf-field-url.js"
 /*!*****************************************!*\
   !*** ./assets/src/js/_acf-field-url.js ***!
   \*****************************************/
-/***/ (() => {
+() {
 
 (function ($, undefined) {
   var Field = acf.Field.extend({
@@ -6637,13 +6637,13 @@ __webpack_require__.r(__webpack_exports__);
   acf.registerFieldType(Field);
 })(jQuery);
 
-/***/ }),
+/***/ },
 
-/***/ "./assets/src/js/_acf-field-user.js":
+/***/ "./assets/src/js/_acf-field-user.js"
 /*!******************************************!*\
   !*** ./assets/src/js/_acf-field-user.js ***!
   \******************************************/
-/***/ (() => {
+() {
 
 (function ($, undefined) {
   var Field = acf.models.SelectField.extend({
@@ -6652,13 +6652,13 @@ __webpack_require__.r(__webpack_exports__);
   acf.registerFieldType(Field);
 })(jQuery);
 
-/***/ }),
+/***/ },
 
-/***/ "./assets/src/js/_acf-field-wysiwyg.js":
+/***/ "./assets/src/js/_acf-field-wysiwyg.js"
 /*!*********************************************!*\
   !*** ./assets/src/js/_acf-field-wysiwyg.js ***!
   \*********************************************/
-/***/ (() => {
+() {
 
 (function ($, undefined) {
   var Field = acf.Field.extend({
@@ -6709,6 +6709,11 @@ __webpack_require__.r(__webpack_exports__);
 
       // generate new id
       var oldId = $textarea.attr('id');
+
+      // The id comes from the page, and destructive mode string-replaces it across the field's HTML, so only rename plain ids.
+      if (typeof oldId !== 'string' || !/^[\w-]+$/.test(oldId)) {
+        return;
+      }
       var newId = acf.uniqueId('acf-editor-');
 
       // Backup textarea data.
@@ -6757,13 +6762,13 @@ __webpack_require__.r(__webpack_exports__);
   acf.registerFieldType(Field);
 })(jQuery);
 
-/***/ }),
+/***/ },
 
-/***/ "./assets/src/js/_acf-field.js":
+/***/ "./assets/src/js/_acf-field.js"
 /*!*************************************!*\
   !*** ./assets/src/js/_acf-field.js ***!
   \*************************************/
-/***/ (() => {
+() {
 
 (function ($, undefined) {
   // vars
@@ -7265,13 +7270,13 @@ __webpack_require__.r(__webpack_exports__);
   };
 })(jQuery);
 
-/***/ }),
+/***/ },
 
-/***/ "./assets/src/js/_acf-fields.js":
+/***/ "./assets/src/js/_acf-fields.js"
 /*!**************************************!*\
   !*** ./assets/src/js/_acf-fields.js ***!
   \**************************************/
-/***/ (() => {
+() {
 
 (function ($, undefined) {
   /**
@@ -7676,13 +7681,13 @@ __webpack_require__.r(__webpack_exports__);
   });
 })(jQuery);
 
-/***/ }),
+/***/ },
 
-/***/ "./assets/src/js/_acf-helpers.js":
+/***/ "./assets/src/js/_acf-helpers.js"
 /*!***************************************!*\
   !*** ./assets/src/js/_acf-helpers.js ***!
   \***************************************/
-/***/ (() => {
+() {
 
 (function ($, undefined) {
   /**
@@ -8050,13 +8055,13 @@ __webpack_require__.r(__webpack_exports__);
   });
 })(jQuery);
 
-/***/ }),
+/***/ },
 
-/***/ "./assets/src/js/_acf-media.js":
+/***/ "./assets/src/js/_acf-media.js"
 /*!*************************************!*\
   !*** ./assets/src/js/_acf-media.js ***!
   \*************************************/
-/***/ (() => {
+() {
 
 (function ($, undefined) {
   /**
@@ -8842,13 +8847,13 @@ __webpack_require__.r(__webpack_exports__);
   });
 })(jQuery);
 
-/***/ }),
+/***/ },
 
-/***/ "./assets/src/js/_acf-postbox.js":
+/***/ "./assets/src/js/_acf-postbox.js"
 /*!***************************************!*\
   !*** ./assets/src/js/_acf-postbox.js ***!
   \***************************************/
-/***/ (() => {
+() {
 
 (function ($, undefined) {
   /**
@@ -9059,13 +9064,13 @@ __webpack_require__.r(__webpack_exports__);
   });
 })(jQuery);
 
-/***/ }),
+/***/ },
 
-/***/ "./assets/src/js/_acf-screen.js":
+/***/ "./assets/src/js/_acf-screen.js"
 /*!**************************************!*\
   !*** ./assets/src/js/_acf-screen.js ***!
   \**************************************/
-/***/ (() => {
+() {
 
 (function ($, undefined) {
   acf.screen = new acf.Model({
@@ -9601,13 +9606,13 @@ __webpack_require__.r(__webpack_exports__);
   });
 })(jQuery);
 
-/***/ }),
+/***/ },
 
-/***/ "./assets/src/js/_acf-select2.js":
+/***/ "./assets/src/js/_acf-select2.js"
 /*!***************************************!*\
   !*** ./assets/src/js/_acf-select2.js ***!
   \***************************************/
-/***/ (() => {
+() {
 
 (function ($, undefined) {
   /**
@@ -10410,13 +10415,13 @@ __webpack_require__.r(__webpack_exports__);
   });
 })(jQuery);
 
-/***/ }),
+/***/ },
 
-/***/ "./assets/src/js/_acf-tinymce.js":
+/***/ "./assets/src/js/_acf-tinymce.js"
 /*!***************************************!*\
   !*** ./assets/src/js/_acf-tinymce.js ***!
   \***************************************/
-/***/ (() => {
+() {
 
 (function ($, undefined) {
   acf.tinymce = {
@@ -10799,13 +10804,13 @@ __webpack_require__.r(__webpack_exports__);
   });
 })(jQuery);
 
-/***/ }),
+/***/ },
 
-/***/ "./assets/src/js/_acf-unload.js":
+/***/ "./assets/src/js/_acf-unload.js"
 /*!**************************************!*\
   !*** ./assets/src/js/_acf-unload.js ***!
   \**************************************/
-/***/ (() => {
+() {
 
 (function ($, undefined) {
   acf.unload = new acf.Model({
@@ -10854,13 +10859,13 @@ __webpack_require__.r(__webpack_exports__);
   });
 })(jQuery);
 
-/***/ }),
+/***/ },
 
-/***/ "./assets/src/js/_acf-validation.js":
+/***/ "./assets/src/js/_acf-validation.js"
 /*!******************************************!*\
   !*** ./assets/src/js/_acf-validation.js ***!
   \******************************************/
-/***/ (() => {
+() {
 
 (function ($, undefined) {
   /**
@@ -12074,28 +12079,34 @@ __webpack_require__.r(__webpack_exports__);
   });
 })(jQuery);
 
-/***/ })
+/***/ }
 
 /******/ 	});
 /************************************************************************/
 /******/ 	// The module cache
-/******/ 	var __webpack_module_cache__ = {};
+/******/ 	const __webpack_module_cache__ = {};
 /******/ 	
 /******/ 	// The require function
 /******/ 	function __webpack_require__(moduleId) {
 /******/ 		// Check if module is in cache
-/******/ 		var cachedModule = __webpack_module_cache__[moduleId];
+/******/ 		const cachedModule = __webpack_module_cache__[moduleId];
 /******/ 		if (cachedModule !== undefined) {
 /******/ 			return cachedModule.exports;
 /******/ 		}
 /******/ 		// Create a new module (and put it into the cache)
-/******/ 		var module = __webpack_module_cache__[moduleId] = {
+/******/ 		const module = __webpack_module_cache__[moduleId] = {
 /******/ 			// no module.id needed
 /******/ 			// no module.loaded needed
 /******/ 			exports: {}
 /******/ 		};
 /******/ 	
 /******/ 		// Execute the module function
+/******/ 		if (!(moduleId in __webpack_modules__)) {
+/******/ 			delete __webpack_module_cache__[moduleId];
+/******/ 			const e = new Error("Cannot find module '" + moduleId + "'");
+/******/ 			e.code = 'MODULE_NOT_FOUND';
+/******/ 			throw e;
+/******/ 		}
 /******/ 		__webpack_modules__[moduleId](module, module.exports, __webpack_require__);
 /******/ 	
 /******/ 		// Return the exports of the module
@@ -12103,48 +12114,14 @@ __webpack_require__.r(__webpack_exports__);
 /******/ 	}
 /******/ 	
 /************************************************************************/
-/******/ 	/* webpack/runtime/compat get default export */
-/******/ 	(() => {
-/******/ 		// getDefaultExport function for compatibility with non-harmony modules
-/******/ 		__webpack_require__.n = (module) => {
-/******/ 			var getter = module && module.__esModule ?
-/******/ 				() => (module['default']) :
-/******/ 				() => (module);
-/******/ 			__webpack_require__.d(getter, { a: getter });
-/******/ 			return getter;
-/******/ 		};
-/******/ 	})();
-/******/ 	
-/******/ 	/* webpack/runtime/define property getters */
-/******/ 	(() => {
-/******/ 		// define getter functions for harmony exports
-/******/ 		__webpack_require__.d = (exports, definition) => {
-/******/ 			for(var key in definition) {
-/******/ 				if(__webpack_require__.o(definition, key) && !__webpack_require__.o(exports, key)) {
-/******/ 					Object.defineProperty(exports, key, { enumerable: true, get: definition[key] });
-/******/ 				}
-/******/ 			}
-/******/ 		};
-/******/ 	})();
-/******/ 	
-/******/ 	/* webpack/runtime/hasOwnProperty shorthand */
-/******/ 	(() => {
-/******/ 		__webpack_require__.o = (obj, prop) => (Object.prototype.hasOwnProperty.call(obj, prop))
-/******/ 	})();
-/******/ 	
 /******/ 	/* webpack/runtime/make namespace object */
-/******/ 	(() => {
-/******/ 		// define __esModule on exports
-/******/ 		__webpack_require__.r = (exports) => {
-/******/ 			if(typeof Symbol !== 'undefined' && Symbol.toStringTag) {
-/******/ 				Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
-/******/ 			}
-/******/ 			Object.defineProperty(exports, '__esModule', { value: true });
-/******/ 		};
-/******/ 	})();
+/******/ 	// define __esModule on exports
+/******/ 	__webpack_require__.r = (exports) => {
+/******/ 		Object.defineProperties(exports, { [Symbol.toStringTag]: { value: 'Module' }, __esModule: { value: true } });
+/******/ 	};
 /******/ 	
 /************************************************************************/
-var __webpack_exports__ = {};
+let __webpack_exports__ = {};
 // This entry needs to be wrapped in an IIFE because it needs to be in strict mode.
 (() => {
 "use strict";
@@ -12153,82 +12130,44 @@ var __webpack_exports__ = {};
   \************************************/
 __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var _acf_field_js__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./_acf-field.js */ "./assets/src/js/_acf-field.js");
-/* harmony import */ var _acf_field_js__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(_acf_field_js__WEBPACK_IMPORTED_MODULE_0__);
 /* harmony import */ var _acf_fields_js__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./_acf-fields.js */ "./assets/src/js/_acf-fields.js");
-/* harmony import */ var _acf_fields_js__WEBPACK_IMPORTED_MODULE_1___default = /*#__PURE__*/__webpack_require__.n(_acf_fields_js__WEBPACK_IMPORTED_MODULE_1__);
 /* harmony import */ var _acf_field_accordion_js__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./_acf-field-accordion.js */ "./assets/src/js/_acf-field-accordion.js");
-/* harmony import */ var _acf_field_accordion_js__WEBPACK_IMPORTED_MODULE_2___default = /*#__PURE__*/__webpack_require__.n(_acf_field_accordion_js__WEBPACK_IMPORTED_MODULE_2__);
 /* harmony import */ var _acf_field_button_group_js__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ./_acf-field-button-group.js */ "./assets/src/js/_acf-field-button-group.js");
 /* harmony import */ var _acf_field_checkbox_js__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ./_acf-field-checkbox.js */ "./assets/src/js/_acf-field-checkbox.js");
-/* harmony import */ var _acf_field_checkbox_js__WEBPACK_IMPORTED_MODULE_4___default = /*#__PURE__*/__webpack_require__.n(_acf_field_checkbox_js__WEBPACK_IMPORTED_MODULE_4__);
 /* harmony import */ var _acf_field_color_picker_js__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! ./_acf-field-color-picker.js */ "./assets/src/js/_acf-field-color-picker.js");
-/* harmony import */ var _acf_field_color_picker_js__WEBPACK_IMPORTED_MODULE_5___default = /*#__PURE__*/__webpack_require__.n(_acf_field_color_picker_js__WEBPACK_IMPORTED_MODULE_5__);
 /* harmony import */ var _acf_field_date_picker_js__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! ./_acf-field-date-picker.js */ "./assets/src/js/_acf-field-date-picker.js");
-/* harmony import */ var _acf_field_date_picker_js__WEBPACK_IMPORTED_MODULE_6___default = /*#__PURE__*/__webpack_require__.n(_acf_field_date_picker_js__WEBPACK_IMPORTED_MODULE_6__);
 /* harmony import */ var _acf_field_date_time_picker_js__WEBPACK_IMPORTED_MODULE_7__ = __webpack_require__(/*! ./_acf-field-date-time-picker.js */ "./assets/src/js/_acf-field-date-time-picker.js");
-/* harmony import */ var _acf_field_date_time_picker_js__WEBPACK_IMPORTED_MODULE_7___default = /*#__PURE__*/__webpack_require__.n(_acf_field_date_time_picker_js__WEBPACK_IMPORTED_MODULE_7__);
 /* harmony import */ var _acf_field_google_map_js__WEBPACK_IMPORTED_MODULE_8__ = __webpack_require__(/*! ./_acf-field-google-map.js */ "./assets/src/js/_acf-field-google-map.js");
-/* harmony import */ var _acf_field_google_map_js__WEBPACK_IMPORTED_MODULE_8___default = /*#__PURE__*/__webpack_require__.n(_acf_field_google_map_js__WEBPACK_IMPORTED_MODULE_8__);
 /* harmony import */ var _acf_field_icon_picker_js__WEBPACK_IMPORTED_MODULE_9__ = __webpack_require__(/*! ./_acf-field-icon-picker.js */ "./assets/src/js/_acf-field-icon-picker.js");
-/* harmony import */ var _acf_field_icon_picker_js__WEBPACK_IMPORTED_MODULE_9___default = /*#__PURE__*/__webpack_require__.n(_acf_field_icon_picker_js__WEBPACK_IMPORTED_MODULE_9__);
 /* harmony import */ var _acf_field_image_js__WEBPACK_IMPORTED_MODULE_10__ = __webpack_require__(/*! ./_acf-field-image.js */ "./assets/src/js/_acf-field-image.js");
-/* harmony import */ var _acf_field_image_js__WEBPACK_IMPORTED_MODULE_10___default = /*#__PURE__*/__webpack_require__.n(_acf_field_image_js__WEBPACK_IMPORTED_MODULE_10__);
 /* harmony import */ var _acf_field_file_js__WEBPACK_IMPORTED_MODULE_11__ = __webpack_require__(/*! ./_acf-field-file.js */ "./assets/src/js/_acf-field-file.js");
-/* harmony import */ var _acf_field_file_js__WEBPACK_IMPORTED_MODULE_11___default = /*#__PURE__*/__webpack_require__.n(_acf_field_file_js__WEBPACK_IMPORTED_MODULE_11__);
 /* harmony import */ var _acf_field_link_js__WEBPACK_IMPORTED_MODULE_12__ = __webpack_require__(/*! ./_acf-field-link.js */ "./assets/src/js/_acf-field-link.js");
-/* harmony import */ var _acf_field_link_js__WEBPACK_IMPORTED_MODULE_12___default = /*#__PURE__*/__webpack_require__.n(_acf_field_link_js__WEBPACK_IMPORTED_MODULE_12__);
 /* harmony import */ var _acf_field_oembed_js__WEBPACK_IMPORTED_MODULE_13__ = __webpack_require__(/*! ./_acf-field-oembed.js */ "./assets/src/js/_acf-field-oembed.js");
-/* harmony import */ var _acf_field_oembed_js__WEBPACK_IMPORTED_MODULE_13___default = /*#__PURE__*/__webpack_require__.n(_acf_field_oembed_js__WEBPACK_IMPORTED_MODULE_13__);
 /* harmony import */ var _acf_field_radio_js__WEBPACK_IMPORTED_MODULE_14__ = __webpack_require__(/*! ./_acf-field-radio.js */ "./assets/src/js/_acf-field-radio.js");
-/* harmony import */ var _acf_field_radio_js__WEBPACK_IMPORTED_MODULE_14___default = /*#__PURE__*/__webpack_require__.n(_acf_field_radio_js__WEBPACK_IMPORTED_MODULE_14__);
 /* harmony import */ var _acf_field_range_js__WEBPACK_IMPORTED_MODULE_15__ = __webpack_require__(/*! ./_acf-field-range.js */ "./assets/src/js/_acf-field-range.js");
-/* harmony import */ var _acf_field_range_js__WEBPACK_IMPORTED_MODULE_15___default = /*#__PURE__*/__webpack_require__.n(_acf_field_range_js__WEBPACK_IMPORTED_MODULE_15__);
 /* harmony import */ var _acf_field_relationship_js__WEBPACK_IMPORTED_MODULE_16__ = __webpack_require__(/*! ./_acf-field-relationship.js */ "./assets/src/js/_acf-field-relationship.js");
-/* harmony import */ var _acf_field_relationship_js__WEBPACK_IMPORTED_MODULE_16___default = /*#__PURE__*/__webpack_require__.n(_acf_field_relationship_js__WEBPACK_IMPORTED_MODULE_16__);
 /* harmony import */ var _acf_field_select_js__WEBPACK_IMPORTED_MODULE_17__ = __webpack_require__(/*! ./_acf-field-select.js */ "./assets/src/js/_acf-field-select.js");
-/* harmony import */ var _acf_field_select_js__WEBPACK_IMPORTED_MODULE_17___default = /*#__PURE__*/__webpack_require__.n(_acf_field_select_js__WEBPACK_IMPORTED_MODULE_17__);
 /* harmony import */ var _acf_field_tab_js__WEBPACK_IMPORTED_MODULE_18__ = __webpack_require__(/*! ./_acf-field-tab.js */ "./assets/src/js/_acf-field-tab.js");
-/* harmony import */ var _acf_field_tab_js__WEBPACK_IMPORTED_MODULE_18___default = /*#__PURE__*/__webpack_require__.n(_acf_field_tab_js__WEBPACK_IMPORTED_MODULE_18__);
 /* harmony import */ var _acf_field_post_object_js__WEBPACK_IMPORTED_MODULE_19__ = __webpack_require__(/*! ./_acf-field-post-object.js */ "./assets/src/js/_acf-field-post-object.js");
-/* harmony import */ var _acf_field_post_object_js__WEBPACK_IMPORTED_MODULE_19___default = /*#__PURE__*/__webpack_require__.n(_acf_field_post_object_js__WEBPACK_IMPORTED_MODULE_19__);
 /* harmony import */ var _acf_field_page_link_js__WEBPACK_IMPORTED_MODULE_20__ = __webpack_require__(/*! ./_acf-field-page-link.js */ "./assets/src/js/_acf-field-page-link.js");
-/* harmony import */ var _acf_field_page_link_js__WEBPACK_IMPORTED_MODULE_20___default = /*#__PURE__*/__webpack_require__.n(_acf_field_page_link_js__WEBPACK_IMPORTED_MODULE_20__);
 /* harmony import */ var _acf_field_user_js__WEBPACK_IMPORTED_MODULE_21__ = __webpack_require__(/*! ./_acf-field-user.js */ "./assets/src/js/_acf-field-user.js");
-/* harmony import */ var _acf_field_user_js__WEBPACK_IMPORTED_MODULE_21___default = /*#__PURE__*/__webpack_require__.n(_acf_field_user_js__WEBPACK_IMPORTED_MODULE_21__);
 /* harmony import */ var _acf_field_taxonomy_js__WEBPACK_IMPORTED_MODULE_22__ = __webpack_require__(/*! ./_acf-field-taxonomy.js */ "./assets/src/js/_acf-field-taxonomy.js");
-/* harmony import */ var _acf_field_taxonomy_js__WEBPACK_IMPORTED_MODULE_22___default = /*#__PURE__*/__webpack_require__.n(_acf_field_taxonomy_js__WEBPACK_IMPORTED_MODULE_22__);
 /* harmony import */ var _acf_field_time_picker_js__WEBPACK_IMPORTED_MODULE_23__ = __webpack_require__(/*! ./_acf-field-time-picker.js */ "./assets/src/js/_acf-field-time-picker.js");
-/* harmony import */ var _acf_field_time_picker_js__WEBPACK_IMPORTED_MODULE_23___default = /*#__PURE__*/__webpack_require__.n(_acf_field_time_picker_js__WEBPACK_IMPORTED_MODULE_23__);
 /* harmony import */ var _acf_field_true_false_js__WEBPACK_IMPORTED_MODULE_24__ = __webpack_require__(/*! ./_acf-field-true-false.js */ "./assets/src/js/_acf-field-true-false.js");
-/* harmony import */ var _acf_field_true_false_js__WEBPACK_IMPORTED_MODULE_24___default = /*#__PURE__*/__webpack_require__.n(_acf_field_true_false_js__WEBPACK_IMPORTED_MODULE_24__);
 /* harmony import */ var _acf_field_url_js__WEBPACK_IMPORTED_MODULE_25__ = __webpack_require__(/*! ./_acf-field-url.js */ "./assets/src/js/_acf-field-url.js");
-/* harmony import */ var _acf_field_url_js__WEBPACK_IMPORTED_MODULE_25___default = /*#__PURE__*/__webpack_require__.n(_acf_field_url_js__WEBPACK_IMPORTED_MODULE_25__);
 /* harmony import */ var _acf_field_wysiwyg_js__WEBPACK_IMPORTED_MODULE_26__ = __webpack_require__(/*! ./_acf-field-wysiwyg.js */ "./assets/src/js/_acf-field-wysiwyg.js");
-/* harmony import */ var _acf_field_wysiwyg_js__WEBPACK_IMPORTED_MODULE_26___default = /*#__PURE__*/__webpack_require__.n(_acf_field_wysiwyg_js__WEBPACK_IMPORTED_MODULE_26__);
 /* harmony import */ var _acf_condition_js__WEBPACK_IMPORTED_MODULE_27__ = __webpack_require__(/*! ./_acf-condition.js */ "./assets/src/js/_acf-condition.js");
-/* harmony import */ var _acf_condition_js__WEBPACK_IMPORTED_MODULE_27___default = /*#__PURE__*/__webpack_require__.n(_acf_condition_js__WEBPACK_IMPORTED_MODULE_27__);
 /* harmony import */ var _acf_conditions_js__WEBPACK_IMPORTED_MODULE_28__ = __webpack_require__(/*! ./_acf-conditions.js */ "./assets/src/js/_acf-conditions.js");
-/* harmony import */ var _acf_conditions_js__WEBPACK_IMPORTED_MODULE_28___default = /*#__PURE__*/__webpack_require__.n(_acf_conditions_js__WEBPACK_IMPORTED_MODULE_28__);
 /* harmony import */ var _acf_condition_types_js__WEBPACK_IMPORTED_MODULE_29__ = __webpack_require__(/*! ./_acf-condition-types.js */ "./assets/src/js/_acf-condition-types.js");
-/* harmony import */ var _acf_condition_types_js__WEBPACK_IMPORTED_MODULE_29___default = /*#__PURE__*/__webpack_require__.n(_acf_condition_types_js__WEBPACK_IMPORTED_MODULE_29__);
 /* harmony import */ var _acf_unload_js__WEBPACK_IMPORTED_MODULE_30__ = __webpack_require__(/*! ./_acf-unload.js */ "./assets/src/js/_acf-unload.js");
-/* harmony import */ var _acf_unload_js__WEBPACK_IMPORTED_MODULE_30___default = /*#__PURE__*/__webpack_require__.n(_acf_unload_js__WEBPACK_IMPORTED_MODULE_30__);
 /* harmony import */ var _acf_postbox_js__WEBPACK_IMPORTED_MODULE_31__ = __webpack_require__(/*! ./_acf-postbox.js */ "./assets/src/js/_acf-postbox.js");
-/* harmony import */ var _acf_postbox_js__WEBPACK_IMPORTED_MODULE_31___default = /*#__PURE__*/__webpack_require__.n(_acf_postbox_js__WEBPACK_IMPORTED_MODULE_31__);
 /* harmony import */ var _acf_media_js__WEBPACK_IMPORTED_MODULE_32__ = __webpack_require__(/*! ./_acf-media.js */ "./assets/src/js/_acf-media.js");
-/* harmony import */ var _acf_media_js__WEBPACK_IMPORTED_MODULE_32___default = /*#__PURE__*/__webpack_require__.n(_acf_media_js__WEBPACK_IMPORTED_MODULE_32__);
 /* harmony import */ var _acf_screen_js__WEBPACK_IMPORTED_MODULE_33__ = __webpack_require__(/*! ./_acf-screen.js */ "./assets/src/js/_acf-screen.js");
-/* harmony import */ var _acf_screen_js__WEBPACK_IMPORTED_MODULE_33___default = /*#__PURE__*/__webpack_require__.n(_acf_screen_js__WEBPACK_IMPORTED_MODULE_33__);
 /* harmony import */ var _acf_select2_js__WEBPACK_IMPORTED_MODULE_34__ = __webpack_require__(/*! ./_acf-select2.js */ "./assets/src/js/_acf-select2.js");
-/* harmony import */ var _acf_select2_js__WEBPACK_IMPORTED_MODULE_34___default = /*#__PURE__*/__webpack_require__.n(_acf_select2_js__WEBPACK_IMPORTED_MODULE_34__);
 /* harmony import */ var _acf_tinymce_js__WEBPACK_IMPORTED_MODULE_35__ = __webpack_require__(/*! ./_acf-tinymce.js */ "./assets/src/js/_acf-tinymce.js");
-/* harmony import */ var _acf_tinymce_js__WEBPACK_IMPORTED_MODULE_35___default = /*#__PURE__*/__webpack_require__.n(_acf_tinymce_js__WEBPACK_IMPORTED_MODULE_35__);
 /* harmony import */ var _acf_validation_js__WEBPACK_IMPORTED_MODULE_36__ = __webpack_require__(/*! ./_acf-validation.js */ "./assets/src/js/_acf-validation.js");
-/* harmony import */ var _acf_validation_js__WEBPACK_IMPORTED_MODULE_36___default = /*#__PURE__*/__webpack_require__.n(_acf_validation_js__WEBPACK_IMPORTED_MODULE_36__);
 /* harmony import */ var _acf_helpers_js__WEBPACK_IMPORTED_MODULE_37__ = __webpack_require__(/*! ./_acf-helpers.js */ "./assets/src/js/_acf-helpers.js");
-/* harmony import */ var _acf_helpers_js__WEBPACK_IMPORTED_MODULE_37___default = /*#__PURE__*/__webpack_require__.n(_acf_helpers_js__WEBPACK_IMPORTED_MODULE_37__);
 /* harmony import */ var _acf_compatibility_js__WEBPACK_IMPORTED_MODULE_38__ = __webpack_require__(/*! ./_acf-compatibility.js */ "./assets/src/js/_acf-compatibility.js");
-/* harmony import */ var _acf_compatibility_js__WEBPACK_IMPORTED_MODULE_38___default = /*#__PURE__*/__webpack_require__.n(_acf_compatibility_js__WEBPACK_IMPORTED_MODULE_38__);
 
 
 

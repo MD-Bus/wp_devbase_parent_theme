@@ -1,6 +1,7 @@
 <?php return array(
 	'dependencies' => array(
+		'wp-escape-html',
 		'wp-polyfill'
 	),
-	'version' => 'cdce69d494f90b1276e3'
+	'version' => '843e4342dd1d08aede2c'
 );

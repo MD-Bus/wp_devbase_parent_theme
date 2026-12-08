@@ -134,7 +134,8 @@ class Admin_Site_Enhancements {
         if ( array_key_exists( 'content_order', $options ) && $options['content_order'] ) {
             if ( array_key_exists( 'content_order_for', $options ) && !empty( $options['content_order_for'] ) || array_key_exists( 'content_order_for_other_post_types', $options ) && !empty( $options['content_order_for_other_post_types'] ) ) {
                 $content_order = new ASENHA\Classes\Content_Order();
-                add_action( 'admin_menu', [$content_order, 'add_content_order_submenu'] );
+                // Priority 99: run after ACF registers its top-level menu (priority 10), so the Order page hook matches the prefix WordPress looks up.
+                add_action( 'admin_menu', [$content_order, 'add_content_order_submenu'], 99 );
                 add_action( 'admin_init', [$content_order, 'maybe_perform_menu_link_redirects'] );
                 add_action( 'admin_footer', [$content_order, 'add_additional_elements'] );
                 add_filter( 'admin_enqueue_scripts', [$content_order, 'add_list_tables_scripts'] );
@@ -555,8 +556,11 @@ class Admin_Site_Enhancements {
                     10,
                     2
                 );
+                // Remember the user that wp_logout() logs out, so the logout redirect that WordPress
+                // builds from wp_login_url() keeps the custom login slug. See visitor_knows_custom_login_slug().
+                add_action( 'wp_logout', [$change_login_url, 'remember_logged_out_user'], 0 );
                 // No need to modify logout_url or perform redirect on logout
-                // The customized login URL is already being returned after logout
+                // The customized login URL is already being returned after logout, via the hook above
                 // add_action( 'wp_logout', [ $change_login_url, 'redirect_to_custom_login_url_on_logout_success' ] );
                 // add_filter( 'logout_url', [ $change_login_url, 'customize_logout_url' ], 10, 2 );
             }
@@ -640,18 +644,24 @@ class Admin_Site_Enhancements {
         if ( array_key_exists( 'redirect_after_login', $options ) && $options['redirect_after_login'] ) {
             if ( array_key_exists( 'redirect_after_login_for', $options ) && !empty( $options['redirect_after_login_for'] ) ) {
                 $redirect_after_login = new ASENHA\Classes\Redirect_After_Login();
-                add_filter(
-                    'wp_login',
-                    [$redirect_after_login, 'redirect_after_login'],
-                    5,
-                    2
-                );
+                // wp-login.php and 2FA plugins apply login_redirect after sign-in. The late priority
+                // keeps the ASE URL ahead of other login_redirect filters, as before.
                 add_filter(
                     'login_redirect',
                     [$redirect_after_login, 'filter_login_redirect'],
-                    10,
+                    PHP_INT_MAX,
                     3
                 );
+                // Last-resort redirect for front-end forms that do not apply login_redirect.
+                // Runs last, so 2FA and every other wp_login callback run first.
+                add_action(
+                    'wp_login',
+                    [$redirect_after_login, 'redirect_after_login'],
+                    PHP_INT_MAX,
+                    2
+                );
+                // Lets the fallback stand down when a 2FA plugin ends the session to ask for a code.
+                add_action( 'clear_auth_cookie', [$redirect_after_login, 'note_auth_cookie_cleared'] );
             }
         }
         // Redirect After Logout
@@ -807,10 +817,9 @@ class Admin_Site_Enhancements {
                 );
             }
         }
-        // Disable REST API
         if ( array_key_exists( 'disable_rest_api', $options ) && $options['disable_rest_api'] ) {
+            $disable_rest_api = new ASENHA\Classes\Disable_REST_API();
             if ( version_compare( get_bloginfo( 'version' ), '4.7', '>=' ) ) {
-                $disable_rest_api = new ASENHA\Classes\Disable_REST_API();
                 add_filter( 'rest_authentication_errors', [$disable_rest_api, 'disable_rest_api'], 200 );
             } else {
                 // REST API 1.x
@@ -1059,7 +1068,12 @@ class Admin_Site_Enhancements {
             add_filter( 'login_message', [$limit_login_attempts, 'add_failed_login_message'] );
             add_action( 'wp_login_failed', [$limit_login_attempts, 'log_failed_login'], 5 );
             // Higher priority than one in Change Login URL
-            add_action( 'wp_login', [$limit_login_attempts, 'clear_failed_login_log'] );
+            add_action(
+                'wp_login',
+                [$limit_login_attempts, 'clear_failed_login_log'],
+                10,
+                2
+            );
         }
         // Password Policy
         if ( array_key_exists( 'password_policy', $options ) && $options['password_policy'] ) {

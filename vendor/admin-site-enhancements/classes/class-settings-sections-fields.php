@@ -236,7 +236,7 @@ class Settings_Sections_Fields {
             );
             foreach ( $asenha_all_post_types as $post_type_slug => $post_type_label ) {
                 // e.g. $post_type_slug is post, $post_type_label is Posts
-                $is_hierarchical_label = ( is_post_type_hierarchical( $post_type_slug ) ? ' <span class="faded">- Hierarchical</span>' : '' );
+                $is_hierarchical_label = ( is_post_type_hierarchical( $post_type_slug ) ? ' <span class="faded">- ' . esc_html__( 'Hierarchical', 'admin-site-enhancements' ) . '</span>' : '' );
                 if ( (post_type_supports( $post_type_slug, 'page-attributes' ) || is_post_type_hierarchical( $post_type_slug )) && !in_array( $post_type_slug, $inapplicable_post_types ) ) {
                     add_settings_field(
                         $field_id . '_' . $post_type_slug,

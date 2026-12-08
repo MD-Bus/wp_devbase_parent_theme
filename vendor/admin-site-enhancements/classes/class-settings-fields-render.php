@@ -409,6 +409,16 @@ class Settings_Fields_Render {
     }
 
     /**
+     * Render scrollable content field as sub-field of a content toggler
+     *
+     * @since 7.9.5
+     */
+    function render_scrollable_content_subfield( $args ) {
+        $field_content = $args['field_content'];
+        echo '<div class="asenha-subfield-scrollable-content">' . wp_kses( $field_content, get_kses_with_style_src_svg_ruleset() ) . '</div>';
+    }
+
+    /**
      * Render heading for sub-fields of a toggle/switcher checkbox
      *
      * @since 5.0.0

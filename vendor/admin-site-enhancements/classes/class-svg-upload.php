@@ -179,7 +179,10 @@ class SVG_Upload {
                 return false;
             }
 
-            $bytes_written = file_put_contents( $file_path, $sanitized_svg, LOCK_EX );
+            // Stream wrappers (e.g. S3 Uploads' s3://) don't support LOCK_EX in
+            // file_put_contents(); PHP rejects the write outright. Lock local files only.
+            $write_flags   = wp_is_stream( $file_path ) ? 0 : LOCK_EX;
+            $bytes_written = file_put_contents( $file_path, $sanitized_svg, $write_flags );
 
             return false !== $bytes_written && strlen( $sanitized_svg ) === $bytes_written;
         } catch ( \Throwable $e ) {

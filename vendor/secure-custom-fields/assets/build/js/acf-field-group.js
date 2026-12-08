@@ -1,11 +1,11 @@
 /******/ (() => { // webpackBootstrap
 /******/ 	var __webpack_modules__ = ({
 
-/***/ "./assets/src/js/_browse-fields-modal.js":
+/***/ "./assets/src/js/_browse-fields-modal.js"
 /*!***********************************************!*\
   !*** ./assets/src/js/_browse-fields-modal.js ***!
   \***********************************************/
-/***/ (() => {
+() {
 
 /**
  * Extends acf.models.Modal to create the field browser.
@@ -272,13 +272,13 @@
   acf.newBrowseFieldsModal = props => new acf.models.browseFieldsModal(props);
 })(window.jQuery, undefined, window.acf);
 
-/***/ }),
+/***/ },
 
-/***/ "./assets/src/js/_field-group-compatibility.js":
+/***/ "./assets/src/js/_field-group-compatibility.js"
 /*!*****************************************************!*\
   !*** ./assets/src/js/_field-group-compatibility.js ***!
   \*****************************************************/
-/***/ (() => {
+() {
 
 (function ($, undefined) {
   var _acf = acf.getCompatibility(acf);
@@ -497,13 +497,13 @@
   });
 })(jQuery);
 
-/***/ }),
+/***/ },
 
-/***/ "./assets/src/js/_field-group-conditions.js":
+/***/ "./assets/src/js/_field-group-conditions.js"
 /*!**************************************************!*\
   !*** ./assets/src/js/_field-group-conditions.js ***!
   \**************************************************/
-/***/ (() => {
+() {
 
 (function ($, undefined) {
   /**
@@ -883,13 +883,13 @@
   });
 })(jQuery);
 
-/***/ }),
+/***/ },
 
-/***/ "./assets/src/js/_field-group-field.js":
+/***/ "./assets/src/js/_field-group-field.js"
 /*!*********************************************!*\
   !*** ./assets/src/js/_field-group-field.js ***!
   \*********************************************/
-/***/ (() => {
+() {
 
 (function ($, undefined) {
   acf.FieldObject = acf.Model.extend({
@@ -1852,13 +1852,13 @@
   });
 })(jQuery);
 
-/***/ }),
+/***/ },
 
-/***/ "./assets/src/js/_field-group-fields.js":
+/***/ "./assets/src/js/_field-group-fields.js"
 /*!**********************************************!*\
   !*** ./assets/src/js/_field-group-fields.js ***!
   \**********************************************/
-/***/ (() => {
+() {
 
 (function ($, undefined) {
   /**
@@ -2316,13 +2316,13 @@
   });
 })(jQuery);
 
-/***/ }),
+/***/ },
 
-/***/ "./assets/src/js/_field-group-locations.js":
+/***/ "./assets/src/js/_field-group-locations.js"
 /*!*************************************************!*\
   !*** ./assets/src/js/_field-group-locations.js ***!
   \*************************************************/
-/***/ (() => {
+() {
 
 (function ($, undefined) {
   /**
@@ -2435,13 +2435,13 @@
   });
 })(jQuery);
 
-/***/ }),
+/***/ },
 
-/***/ "./assets/src/js/_field-group-settings.js":
+/***/ "./assets/src/js/_field-group-settings.js"
 /*!************************************************!*\
   !*** ./assets/src/js/_field-group-settings.js ***!
   \************************************************/
-/***/ (() => {
+() {
 
 (function ($, undefined) {
   /**
@@ -2722,13 +2722,13 @@
   acf.registerFieldSetting(ColorPickerReturnFormat);
 })(jQuery);
 
-/***/ }),
+/***/ },
 
-/***/ "./assets/src/js/_field-group.js":
+/***/ "./assets/src/js/_field-group.js"
 /*!***************************************!*\
   !*** ./assets/src/js/_field-group.js ***!
   \***************************************/
-/***/ (() => {
+() {
 
 (function ($, undefined) {
   /**
@@ -3033,28 +3033,34 @@
   });
 })(jQuery);
 
-/***/ })
+/***/ }
 
 /******/ 	});
 /************************************************************************/
 /******/ 	// The module cache
-/******/ 	var __webpack_module_cache__ = {};
+/******/ 	const __webpack_module_cache__ = {};
 /******/ 	
 /******/ 	// The require function
 /******/ 	function __webpack_require__(moduleId) {
 /******/ 		// Check if module is in cache
-/******/ 		var cachedModule = __webpack_module_cache__[moduleId];
+/******/ 		const cachedModule = __webpack_module_cache__[moduleId];
 /******/ 		if (cachedModule !== undefined) {
 /******/ 			return cachedModule.exports;
 /******/ 		}
 /******/ 		// Create a new module (and put it into the cache)
-/******/ 		var module = __webpack_module_cache__[moduleId] = {
+/******/ 		const module = __webpack_module_cache__[moduleId] = {
 /******/ 			// no module.id needed
 /******/ 			// no module.loaded needed
 /******/ 			exports: {}
 /******/ 		};
 /******/ 	
 /******/ 		// Execute the module function
+/******/ 		if (!(moduleId in __webpack_modules__)) {
+/******/ 			delete __webpack_module_cache__[moduleId];
+/******/ 			const e = new Error("Cannot find module '" + moduleId + "'");
+/******/ 			e.code = 'MODULE_NOT_FOUND';
+/******/ 			throw e;
+/******/ 		}
 /******/ 		__webpack_modules__[moduleId](module, module.exports, __webpack_require__);
 /******/ 	
 /******/ 		// Return the exports of the module
@@ -3062,48 +3068,14 @@
 /******/ 	}
 /******/ 	
 /************************************************************************/
-/******/ 	/* webpack/runtime/compat get default export */
-/******/ 	(() => {
-/******/ 		// getDefaultExport function for compatibility with non-harmony modules
-/******/ 		__webpack_require__.n = (module) => {
-/******/ 			var getter = module && module.__esModule ?
-/******/ 				() => (module['default']) :
-/******/ 				() => (module);
-/******/ 			__webpack_require__.d(getter, { a: getter });
-/******/ 			return getter;
-/******/ 		};
-/******/ 	})();
-/******/ 	
-/******/ 	/* webpack/runtime/define property getters */
-/******/ 	(() => {
-/******/ 		// define getter functions for harmony exports
-/******/ 		__webpack_require__.d = (exports, definition) => {
-/******/ 			for(var key in definition) {
-/******/ 				if(__webpack_require__.o(definition, key) && !__webpack_require__.o(exports, key)) {
-/******/ 					Object.defineProperty(exports, key, { enumerable: true, get: definition[key] });
-/******/ 				}
-/******/ 			}
-/******/ 		};
-/******/ 	})();
-/******/ 	
-/******/ 	/* webpack/runtime/hasOwnProperty shorthand */
-/******/ 	(() => {
-/******/ 		__webpack_require__.o = (obj, prop) => (Object.prototype.hasOwnProperty.call(obj, prop))
-/******/ 	})();
-/******/ 	
 /******/ 	/* webpack/runtime/make namespace object */
-/******/ 	(() => {
-/******/ 		// define __esModule on exports
-/******/ 		__webpack_require__.r = (exports) => {
-/******/ 			if(typeof Symbol !== 'undefined' && Symbol.toStringTag) {
-/******/ 				Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
-/******/ 			}
-/******/ 			Object.defineProperty(exports, '__esModule', { value: true });
-/******/ 		};
-/******/ 	})();
+/******/ 	// define __esModule on exports
+/******/ 	__webpack_require__.r = (exports) => {
+/******/ 		Object.defineProperties(exports, { [Symbol.toStringTag]: { value: 'Module' }, __esModule: { value: true } });
+/******/ 	};
 /******/ 	
 /************************************************************************/
-var __webpack_exports__ = {};
+let __webpack_exports__ = {};
 // This entry needs to be wrapped in an IIFE because it needs to be in strict mode.
 (() => {
 "use strict";
@@ -3112,21 +3084,13 @@ var __webpack_exports__ = {};
   \******************************************/
 __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var _field_group_js__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./_field-group.js */ "./assets/src/js/_field-group.js");
-/* harmony import */ var _field_group_js__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(_field_group_js__WEBPACK_IMPORTED_MODULE_0__);
 /* harmony import */ var _field_group_field_js__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./_field-group-field.js */ "./assets/src/js/_field-group-field.js");
-/* harmony import */ var _field_group_field_js__WEBPACK_IMPORTED_MODULE_1___default = /*#__PURE__*/__webpack_require__.n(_field_group_field_js__WEBPACK_IMPORTED_MODULE_1__);
 /* harmony import */ var _field_group_settings_js__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./_field-group-settings.js */ "./assets/src/js/_field-group-settings.js");
-/* harmony import */ var _field_group_settings_js__WEBPACK_IMPORTED_MODULE_2___default = /*#__PURE__*/__webpack_require__.n(_field_group_settings_js__WEBPACK_IMPORTED_MODULE_2__);
 /* harmony import */ var _field_group_conditions_js__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ./_field-group-conditions.js */ "./assets/src/js/_field-group-conditions.js");
-/* harmony import */ var _field_group_conditions_js__WEBPACK_IMPORTED_MODULE_3___default = /*#__PURE__*/__webpack_require__.n(_field_group_conditions_js__WEBPACK_IMPORTED_MODULE_3__);
 /* harmony import */ var _field_group_fields_js__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ./_field-group-fields.js */ "./assets/src/js/_field-group-fields.js");
-/* harmony import */ var _field_group_fields_js__WEBPACK_IMPORTED_MODULE_4___default = /*#__PURE__*/__webpack_require__.n(_field_group_fields_js__WEBPACK_IMPORTED_MODULE_4__);
 /* harmony import */ var _field_group_locations_js__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! ./_field-group-locations.js */ "./assets/src/js/_field-group-locations.js");
-/* harmony import */ var _field_group_locations_js__WEBPACK_IMPORTED_MODULE_5___default = /*#__PURE__*/__webpack_require__.n(_field_group_locations_js__WEBPACK_IMPORTED_MODULE_5__);
 /* harmony import */ var _field_group_compatibility_js__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! ./_field-group-compatibility.js */ "./assets/src/js/_field-group-compatibility.js");
-/* harmony import */ var _field_group_compatibility_js__WEBPACK_IMPORTED_MODULE_6___default = /*#__PURE__*/__webpack_require__.n(_field_group_compatibility_js__WEBPACK_IMPORTED_MODULE_6__);
 /* harmony import */ var _browse_fields_modal_js__WEBPACK_IMPORTED_MODULE_7__ = __webpack_require__(/*! ./_browse-fields-modal.js */ "./assets/src/js/_browse-fields-modal.js");
-/* harmony import */ var _browse_fields_modal_js__WEBPACK_IMPORTED_MODULE_7___default = /*#__PURE__*/__webpack_require__.n(_browse_fields_modal_js__WEBPACK_IMPORTED_MODULE_7__);
 
 
 

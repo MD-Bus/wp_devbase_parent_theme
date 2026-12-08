@@ -486,16 +486,14 @@ if ( ! class_exists( 'acf_field_repeater' ) ) :
 				// loop rows
 				foreach ( $value as $i => $row ) {
 
-					// Skip rows that were deleted in paginated repeaters.
-					if ( false !== strpos( $i, '_deleted' ) ) {
-						continue;
-					}
-
 					// loop sub fields
 					foreach ( $field['sub_fields'] as $sub_field ) {
 
-						// vars
+						// vars (accept the same inputs as update_row: sub field key, then name)
 						$k = $sub_field['key'];
+						if ( ! isset( $row[ $k ] ) && isset( $row[ $sub_field['name'] ] ) ) {
+							$k = $sub_field['name'];
+						}
 
 						// test sub field exists
 						if ( ! isset( $row[ $k ] ) ) {
@@ -1082,6 +1080,7 @@ if ( ! class_exists( 'acf_field_repeater' ) ) :
 				array(
 					'field_name'        => '',
 					'field_key'         => '',
+					'field_prefix'      => '',
 					'post_id'           => 0,
 					'rows_per_page'     => 0,
 					'refresh'           => false,
@@ -1090,7 +1089,13 @@ if ( ! class_exists( 'acf_field_repeater' ) ) :
 				)
 			);
 
-			if ( ! acf_verify_ajax( $args['nonce'], $args['field_key'], true, 'repeater' ) ) {
+			// The nonce is bound to the object the field was rendered for, so it can't load rows from another one.
+			$field_key = is_string( $args['field_key'] ) ? $args['field_key'] : '';
+			$field     = acf_is_field_key( $field_key ) ? acf_get_field( $field_key ) : false;
+			$bound_id  = is_scalar( $args['post_id'] ) ? (string) $args['post_id'] : '';
+			$action    = _acf_get_field_object_nonce_action( 'repeater', $field_key, $bound_id );
+
+			if ( empty( $field['type'] ) || 'repeater' !== $field['type'] || ! acf_verify_ajax( $args['nonce'], $action ) ) {
 				$error = array( 'error' => __( 'Invalid nonce.', 'secure-custom-fields' ) );
 				wp_send_json_error( $error, 401 );
 			}
@@ -1099,11 +1104,6 @@ if ( ! class_exists( 'acf_field_repeater' ) ) :
 			if ( ! acf_current_user_can_edit_in_context( $post_id_info, sanitize_text_field( $args['options_page_slug'] ) ) ) {
 				$error = array( 'error' => __( 'Sorry, you do not have permission to do that.', 'secure-custom-fields' ) );
 				wp_send_json_error( $error, 403 );
-			}
-
-			if ( ! acf_current_user_can_edit_post( (int) $args['post_id'] ) ) {
-				$error = array( 'error' => __( 'Sorry, you do not have permission to do that.', 'secure-custom-fields' ) );
-				wp_send_json_error( $error, 404 );
 			}
 
 			if ( '' === $args['field_name'] || '' === $args['field_key'] ) {
@@ -1143,7 +1143,18 @@ if ( ! class_exists( 'acf_field_repeater' ) ) :
 			 */
 			$field['name']   = $args['field_name'];
 			$field['prefix'] = $args['field_prefix'];
-			$field['value']  = acf_get_value( $post_id, $field );
+
+			/*
+			 * The field name comes from the request, so don't load rows that another field saved under that name.
+			 * Values without a reference key (such as imported data) still load, as they do everywhere else.
+			 */
+			$reference = acf_get_metadata_by_field( $post_id, $field, true );
+			if ( $reference && $reference !== $field['key'] ) {
+				$error = array( 'error' => __( 'Sorry, you do not have permission to do that.', 'secure-custom-fields' ) );
+				wp_send_json_error( $error, 403 );
+			}
+
+			$field['value'] = acf_get_value( $post_id, $field );
 
 			if ( $args['refresh'] ) {
 				$response['total_rows'] = (int) acf_get_metadata_by_field( $post_id, $field );
