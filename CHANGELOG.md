@@ -10,6 +10,26 @@ see the README's Versioning section. Every release needs a section here.
 
 ## [Unreleased]
 
+## [1.58.2] — 2026-12-08
+
+### Security
+
+- **Timber 2.5.1 → 2.5.2.** Fixes advisory GHSA-53wf-g7j4-hwhh: anyone could read a post's unpublished autosave by adding `?preview=1&preview_id=N` to its address. A preview now needs the preview nonce and the right to edit the post. Previews opened from the editor work as before.
+- **Secure Custom Fields 6.9.10 → 6.9.11.** A security release of about 30 hardening fixes. Media the current user cannot read is hidden from REST answers and from File, Image and Gallery fields, and refused on save. Options pages check their capability before loading or saving. WYSIWYG output and field scripts are escaped, and values saved through REST are validated. It also makes paginated Repeaters on options pages work again. The theme's options pages already require the capability they declare, so nothing changes for the people who use them.
+- **Admin and Site Enhancements 9.4.0 → 9.5.1.** Closes a hole in Password Protection and Maintenance Mode: an exception made for one AI-tool plugin could let logged-out visitors past the block. Exceptions now match exact paths only and never cover REST, AJAX or XML-RPC. Also:
+  - Limit Login Attempts clears failed attempts only for the account that logged in, not for its whole IP.
+  - Redirect After Login was reworked.
+  - SVG Upload works with stream-wrapper uploads (`s3://`).
+
+  No new free modules, no changes to its settings, no new outbound calls. Every point where the theme hooks into ASE was checked against 9.5.1.
+
+### Changed
+
+- **Twig 3.30.0 → 3.31.1**, pulled in by Timber. Its security fixes are for the sandbox and the `cache` tag, which the theme doesn't use. It also fixes compiled-template cache collisions, so compiled templates get new cache keys: when the Twig compile cache is on, it rebuilds once after the update.
+- **symfony/polyfill-mbstring 1.43.0 → 1.44.1 and symfony/deprecation-contracts 3.7.1 → 3.8.1**, pulled in by Twig. Neither changes anything the theme uses: the polyfill only runs on hosts without mbstring.
+
+Dependabot PR #19, vendor synced. The test suite passes and dev-blueprint was checked on WordPress 7.2: front end, admin, ASE, SCF options pages and The SEO Framework, with no new PHP errors.
+
 ## [1.58.1] — 2026-11-25
 
 ### Changed
