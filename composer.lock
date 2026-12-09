@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "82c5374fd1cdcfdbe6e6391be4d34f22",
+    "content-hash": "3998ce2c4bb671378bc2e2f04186b98d",
     "packages": [
         {
             "name": "composer/installers",
@@ -652,15 +652,15 @@
         },
         {
             "name": "wp-plugin/filebird",
-            "version": "6.5.9",
+            "version": "6.6.0",
             "source": {
                 "type": "svn",
                 "url": "https://plugins.svn.wordpress.org/filebird/",
-                "reference": "tags/6.5.9"
+                "reference": "tags/6.6.0"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://downloads.wordpress.org/plugin/filebird.6.5.9.zip"
+                "url": "https://downloads.wordpress.org/plugin/filebird.6.6.0.zip"
             },
             "require": {
                 "composer/installers": "~1.0|~2.0"
@@ -679,7 +679,7 @@
                 "issues": "https://wordpress.org/support/plugin/filebird",
                 "source": "https://plugins.svn.wordpress.org/filebird"
             },
-            "time": "2026-10-13T20:28:39+00:00"
+            "time": "2026-12-09T10:10:34+00:00"
         },
         {
             "name": "wp-plugin/secure-custom-fields",
