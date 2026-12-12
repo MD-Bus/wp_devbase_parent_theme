@@ -10,6 +10,19 @@ see the README's Versioning section. Every release needs a section here.
 
 ## [Unreleased]
 
+## [1.58.4] — 2026-12-12
+
+### Changed
+
+- **MCP Adapter 0.7.2 → 0.7.3**, a maintenance release:
+  - Tested with WordPress 7.2.
+  - An ability's `open_world` annotation now reaches the AI client as `openWorldHint`.
+  - Long `wp mcp-adapter serve` sessions (STDIO) clear the in-memory object cache before each message, so they see changes made elsewhere on the site.
+  - Resource reads always return `contents` as a JSON list.
+  - Its bundled Jetpack Autoloader goes from 6.0.3 to 6.0.4.
+
+  No settings or behaviour change in the theme's own abilities, and no action is needed on upgrade. The test suite and PHPStan pass, and an AI client listed every ability on dev-blueprint through the new copy. Closes issue #21.
+
 ## [1.58.3] — 2026-12-12
 
 ### Security
