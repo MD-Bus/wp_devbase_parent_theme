@@ -10,6 +10,24 @@ see the README's Versioning section. Every release needs a section here.
 
 ## [Unreleased]
 
+## [1.58.3] — 2026-12-12
+
+### Security
+
+- **WooCommerce 11.3.1 → 11.3.2.** Its changelog lists "Strengthen iAPI checks"; in the code, checkout error notices are no longer passed to the browser as page context, and two messages are now escaped: the `wc_error` text read from the address bar, and the product name in the out-of-stock message.
+- **svg-sanitize 0.22.0 → 1.1.1**, bundled with FileBird. Fixes several advisories (script and remote references that could survive cleaning, and uploads that could stall or crash it). **It applies only while FileBird is switched on**, when Admin and Site Enhancements' SVG Upload uses this copy too. One visible difference there: a hostile SVG that used to be refused can now be accepted with the dangerous parts removed. With FileBird off, SVG uploads are unchanged.
+
+### Changed
+
+- **WooCommerce 11.3.2** also fixes the Checkout block's occasional "Your cart changed during checkout" error on page load, and a PHP 8.5 deprecation during checkout. No template or database changes. Only shop sites get it: their installed copy updates itself after this release.
+- **FileBird 6.5.9 → 6.6.0** (only sites with FileBird switched on notice):
+  - New: folder names translated with WPML and Polylang, import of post and page folders from Folders and Wicked Folders, an image size option for the gallery block, "Don't import" on the Import tab.
+  - Faster folder tree with thousands of folders. Folder search shows only matching folders.
+  - In the post and page lists, All, Published, Draft and the other views now keep the open folder and count only its posts.
+  - Fixed: an empty post list in a folder while Admin and Site Enhancements is active, and files leaving their folder after the "FileBird folder" field was only clicked. That field no longer offers "All files".
+
+Dependabot PRs #20 and #22. The test suite and PHPStan pass. Upgraded from 1.58.2 on a throwaway WordPress (PHP 8.2): WooCommerce updated itself, an order went through checkout, media and post folders worked, and SVG uploads were tried with FileBird on and off.
+
 ## [1.58.2] — 2026-12-08
 
 ### Security
