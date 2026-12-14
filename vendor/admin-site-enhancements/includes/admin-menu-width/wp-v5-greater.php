@@ -1,5 +1,13 @@
 <?php
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+$custom_width = ( isset( $custom_width ) && class_exists( '\ASENHA\Classes\Wider_Admin_Menu' ) )
+	? \ASENHA\Classes\Wider_Admin_Menu::sanitize_admin_menu_width( $custom_width )
+	: '200px';
+
 if ( ! is_rtl() ) {
 	$margin_property = 'margin-left';
 	$position = 'left';
@@ -19,7 +27,7 @@ $fluent_cart_inner_wrapper = (string) $fluent_cart_inner_wrapper . 'px';
 <style>
 
 #wpcontent, #wpfooter {
-	<?php echo esc_html( esc_html( $margin_property ) ); ?>: <?php echo esc_html( esc_html( $custom_width ) ); ?>;
+	<?php echo esc_html( $margin_property ); ?>: <?php echo esc_html( $custom_width ); ?>;
 }
 
 #adminmenuback, #adminmenuwrap, #adminmenu, #adminmenu .wp-submenu {
@@ -56,16 +64,16 @@ $fluent_cart_inner_wrapper = (string) $fluent_cart_inner_wrapper . 'px';
 
 /* ASE Form Builder */
 .fb-header-nav {
-    width: calc(100% - <?php echo esc_html( esc_html( $custom_width ) ); ?>) !important;
+    width: calc(100% - <?php echo esc_html( $custom_width ); ?>) !important;
 }
 
 /* Gravity Form - Form Editor */
 body.toplevel_page_gf_edit_forms .gform-form-toolbar {
-	width: calc(100% - <?php echo esc_html( esc_html( $custom_width ) ); ?>) !important;
+	width: calc(100% - <?php echo esc_html( $custom_width ); ?>) !important;
 }
 
 .form_editor_fields_container {
-	max-width: calc(100% - <?php echo esc_html( esc_html( $gf_editor_width ) ); ?>) !important;
+	max-width: calc(100% - <?php echo esc_html( $gf_editor_width ); ?>) !important;
 }
 
 /* Formidable Forms */
@@ -78,11 +86,11 @@ body.toplevel_page_gf_edit_forms .gform-form-toolbar {
 
 /* FluentCart */
 #wpbody-content #fct_admin_menu_holder .fct_admin_menu_wrap{
-	width: calc(100% - <?php echo esc_html( esc_html( $custom_width ) ); ?>) !important;
+	width: calc(100% - <?php echo esc_html( $custom_width ); ?>) !important;
 }
 
 .fct-reports-view-inner {
-	padding-left: <?php echo esc_html( esc_html( $fluent_cart_inner_wrapper ) ); ?> !important;
+	padding-left: <?php echo esc_html( $fluent_cart_inner_wrapper ); ?> !important;
 }
 
 .fct-setting-container .fct-tab-wrapper {
@@ -91,16 +99,16 @@ body.toplevel_page_gf_edit_forms .gform-form-toolbar {
 
 /* FluentSupport */
 .fs_main_navbar {
-	width: calc(100% - <?php echo esc_html( esc_html( $custom_width ) ); ?>) !important;
+	width: calc(100% - <?php echo esc_html( $custom_width ); ?>) !important;
 }
 
 .fframe_body .fs_settings_view .fs_settings_wrapper {
-	padding-left: <?php echo esc_html( esc_html( $custom_width ) ); ?> !important;
+	padding-left: <?php echo esc_html( $custom_width ); ?> !important;
 }
 
 .fs_setup .fs_sticky_footer,
 .fframe_body .fs_reports_wrapper {
-	left: <?php echo esc_html( esc_html( $custom_width ) ); ?> !important;
+	left: <?php echo esc_html( $custom_width ); ?> !important;
 }
 
 /* Elementor Cookie Consent (Cookiez) */

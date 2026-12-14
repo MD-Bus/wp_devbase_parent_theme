@@ -38,6 +38,38 @@ class View_Admin_As_Role {
     const RECOVERY_QUERY_ARG = 'asenha-role-reset';
 
     /**
+     * Prefix for HMAC-SHA256 hashed recovery tokens stored in RESET_TOKEN_META_KEY.
+     *
+     * @since 9.5.2
+     * @var string
+     */
+    const RESET_TOKEN_HMAC_PREFIX = 'hmac_sha256:';
+
+    /**
+     * Transient key prefix for per-IP recovery endpoint rate limiting.
+     *
+     * @since 9.5.2
+     * @var string
+     */
+    const RECOVERY_THROTTLE_TRANSIENT_PREFIX = 'asenha_vaar_reset_rl_';
+
+    /**
+     * Maximum failed recovery token attempts allowed per IP per window.
+     *
+     * @since 9.5.2
+     * @var int
+     */
+    const RECOVERY_THROTTLE_MAX_ATTEMPTS = 5;
+
+    /**
+     * Recovery endpoint rate-limit window in seconds (10 minutes).
+     *
+     * @since 9.5.2
+     * @var int
+     */
+    const RECOVERY_THROTTLE_WINDOW_SECONDS = 600;
+
+    /**
      * User meta key for pending recovery URL refreshed admin notice.
      *
      * @var string
@@ -350,15 +382,87 @@ class View_Admin_As_Role {
     }
 
     /**
+     * Whether a recovery token matches the expected 43-character alphanumeric format.
+     *
+     * @since 9.5.2
+     * @param mixed $token Candidate token.
+     * @return bool
+     */
+    private function is_valid_reset_token_format( $token ) {
+        return is_string( $token ) && 1 === preg_match( '/\A[A-Za-z0-9]{43}\z/', $token );
+    }
+
+    /**
+     * Hash a 256-bit recovery token with HMAC-SHA256 for fast, constant-time verification.
+     *
+     * @since 9.5.2
+     * @param string $plain_token Plain 43-character recovery token.
+     * @return string Prefixed HMAC-SHA256 digest.
+     */
+    private function hash_reset_token( $plain_token ) {
+        return self::RESET_TOKEN_HMAC_PREFIX . hash_hmac( 'sha256', 'asenha_vaar_reset|' . $plain_token, wp_salt( 'auth' ) );
+    }
+
+    /**
+     * Get the transient key for per-IP recovery endpoint rate limiting.
+     *
+     * @since 9.5.2
+     * @param string $ip Client IP address.
+     * @return string
+     */
+    private function get_recovery_throttle_key( $ip ) {
+        return self::RECOVERY_THROTTLE_TRANSIENT_PREFIX . md5( (string) $ip );
+    }
+
+    /**
+     * Whether the given IP is currently throttled from trying recovery tokens.
+     *
+     * @since 9.5.2
+     * @param string $ip Client IP address.
+     * @return bool
+     */
+    private function is_recovery_request_throttled( $ip ) {
+        $attempts = (int) get_transient( $this->get_recovery_throttle_key( $ip ) );
+
+        return $attempts >= self::RECOVERY_THROTTLE_MAX_ATTEMPTS;
+    }
+
+    /**
+     * Record a failed recovery token attempt for the given IP.
+     *
+     * @since 9.5.2
+     * @param string $ip Client IP address.
+     * @return void
+     */
+    private function record_failed_recovery_attempt( $ip ) {
+        $key      = $this->get_recovery_throttle_key( $ip );
+        $attempts = (int) get_transient( $key );
+
+        set_transient( $key, $attempts + 1, self::RECOVERY_THROTTLE_WINDOW_SECONDS );
+    }
+
+    /**
+     * Clear failed recovery token attempts for the given IP after a valid restore.
+     *
+     * @since 9.5.2
+     * @param string $ip Client IP address.
+     * @return void
+     */
+    private function clear_failed_recovery_attempts( $ip ) {
+        delete_transient( $this->get_recovery_throttle_key( $ip ) );
+    }
+
+    /**
      * Generate and store a hashed recovery token for lockout recovery.
      *
      * @since 8.8.5
+     * @since 9.5.2 Stores HMAC-SHA256 instead of bcrypt/phpass to prevent CPU DoS.
      * @param int $user_id User ID.
      * @return string Plain recovery token for URL construction.
      */
     private function generate_recovery_token( $user_id ) {
         $plain_token = wp_generate_password( 43, false, false );
-        update_user_meta( $user_id, self::RESET_TOKEN_META_KEY, wp_hash_password( $plain_token ) );
+        update_user_meta( $user_id, self::RESET_TOKEN_META_KEY, $this->hash_reset_token( $plain_token ) );
         update_user_meta( $user_id, self::PLAIN_TOKEN_META_KEY, $plain_token );
         set_transient( self::RECOVERY_URL_TRANSIENT_PREFIX . $user_id, $plain_token, DAY_IN_SECONDS );
 
@@ -387,7 +491,7 @@ class View_Admin_As_Role {
 
         $plain_token = get_user_meta( $user_id, self::PLAIN_TOKEN_META_KEY, true );
 
-        if ( ! empty( $plain_token ) && is_string( $plain_token ) && $this->verify_reset_token( $user_id, $plain_token ) ) {
+        if ( $this->is_valid_reset_token_format( $plain_token ) && $this->verify_reset_token( $user_id, $plain_token ) ) {
             return $plain_token;
         }
 
@@ -397,23 +501,39 @@ class View_Admin_As_Role {
     /**
      * Verify a submitted recovery token for a user.
      *
+     * New tokens are verified via constant-time HMAC-SHA256 comparison. Legacy
+     * phpass/bcrypt hashes from earlier versions are verified once and immediately
+     * migrated to HMAC-SHA256.
+     *
      * @since 8.8.5
+     * @since 9.5.2 Uses 43-char format pre-check and HMAC-SHA256 + hash_equals().
      * @param int    $user_id User ID.
      * @param string $token   Plain recovery token.
      * @return bool
      */
     private function verify_reset_token( $user_id, $token ) {
-        if ( empty( $token ) || ! is_numeric( $user_id ) || $user_id <= 0 ) {
+        if ( ! $this->is_valid_reset_token_format( $token ) || ! is_numeric( $user_id ) || (int) $user_id <= 0 ) {
             return false;
         }
 
+        $user_id     = (int) $user_id;
         $stored_hash = get_user_meta( $user_id, self::RESET_TOKEN_META_KEY, true );
 
         if ( empty( $stored_hash ) || ! is_string( $stored_hash ) ) {
             return false;
         }
 
-        return wp_check_password( $token, $stored_hash, $user_id );
+        if ( 0 === strpos( $stored_hash, self::RESET_TOKEN_HMAC_PREFIX ) ) {
+            return hash_equals( $stored_hash, $this->hash_reset_token( $token ) );
+        }
+
+        // Legacy phpass/bcrypt token hash: verify and immediately upgrade to HMAC-SHA256.
+        if ( wp_check_password( $token, $stored_hash, $user_id ) ) {
+            update_user_meta( $user_id, self::RESET_TOKEN_META_KEY, $this->hash_reset_token( $token ) );
+            return true;
+        }
+
+        return false;
     }
 
     /**
@@ -456,6 +576,10 @@ class View_Admin_As_Role {
      * @return int User ID or 0 when not found.
      */
     private function get_user_id_by_reset_token( $token ) {
+        if ( ! $this->is_valid_reset_token_format( $token ) ) {
+            return 0;
+        }
+
         $options = get_option( ASENHA_SLUG_U, array() );
         $usernames = isset( $options['viewing_admin_as_role_are'] ) ? $options['viewing_admin_as_role_are'] : array();
 
@@ -678,16 +802,32 @@ class View_Admin_As_Role {
             }
 
         } elseif ( isset( $_REQUEST[ self::RECOVERY_QUERY_ARG ] ) ) {
+            // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- secret recovery token endpoint.
+            $reset_token = is_string( $_REQUEST[ self::RECOVERY_QUERY_ARG ] ) ? sanitize_text_field( wp_unslash( $_REQUEST[ self::RECOVERY_QUERY_ARG ] ) ) : '';
 
-            $reset_token = sanitize_text_field( wp_unslash( $_REQUEST[ self::RECOVERY_QUERY_ARG ] ) );
+            // Reject malformed tokens immediately before querying users or touching rate-limit transients.
+            if ( ! $this->is_valid_reset_token_format( $reset_token ) ) {
+                return;
+            }
+
+            $common_methods = new Common_Methods();
+            $client_ip      = $common_methods->get_user_ip_address( 'ip', 'view-admin-as-role' );
+
+            if ( $this->is_recovery_request_throttled( $client_ip ) ) {
+                return;
+            }
+
             $reset_user_id = $this->get_user_id_by_reset_token( $reset_token );
 
             if ( $reset_user_id > 0 ) {
                 $reset_user = get_user_by( 'id', $reset_user_id );
 
                 if ( $reset_user && $this->restore_original_roles_for_user( $reset_user ) ) {
+                    $this->clear_failed_recovery_attempts( $client_ip );
                     $this->redirect_after_token_recovery();
                 }
+            } else {
+                $this->record_failed_recovery_attempt( $client_ip );
             }
 
         }

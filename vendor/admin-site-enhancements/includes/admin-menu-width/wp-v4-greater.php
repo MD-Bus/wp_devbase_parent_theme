@@ -1,5 +1,13 @@
 <?php
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+$custom_width = ( isset( $custom_width ) && class_exists( '\ASENHA\Classes\Wider_Admin_Menu' ) )
+	? \ASENHA\Classes\Wider_Admin_Menu::sanitize_admin_menu_width( $custom_width )
+	: '200px';
+
 if ( ! is_rtl() ) {
 	$margin_property = 'margin-left';
 	$position = 'left';
@@ -12,7 +20,7 @@ if ( ! is_rtl() ) {
 <style>
 
 #wpcontent, #wpfooter {
-	<?php echo esc_html( esc_html( $margin_property ) ); ?>: <?php echo esc_html( $custom_width ); ?>;
+	<?php echo esc_html( $margin_property ); ?>: <?php echo esc_html( $custom_width ); ?>;
 }
 #adminmenuback, #adminmenuwrap, #adminmenu, #adminmenu .wp-submenu {
 	width: <?php echo esc_html( $custom_width ); ?>;

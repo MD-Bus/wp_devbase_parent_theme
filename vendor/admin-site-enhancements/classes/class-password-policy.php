@@ -48,6 +48,7 @@ class Password_Policy {
 	 * @since 9.0.2
 	 * @param array $context Evaluation context (username, user, requested role, etc.).
 	 * @return array {
+	 *     @type bool $enabled
 	 *     @type int  $min_length
 	 *     @type int  $max_length
 	 *     @type bool $require_uppercase
@@ -69,6 +70,7 @@ class Password_Policy {
 		}
 
 		$policy = array(
+			'enabled'            => true,
 			'min_length'         => $min_length,
 			'max_length'         => self::SILENT_MAX_LENGTH,
 			'require_uppercase'  => in_array( 'uppercase', $require, true ),
@@ -202,6 +204,23 @@ class Password_Policy {
 	}
 
 	/**
+	 * Evaluate a password and merge failures into an existing errors object.
+	 *
+	 * @since 9.0.2
+	 * @param WP_Error $errors   Existing errors.
+	 * @param string   $password Password in plaintext.
+	 * @param array    $context  Evaluation context.
+	 * @return WP_Error
+	 */
+	public function apply_to_errors( $errors, $password, $context = array() ) {
+		if ( ! is_wp_error( $errors ) ) {
+			$errors = new WP_Error();
+		}
+
+		return $this->merge_errors( $errors, $this->evaluate( $password, $context ) );
+	}
+
+	/**
 	 * Replace the default WordPress password hint with a policy-specific sentence.
 	 *
 	 * Used by the password_hint filter.
@@ -212,7 +231,16 @@ class Password_Policy {
 	 */
 	public function filter_password_hint( $hint ) {
 		$context = $this->get_hint_context();
-		$built   = $this->build_hint( $context );
+
+		// Live checklist replaces the static sentence on the login reset form.
+		if ( $this->is_login_password_reset_request() ) {
+			$rules = $this->get_checklist_rules( $context );
+			if ( ! empty( $rules ) ) {
+				return '';
+			}
+		}
+
+		$built = $this->build_hint( $context );
 
 		return ( '' !== $built ) ? $built : $hint;
 	}
@@ -256,9 +284,150 @@ class Password_Policy {
 	}
 
 	/**
-	 * Print the policy hint on admin password screens.
+	 * Structured checklist rules for live admin password feedback.
 	 *
-	 * Core only calls wp_get_password_hint() on the wp-login.php reset form.
+	 * @since 9.0.2
+	 * @param array $context Evaluation context.
+	 * @return array[] {
+	 *     @type string $id    Stable rule key.
+	 *     @type string $label Short standalone label.
+	 *     @type string $check How JS evaluates the rule.
+	 *     @type int    $min   Optional minimum (length / unique / edit distance).
+	 *     @type int    $max   Optional maximum length.
+	 *     @type string $pattern Optional regex body for character-class checks.
+	 *     @type int    $window Optional username consecutive-character window.
+	 *     @type string[] $words Optional restricted words.
+	 * }
+	 */
+	public function get_checklist_rules( $context = array() ) {
+		$policy = $this->get_policy( $context );
+		$rules  = array();
+
+		if ( ! is_array( $policy ) || empty( $policy['enabled'] ) ) {
+			/**
+			 * Filter checklist rules so Pro can append or replace items.
+			 *
+			 * @since 9.0.2
+			 * @param array $rules   Checklist rule objects.
+			 * @param array $policy  Resolved policy.
+			 * @param array $context Evaluation context.
+			 */
+			$filtered = apply_filters( 'asenha_password_policy_checklist_rules', $rules, $policy, $context );
+			return is_array( $filtered ) ? array_values( $filtered ) : array();
+		}
+
+		$min_length = isset( $policy['min_length'] ) ? absint( $policy['min_length'] ) : 0;
+		if ( $min_length > 0 ) {
+			$rules[] = array(
+				'id'    => 'min_length',
+				'label' => sprintf(
+					/* translators: %d: minimum password length */
+					_n(
+						'At least %d character',
+						'At least %d characters',
+						$min_length,
+						'admin-site-enhancements'
+					),
+					$min_length
+				),
+				'check' => 'min_length',
+				'min'   => $min_length,
+			);
+		}
+
+		$max_length = isset( $policy['max_length'] ) ? absint( $policy['max_length'] ) : 0;
+		if ( $max_length > 0 && $max_length < self::SILENT_MAX_LENGTH ) {
+			$rules[] = array(
+				'id'    => 'max_length',
+				'label' => sprintf(
+					/* translators: %d: maximum password length */
+					_n(
+						'At most %d character',
+						'At most %d characters',
+						$max_length,
+						'admin-site-enhancements'
+					),
+					$max_length
+				),
+				'check' => 'max_length',
+				'max'   => $max_length,
+			);
+		}
+
+		if ( ! empty( $policy['require_uppercase'] ) ) {
+			$rules[] = array(
+				'id'      => 'uppercase',
+				'label'   => __( 'An uppercase letter', 'admin-site-enhancements' ),
+				'check'   => 'regex',
+				'pattern' => '[A-Z]',
+			);
+		}
+
+		if ( ! empty( $policy['require_lowercase'] ) ) {
+			$rules[] = array(
+				'id'      => 'lowercase',
+				'label'   => __( 'A lowercase letter', 'admin-site-enhancements' ),
+				'check'   => 'regex',
+				'pattern' => '[a-z]',
+			);
+		}
+
+		if ( ! empty( $policy['require_digit'] ) ) {
+			$rules[] = array(
+				'id'      => 'digit',
+				'label'   => __( 'A digit', 'admin-site-enhancements' ),
+				'check'   => 'regex',
+				'pattern' => '[0-9]',
+			);
+		}
+
+		if ( ! empty( $policy['require_special'] ) ) {
+			$rules[] = array(
+				'id'      => 'special',
+				'label'   => __( 'A special character', 'admin-site-enhancements' ),
+				'check'   => 'regex',
+				'pattern' => '[^a-zA-Z0-9]',
+			);
+		}
+
+		$min_unique = isset( $policy['min_unique_chars'] ) ? absint( $policy['min_unique_chars'] ) : 0;
+		if ( $min_unique > 0 ) {
+			$rules[] = array(
+				'id'    => 'unique_chars',
+				'label' => sprintf(
+					/* translators: %d: minimum unique character count */
+					_n(
+						'At least %d unique character',
+						'At least %d unique characters',
+						$min_unique,
+						'admin-site-enhancements'
+					),
+					$min_unique
+				),
+				'check' => 'unique_chars',
+				'min'   => $min_unique,
+			);
+		}
+
+		/**
+		 * Filter checklist rules so Pro can append extra-rule items.
+		 *
+		 * @since 9.0.2
+		 * @param array $rules   Checklist rule objects.
+		 * @param array $policy  Resolved policy.
+		 * @param array $context Evaluation context.
+		 */
+		$rules = apply_filters( 'asenha_password_policy_checklist_rules', $rules, $policy, $context );
+
+		if ( ! is_array( $rules ) ) {
+			return array();
+		}
+
+		return array_values( $rules );
+	}
+
+	/**
+	 * Print the live policy checklist on admin password screens.
 	 *
 	 * @since 9.0.2
 	 * @param string $hook Current admin page hook suffix.
@@ -268,25 +437,58 @@ class Password_Policy {
 			return;
 		}
 
-		$hint = $this->build_hint( $this->get_hint_context() );
+		wp_enqueue_style( 'forms' );
+		$this->enqueue_password_checklist_assets( 'forms' );
+	}
 
-		if ( '' === $hint ) {
+	/**
+	 * Print the live policy checklist on the wp-login.php password reset form.
+	 *
+	 * @since 9.0.2
+	 * @return void
+	 */
+	public function enqueue_login_password_checklist() {
+		if ( ! $this->is_login_password_reset_request() ) {
 			return;
 		}
 
-		wp_enqueue_script( 'user-profile' );
-		wp_enqueue_style( 'forms' );
+		$this->enqueue_password_checklist_assets( 'login' );
+	}
 
-		wp_add_inline_style(
-			'forms',
-			'.wp-pwd .asenha-password-policy-hint{display:block;clear:both;margin-top:0;}'
-		);
+	/**
+	 * Shared enqueue for the live checklist (admin forms or login stylesheet).
+	 *
+	 * @since 9.0.2
+	 * @param string $style_handle Stylesheet handle for inline CSS (`forms` or `login`).
+	 * @return void
+	 */
+	private function enqueue_password_checklist_assets( $style_handle ) {
+		$context = $this->get_hint_context();
+		$rules   = $this->get_checklist_rules( $context );
+
+		if ( empty( $rules ) ) {
+			return;
+		}
+
+		$username = isset( $context['username'] ) ? (string) $context['username'] : '';
+
+		wp_enqueue_script( 'user-profile' );
+
+		$css = $this->get_password_checklist_css();
+		if ( 'login' === $style_handle ) {
+			// Hide empty/static core hint when the checklist is present.
+			$css .= '.login p.indicator-hint:empty{display:none;}'
+				. '.login p.indicator-hint.asenha-password-policy-hint-hidden{display:none;}';
+		}
+
+		wp_add_inline_style( $style_handle, $css );
 
 		wp_localize_script(
 			'user-profile',
 			'asenhaPasswordPolicy',
 			array(
-				'hint' => $hint,
+				'rules'    => $rules,
+				'username' => $username,
 			)
 		);
 
@@ -298,7 +500,27 @@ class Password_Policy {
 	}
 
 	/**
-	 * Inline JS to place the policy hint below the password input and buttons.
+	 * Inline CSS for checklist met / unmet / server / pending states.
+	 *
+	 * @since 9.0.2
+	 * @return string
+	 */
+	private function get_password_checklist_css() {
+		return '.wp-pwd .asenha-password-policy-checklist{display:block;clear:both;margin:8px 0 0;padding:0;list-style:none;}'
+			. '.wp-pwd .asenha-password-policy-checklist{margin-bottom:16px;}'
+			. '.wp-pwd .asenha-password-policy-checklist .asenha-password-policy-rule{position:relative;margin:0 0 4px;padding-left:1.4em;color:#646970;}'
+			. '.wp-pwd .asenha-password-policy-checklist .asenha-password-policy-rule:before{position:absolute;left:0;content:"\\2022";}'
+			. '.wp-pwd .asenha-password-policy-checklist .asenha-password-policy-rule.is-met{color:#007017;}'
+			. '.wp-pwd .asenha-password-policy-checklist .asenha-password-policy-rule.is-met:before{content:"\\2713";}'
+			. '.wp-pwd .asenha-password-policy-checklist .asenha-password-policy-rule.is-unmet{color:#646970;}'
+			. '.wp-pwd .asenha-password-policy-checklist .asenha-password-policy-rule.is-server{color:#646970;font-style:italic;}'
+			. '.wp-pwd .asenha-password-policy-checklist .asenha-password-policy-rule.is-server:before{content:"\\2013";}'
+			. '.wp-pwd .asenha-password-policy-checklist .asenha-password-policy-rule.is-pending{color:#646970;font-style:italic;}'
+			. '.wp-pwd .asenha-password-policy-checklist .asenha-password-policy-rule.is-pending:before{content:"\\2013";}';
+	}
+
+	/**
+	 * Inline JS to render and live-update the policy checklist under the password field.
 	 *
 	 * @since 9.0.2
 	 * @return string
@@ -308,46 +530,378 @@ class Password_Policy {
 ( function ( $ ) {
 	'use strict';
 
-	$( function () {
+	function getPasswordLength( value ) {
+		if ( typeof value !== 'string' || '' === value ) {
+			return 0;
+		}
+		if ( typeof Array.from === 'function' ) {
+			return Array.from( value ).length;
+		}
+		return value.length;
+	}
+
+	function getUniqueCharCount( value ) {
+		var seen = {};
+		var count = 0;
+		var chars;
+		var i;
+		var ch;
+
+		if ( typeof value !== 'string' || '' === value ) {
+			return 0;
+		}
+
+		chars = ( typeof Array.from === 'function' ) ? Array.from( value ) : value.split( '' );
+		for ( i = 0; i < chars.length; i++ ) {
+			ch = chars[ i ];
+			if ( ! Object.prototype.hasOwnProperty.call( seen, ch ) ) {
+				seen[ ch ] = true;
+				count++;
+			}
+		}
+		return count;
+	}
+
+	function lowercase( value ) {
+		return ( typeof value === 'string' ) ? value.toLowerCase() : '';
+	}
+
+	function passesUsernameWindow( password, username, windowSize ) {
+		var allowed;
+		var needleLen;
+		var userLower;
+		var passLower;
+		var i;
+		var needle;
+
+		allowed = parseInt( windowSize, 10 ) || 0;
+		if ( allowed < 1 || ! password || ! username ) {
+			return true;
+		}
+
+		needleLen = allowed + 1;
+		userLower = lowercase( username );
+		passLower = lowercase( password );
+
+		if ( userLower.length < needleLen || passLower.length < needleLen ) {
+			return true;
+		}
+
+		for ( i = 0; i <= userLower.length - needleLen; i++ ) {
+			needle = userLower.substr( i, needleLen );
+			if ( needle && passLower.indexOf( needle ) !== -1 ) {
+				return false;
+			}
+		}
+		return true;
+	}
+
+	function passesRestrictedWords( password, words ) {
+		var passLower;
+		var i;
+		var word;
+
+		if ( ! password || ! words || ! words.length ) {
+			return true;
+		}
+
+		passLower = lowercase( password );
+		for ( i = 0; i < words.length; i++ ) {
+			word = lowercase( String( words[ i ] || '' ) );
+			if ( word.length < 2 ) {
+				continue;
+			}
+			if ( passLower.indexOf( word ) !== -1 ) {
+				return false;
+			}
+		}
+		return true;
+	}
+
+	function levenshtein( a, b ) {
+		var matrix;
+		var i;
+		var j;
+		var cost;
+
+		a = String( a || '' ).substring( 0, 255 );
+		b = String( b || '' ).substring( 0, 255 );
+
+		if ( a === b ) {
+			return 0;
+		}
+		if ( ! a.length ) {
+			return b.length;
+		}
+		if ( ! b.length ) {
+			return a.length;
+		}
+
+		matrix = [];
+		for ( i = 0; i <= b.length; i++ ) {
+			matrix[ i ] = [ i ];
+		}
+		for ( j = 0; j <= a.length; j++ ) {
+			matrix[ 0 ][ j ] = j;
+		}
+		for ( i = 1; i <= b.length; i++ ) {
+			for ( j = 1; j <= a.length; j++ ) {
+				cost = ( b.charAt( i - 1 ) === a.charAt( j - 1 ) ) ? 0 : 1;
+				matrix[ i ][ j ] = Math.min(
+					matrix[ i - 1 ][ j ] + 1,
+					matrix[ i ][ j - 1 ] + 1,
+					matrix[ i - 1 ][ j - 1 ] + cost
+				);
+			}
+		}
+		return matrix[ b.length ][ a.length ];
+	}
+
+	function ruleIsMet( rule, password, username, currentPassword ) {
+		var check = rule.check || '';
+		var min;
+		var max;
+		var pattern;
+		var re;
+
+		if ( 'server' === check ) {
+			return null;
+		}
+
+		if ( '' === password ) {
+			return false;
+		}
+
+		switch ( check ) {
+			case 'min_length':
+				min = parseInt( rule.min, 10 ) || 0;
+				return getPasswordLength( password ) >= min;
+			case 'max_length':
+				max = parseInt( rule.max, 10 ) || 0;
+				return max < 1 || getPasswordLength( password ) <= max;
+			case 'regex':
+				pattern = rule.pattern || '';
+				if ( ! pattern ) {
+					return true;
+				}
+				try {
+					re = new RegExp( pattern );
+				} catch ( e ) {
+					return true;
+				}
+				return re.test( password );
+			case 'unique_chars':
+				min = parseInt( rule.min, 10 ) || 0;
+				return getUniqueCharCount( password ) >= min;
+			case 'username_window':
+				return passesUsernameWindow( password, username, rule.window );
+			case 'restricted_words':
+				return passesRestrictedWords( password, rule.words || [] );
+			case 'edit_distance':
+				if ( ! currentPassword ) {
+					return null;
+				}
+				min = parseInt( rule.min, 10 ) || 0;
+				return levenshtein( currentPassword, password ) >= min;
+			default:
+				return null;
+		}
+	}
+
+	function resolveUsername( data ) {
+		var $login = $( '#user_login' );
+		if ( $login.length ) {
+			return String( $login.val() || '' );
+		}
+		return ( data && data.username ) ? String( data.username ) : '';
+	}
+
+	function isPasswordUiOpen() {
+		var $pass1 = $( '#pass1' );
+		var $pwd = $( '.wp-pwd' ).first();
+		var $body = $( 'body' );
+
+		if ( ! $pass1.length ) {
+			return false;
+		}
+
+		// Add User and login reset always have an active password field.
 		if (
-			typeof asenhaPasswordPolicy === 'undefined' ||
-			! asenhaPasswordPolicy.hint
+			$body.hasClass( 'user-new-php' ) ||
+			$body.hasClass( 'login-action-resetpass' ) ||
+			$body.hasClass( 'login-action-rp' )
 		) {
+			return true;
+		}
+
+		return $pwd.length && $pwd.is( ':visible' ) && ! $pass1.prop( 'disabled' );
+	}
+
+	function policyAllowsSubmit( $list ) {
+		var password;
+		var $live;
+
+		if ( ! isPasswordUiOpen() ) {
+			return true;
+		}
+
+		password = String( $( '#pass1' ).val() || '' );
+		if ( '' === password ) {
+			return false;
+		}
+
+		$live = $list.find( '.asenha-password-policy-rule' ).not( '.is-server' );
+		if ( ! $live.length ) {
+			return true;
+		}
+
+		return $live.length === $live.filter( '.is-met' ).length;
+	}
+
+	function weakPasswordBlocks() {
+		var $weakRow = $( '.pw-weak' );
+
+		if ( ! $weakRow.length || ! $weakRow.is( ':visible' ) ) {
+			return false;
+		}
+
+		return ! $weakRow.find( '.pw-checkbox' ).prop( 'checked' );
+	}
+
+	function syncSubmitFromChecklist( $list ) {
+		var $submit = $( '#submit, #createusersub, #wp-submit' );
+
+		if ( ! $submit.length ) {
 			return;
 		}
 
-		var $pwd = $( '.wp-pwd' ).first();
+		$submit.prop( 'disabled', ! policyAllowsSubmit( $list ) || weakPasswordBlocks() );
+	}
+
+	function updateChecklist( $list, data ) {
+		var password = String( $( '#pass1' ).val() || '' );
+		var username = resolveUsername( data );
+		var currentPassword = String( $( '#pass0' ).val() || '' );
+		var rules = ( data && data.rules ) ? data.rules : [];
+
+		$list.find( '.asenha-password-policy-rule' ).each( function ( index ) {
+			var $item = $( this );
+			var rule = rules[ index ] || {};
+			var met = ruleIsMet( rule, password, username, currentPassword );
+
+			$item.removeClass( 'is-met is-unmet is-server is-pending' );
+			$item.removeAttr( 'title' );
+
+			if ( 'server' === rule.check ) {
+				$item.addClass( 'is-server' );
+				return;
+			}
+
+			if ( null === met ) {
+				if ( 'edit_distance' === rule.check ) {
+					$item.addClass( 'is-pending' );
+					if ( rule.pendingNote ) {
+						$item.attr( 'title', rule.pendingNote );
+					}
+					return;
+				}
+				$item.addClass( 'is-server' );
+				return;
+			}
+
+			$item.addClass( met ? 'is-met' : 'is-unmet' );
+		} );
+
+		syncSubmitFromChecklist( $list );
+	}
+
+	$( function () {
+		var data = ( typeof asenhaPasswordPolicy !== 'undefined' ) ? asenhaPasswordPolicy : null;
+		var rules;
+		var $pwd;
+		var hintId;
+		var $list;
+		var $pass;
+		var describedBy;
+		var i;
+		var rule;
+		var $item;
+
+		if ( ! data || ! data.rules || ! data.rules.length ) {
+			return;
+		}
+
+		rules = data.rules;
+		$pwd = $( '.wp-pwd' ).first();
 		if ( ! $pwd.length ) {
 			return;
 		}
 
-		var hintId = 'asenha-password-policy-hint';
+		hintId = 'asenha-password-policy-hint';
 		if ( $( '#' + hintId ).length ) {
 			return;
 		}
 
-		var $hint = $( '<p></p>' )
-			.attr( 'id', hintId )
-			.addClass( 'description asenha-password-policy-hint' )
-			.text( asenhaPasswordPolicy.hint );
+		$list = $( '<ul></ul>' )
+			.attr( {
+				id: hintId,
+				role: 'list'
+			} )
+			.addClass( 'description asenha-password-policy-checklist' );
 
-		$pwd.append( $hint );
+		for ( i = 0; i < rules.length; i++ ) {
+			rule = rules[ i ] || {};
+			$item = $( '<li></li>' )
+				.attr( 'data-rule', rule.id || '' )
+				.addClass( 'asenha-password-policy-rule' )
+				.text( rule.label || '' );
 
-		var $pass = $( '#pass1' );
-		if ( ! $pass.length ) {
-			return;
+			if ( 'server' === rule.check ) {
+				$item.addClass( 'is-server' );
+			} else {
+				$item.addClass( 'is-unmet' );
+			}
+
+			$list.append( $item );
 		}
 
-		var describedBy = ( $pass.attr( 'aria-describedby' ) || '' )
-			.split( /\s+/ )
-			.filter( function ( id ) {
-				return '' !== id;
+		$pwd.append( $list );
+
+		$( 'p.indicator-hint' ).addClass( 'asenha-password-policy-hint-hidden' );
+
+		$pass = $( '#pass1' );
+		if ( $pass.length ) {
+			describedBy = ( $pass.attr( 'aria-describedby' ) || '' )
+				.split( /\s+/ )
+				.filter( function ( id ) {
+					return '' !== id;
+				} );
+
+			if ( -1 === describedBy.indexOf( hintId ) ) {
+				describedBy.push( hintId );
+				$pass.attr( 'aria-describedby', describedBy.join( ' ' ) );
+			}
+
+			$pass.on( 'input keyup pwupdate', function () {
+				updateChecklist( $list, data );
 			} );
-
-		if ( -1 === describedBy.indexOf( hintId ) ) {
-			describedBy.push( hintId );
-			$pass.attr( 'aria-describedby', describedBy.join( ' ' ) );
 		}
+
+		$( document ).on( 'input keyup change', '#user_login, #pass0', function () {
+			updateChecklist( $list, data );
+		} );
+
+		$( document ).on( 'change', '.pw-weak .pw-checkbox', function () {
+			syncSubmitFromChecklist( $list );
+		} );
+
+		$( document ).on( 'click', '.wp-generate-pw, .wp-cancel-pw', function () {
+			window.setTimeout( function () {
+				updateChecklist( $list, data );
+			}, 0 );
+		} );
+
+		updateChecklist( $list, data );
 	} );
 } )( jQuery );
 JS;
@@ -380,6 +934,7 @@ JS;
 				array(
 					'username' => $sanitized_user_login,
 					'email'    => $user_email,
+					'roles'    => $this->get_roles_for_context(),
 					'source'   => 'registration',
 				)
 			)
@@ -416,14 +971,26 @@ JS;
 			$wp_user = get_userdata( (int) $user->ID );
 		}
 
+		$extra_roles = array();
+		if ( is_object( $user ) && ! empty( $user->role ) ) {
+			$extra_roles[] = $user->role;
+		}
+
+		$posted_role = $this->get_posted_role();
+		if ( '' !== $posted_role ) {
+			$extra_roles[] = $posted_role;
+		}
+
 		$this->merge_errors(
 			$errors,
 			$this->evaluate(
 				$password,
 				array(
-					'username' => $username,
-					'user'     => $wp_user instanceof WP_User ? $wp_user : null,
-					'source'   => $update ? 'profile' : 'user-new',
+					'username'          => $username,
+					'user'              => $wp_user instanceof WP_User ? $wp_user : null,
+					'roles'             => $this->get_roles_for_context( $wp_user instanceof WP_User ? $wp_user : null, $extra_roles ),
+					'source'            => $update ? 'profile' : 'user-new',
+					'current_password'  => $this->get_submitted_current_password(),
 				)
 			)
 		);
@@ -457,6 +1024,7 @@ JS;
 				array(
 					'username' => $username,
 					'user'     => ( $user instanceof WP_User ) ? $user : null,
+					'roles'    => $this->get_roles_for_context( ( $user instanceof WP_User ) ? $user : null ),
 					'source'   => 'reset',
 				)
 			)
@@ -499,6 +1067,7 @@ JS;
 				array(
 					'username' => $username,
 					'email'    => isset( $result['user_email'] ) ? $result['user_email'] : '',
+					'roles'    => $this->get_roles_for_context(),
 					'source'   => 'mu-signup',
 				)
 			)
@@ -548,12 +1117,24 @@ JS;
 			}
 		}
 
+		$extra_roles = array();
+		if ( $request instanceof WP_REST_Request ) {
+			$maybe_roles = $request->get_param( 'roles' );
+			if ( is_array( $maybe_roles ) ) {
+				$extra_roles = $maybe_roles;
+			} elseif ( is_string( $maybe_roles ) && '' !== $maybe_roles ) {
+				$extra_roles[] = $maybe_roles;
+			}
+		}
+
 		$result = $this->evaluate(
 			$password,
 			array(
-				'username' => $username,
-				'user'     => $user,
-				'source'   => 'rest',
+				'username'         => $username,
+				'user'             => $user,
+				'roles'            => $this->get_roles_for_context( $user, $extra_roles ),
+				'source'           => 'rest',
+				'current_password' => $this->get_submitted_current_password(),
 			)
 		);
 
@@ -614,7 +1195,7 @@ JS;
 	 * @return string
 	 */
 	public function get_submitted_password() {
-		$candidates = array( 'pass1', 'password', 'user_pass', 'account_password' );
+		$candidates = array( 'pass1', 'password_1', 'password', 'user_pass', 'account_password', 'customer_password' );
 
 		foreach ( $candidates as $key ) {
 			if ( ! isset( $_POST[ $key ] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Missing
@@ -632,6 +1213,74 @@ JS;
 			}
 		}
 
+		$request = apply_filters( 'asenha_password_policy_rest_request', null );
+		if ( $request instanceof WP_REST_Request ) {
+			foreach ( array( 'password', 'customer_password', 'account_password' ) as $key ) {
+				$maybe_password = $request->get_param( $key );
+				if ( is_string( $maybe_password ) && '' !== $maybe_password ) {
+					return $maybe_password;
+				}
+			}
+
+			$json = $request->get_json_params();
+			if ( is_array( $json ) ) {
+				foreach ( array( 'password', 'customer_password', 'account_password' ) as $key ) {
+					if ( isset( $json[ $key ] ) && is_string( $json[ $key ] ) && '' !== $json[ $key ] ) {
+						return $json[ $key ];
+					}
+				}
+			}
+		}
+
+		return '';
+	}
+
+	/**
+	 * Submitted current password from the current request, if any.
+	 *
+	 * Used by Pro edit-distance. Not treated as the new password.
+	 *
+	 * @since 9.0.2
+	 * @return string
+	 */
+	public function get_submitted_current_password() {
+		$candidates = array( 'pass0', 'password_current', 'pwd' );
+
+		foreach ( $candidates as $key ) {
+			if ( ! isset( $_POST[ $key ] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Missing
+				continue;
+			}
+
+			if ( ! is_string( $_POST[ $key ] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Missing
+				continue;
+			}
+
+			$password = wp_unslash( $_POST[ $key ] ); // phpcs:ignore WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
+
+			if ( '' !== $password ) {
+				return $password;
+			}
+		}
+
+		$request = apply_filters( 'asenha_password_policy_rest_request', null );
+		if ( $request instanceof WP_REST_Request ) {
+			foreach ( array( 'current_password', 'password_current' ) as $key ) {
+				$maybe_password = $request->get_param( $key );
+				if ( is_string( $maybe_password ) && '' !== $maybe_password ) {
+					return $maybe_password;
+				}
+			}
+
+			$json = $request->get_json_params();
+			if ( is_array( $json ) ) {
+				foreach ( array( 'current_password', 'password_current' ) as $key ) {
+					if ( isset( $json[ $key ] ) && is_string( $json[ $key ] ) && '' !== $json[ $key ] ) {
+						return $json[ $key ];
+					}
+				}
+			}
+		}
+
 		return '';
 	}
 
@@ -646,13 +1295,33 @@ JS;
 			'source' => 'hint',
 		);
 
+		$is_login_reset = $this->is_login_password_reset_request();
+		if ( $is_login_reset ) {
+			$context['source'] = 'reset';
+		}
+
 		$user_id = 0;
 
 		if ( isset( $_GET['user_id'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 			$user_id = absint( $_GET['user_id'] ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 		}
 
-		if ( $user_id < 1 && function_exists( 'get_current_user_id' ) ) {
+		if ( $user_id < 1 && isset( $_GET['login'] ) && is_string( $_GET['login'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+			$login = sanitize_user( wp_unslash( $_GET['login'] ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+			if ( '' !== $login ) {
+				$by_login = get_user_by( 'login', $login );
+				if ( $by_login instanceof WP_User ) {
+					$user_id = (int) $by_login->ID;
+				}
+			}
+		}
+
+		if ( $user_id < 1 && $is_login_reset ) {
+			$user_id = $this->get_user_id_from_resetpass_cookie();
+		}
+
+		$pagenow = isset( $GLOBALS['pagenow'] ) ? $GLOBALS['pagenow'] : '';
+		if ( $user_id < 1 && ! $is_login_reset && 'user-new.php' !== $pagenow && function_exists( 'get_current_user_id' ) ) {
 			$user_id = get_current_user_id();
 		}
 
@@ -661,10 +1330,80 @@ JS;
 			if ( $user instanceof WP_User ) {
 				$context['user']     = $user;
 				$context['username'] = $user->user_login;
+				$context['roles']    = $this->get_roles_for_context( $user );
 			}
 		}
 
-		return $context;
+		if ( empty( $context['roles'] ) ) {
+			$context['roles'] = $this->get_roles_for_context();
+		}
+
+		/**
+		 * Filter hint context so Pro can attach WooCommerce / per-role data.
+		 *
+		 * @since 9.0.2
+		 * @param array $context Hint context.
+		 */
+		return apply_filters( 'asenha_password_policy_hint_context', $context );
+	}
+
+	/**
+	 * Whether the current request is the wp-login.php password reset UI.
+	 *
+	 * @since 9.0.2
+	 * @return bool
+	 */
+	private function is_login_password_reset_request() {
+		$action = '';
+		if ( isset( $_REQUEST['action'] ) && is_string( $_REQUEST['action'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+			$action = sanitize_key( wp_unslash( $_REQUEST['action'] ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+		}
+
+		if ( ! in_array( $action, array( 'rp', 'resetpass' ), true ) ) {
+			return false;
+		}
+
+		$pagenow = isset( $GLOBALS['pagenow'] ) ? $GLOBALS['pagenow'] : '';
+		if ( 'wp-login.php' === $pagenow ) {
+			return true;
+		}
+
+		return doing_action( 'login_enqueue_scripts' );
+	}
+
+	/**
+	 * User ID from the WordPress reset-password cookie (`wp-resetpass-{COOKIEHASH}`).
+	 *
+	 * @since 9.0.2
+	 * @return int
+	 */
+	private function get_user_id_from_resetpass_cookie() {
+		if ( ! defined( 'COOKIEHASH' ) ) {
+			return 0;
+		}
+
+		$rp_cookie = 'wp-resetpass-' . COOKIEHASH;
+		if ( empty( $_COOKIE[ $rp_cookie ] ) || ! is_string( $_COOKIE[ $rp_cookie ] ) ) { // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
+			return 0;
+		}
+
+		$cookie_value = wp_unslash( $_COOKIE[ $rp_cookie ] ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
+		if ( false === strpos( $cookie_value, ':' ) ) {
+			return 0;
+		}
+
+		list( $rp_login ) = explode( ':', $cookie_value, 2 );
+		$rp_login         = sanitize_user( $rp_login );
+		if ( '' === $rp_login ) {
+			return 0;
+		}
+
+		$user = get_user_by( 'login', $rp_login );
+		if ( ! ( $user instanceof WP_User ) ) {
+			return 0;
+		}
+
+		return (int) $user->ID;
 	}
 
 	/**
@@ -688,6 +1427,20 @@ JS;
 					'admin-site-enhancements'
 				),
 				$min_length
+			);
+		}
+
+		$max_length = isset( $policy['max_length'] ) ? absint( $policy['max_length'] ) : 0;
+		if ( $max_length > 0 && $max_length < self::SILENT_MAX_LENGTH ) {
+			$parts[] = sprintf(
+				/* translators: %d: maximum password length */
+				_n(
+					'not be longer than %d character',
+					'not be longer than %d characters',
+					$max_length,
+					'admin-site-enhancements'
+				),
+				$max_length
 			);
 		}
 
@@ -732,6 +1485,54 @@ JS;
 		}
 
 		return $parts;
+	}
+
+	/**
+	 * Role slugs for a password-set context.
+	 *
+	 * @since 9.0.2
+	 * @param WP_User|null $user        User if available.
+	 * @param string[]     $extra_roles Additional role slugs (posted role, REST roles, etc.).
+	 * @return string[]
+	 */
+	private function get_roles_for_context( $user = null, $extra_roles = array() ) {
+		$roles = array();
+
+		if ( $user instanceof WP_User ) {
+			$roles = (array) $user->roles;
+		}
+
+		foreach ( (array) $extra_roles as $role ) {
+			$role = sanitize_key( (string) $role );
+			if ( '' !== $role ) {
+				$roles[] = $role;
+			}
+		}
+
+		$roles = array_values( array_unique( array_filter( $roles ) ) );
+
+		if ( empty( $roles ) ) {
+			$default_role = sanitize_key( (string) get_option( 'default_role', 'subscriber' ) );
+			if ( '' !== $default_role ) {
+				$roles[] = $default_role;
+			}
+		}
+
+		return $roles;
+	}
+
+	/**
+	 * Posted role slug from user-new / user-edit.
+	 *
+	 * @since 9.0.2
+	 * @return string
+	 */
+	private function get_posted_role() {
+		if ( ! isset( $_POST['role'] ) || ! is_string( $_POST['role'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Missing
+			return '';
+		}
+
+		return sanitize_key( wp_unslash( $_POST['role'] ) ); // phpcs:ignore WordPress.Security.NonceVerification.Missing
 	}
 
 	/**

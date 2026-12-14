@@ -525,9 +525,12 @@
       $('.limit-login-attempts-header-override-description').appendTo('.fields-security .limit-login-attempts .asenha-subfields');
       $('.login-attempts-log-table').appendTo('.fields-security .limit-login-attempts .asenha-subfields');
       $('.password-policy').appendTo('.fields-security > table > tbody');
+      
       $('.password-policy-min-length').appendTo('.fields-security .password-policy .asenha-subfields');
+      
       $('.password-policy-min-unique-chars').appendTo('.fields-security .password-policy .asenha-subfields');
       $('.password-policy-require').appendTo('.fields-security .password-policy .asenha-subfields');
+      
       
       $('.obfuscate-author-slugs').appendTo('.fields-security > table > tbody');
       $('.obfuscate-email-address').appendTo('.fields-security > table > tbody');
@@ -620,11 +623,13 @@
       $('.view-admin-as-role-description').appendTo('.fields-utilities .view-admin-as-role .asenha-subfields');
       $('.enable-password-protection').appendTo('.fields-utilities > table > tbody');
       $('.password-protection-password').appendTo('.fields-utilities .enable-password-protection .asenha-subfields');
+      $('.password-protection-allow-rest-api').appendTo('.fields-utilities .enable-password-protection .asenha-subfields'); // Pro moves it below the REST route whitelist
       
       $('.password-protection-notes').appendTo('.fields-utilities .enable-password-protection .asenha-subfields');
       $('.maintenance-mode').appendTo('.fields-utilities > table > tbody');
       
       $('.maintenance-page-type-custom').appendTo('.fields-utilities .maintenance-mode .asenha-subfields');
+      $('.maintenance-mode-allow-rest-api').appendTo('.fields-utilities .maintenance-mode .asenha-subfields'); // Pro moves it below the REST route whitelist
       
       $('.maintenance-page-heading').appendTo('.maintenance-page-type-custom');
       $('.maintenance-page-description').appendTo('.maintenance-page-type-custom');
@@ -1027,6 +1032,8 @@
             toggleTwoFactorRoleEmailTokenTtlVisibility( matches[1] );
          }
       } );
+
+      
 
       $('input[name="admin_site_enhancements[heartbeat_control_for_admin_pages]"]').click(function() {
          var radioValue = $(this).attr('value');

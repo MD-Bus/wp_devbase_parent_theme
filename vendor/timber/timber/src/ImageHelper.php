@@ -28,6 +28,46 @@ class ImageHelper
 
     public const BASE_CONTENT = 2;
 
+    /**
+     * File extensions that sideloaded images can be stored with.
+     */
+    private const SIDELOAD_EXTENSIONS = [
+        'jpg',
+        'jpeg',
+        'jpe',
+        'gif',
+        'png',
+        'bmp',
+        'tif',
+        'tiff',
+        'webp',
+        'avif',
+        'ico',
+        'heic',
+        'heif',
+        'heics',
+        'heifs',
+    ];
+
+    /**
+     * Image types that sideloaded files can contain, as detected by `wp_get_image_mime()`.
+     */
+    private const SIDELOAD_MIME_TYPES = [
+        'image/jpeg',
+        'image/gif',
+        'image/png',
+        'image/bmp',
+        'image/tiff',
+        'image/webp',
+        'image/avif',
+        'image/vnd.microsoft.icon',
+        'image/x-icon',
+        'image/heic',
+        'image/heif',
+        'image/heic-sequence',
+        'image/heif-sequence',
+    ];
+
     public static $home_url;
 
     /**
@@ -412,7 +452,7 @@ class ImageHelper
 
         $ext = 'jpg';
         if (isset($path_parts['extension'])) {
-            $ext = $path_parts['extension'];
+            $ext = \strtolower($path_parts['extension']);
         }
         return $dir . '/' . $basename . '.' . $ext;
     }
@@ -444,6 +484,18 @@ class ImageHelper
         \add_filter('upload_dir', [self::class, 'set_sideload_image_upload_dir']);
 
         $loc = self::get_sideloaded_file_loc($file);
+        $locinfo = PathHelper::pathinfo($loc);
+
+        /*
+         * Only images are sideloaded. Checking the extension first also skips files of other
+         * types that older versions stored, and avoids downloading a file that will be rejected.
+         */
+        if (!self::has_sideloadable_extension($locinfo['extension'] ?? '')) {
+            \remove_filter('upload_dir', [self::class, 'set_sideload_image_upload_dir']);
+
+            return '';
+        }
+
         if (\file_exists($loc)) {
             $url = URLHelper::file_system_to_url($loc);
 
@@ -456,25 +508,64 @@ class ImageHelper
             require_once ABSPATH . '/wp-admin/includes/file.php';
         }
         $tmp = \download_url($file);
-        \preg_match('/[^\?]+\.(jpe?g|jpe|gif|png)\b/i', $file, $matches);
 
-        $file_array = [];
-        $file_array['tmp_name'] = $tmp;
         // If error storing temporarily, return empty string
         if (\is_wp_error($tmp)) {
             \remove_filter('upload_dir', [self::class, 'set_sideload_image_upload_dir']);
 
             return '';
         }
-        // do the validation and storage stuff
-        $locinfo = PathHelper::pathinfo($loc);
-        $file = \wp_upload_bits($locinfo['basename'], null, \file_get_contents($file_array['tmp_name']));
+
+        $upload = [];
+
+        // Only store images, whatever file types the current user is allowed to upload.
+        if (self::is_sideloadable_image($tmp)) {
+            $upload = \wp_upload_bits($locinfo['basename'], null, \file_get_contents($tmp));
+        }
+
         // delete tmp file
-        @\unlink($file_array['tmp_name']);
+        @\unlink($tmp);
 
         \remove_filter('upload_dir', [self::class, 'set_sideload_image_upload_dir']);
 
-        return $file['url'];
+        if (!empty($upload['error']) || empty($upload['url'])) {
+            return '';
+        }
+
+        return $upload['url'];
+    }
+
+    /**
+     * Checks whether a sideloaded file can be stored with the given extension.
+     *
+     * Only the extensions of raster images are accepted. SVG files are not, because they can
+     * contain scripts.
+     *
+     * @internal
+     *
+     * @param string $extension File extension, without the dot.
+     * @return bool
+     */
+    private static function has_sideloadable_extension(string $extension): bool
+    {
+        return \in_array(\strtolower($extension), self::SIDELOAD_EXTENSIONS, true);
+    }
+
+    /**
+     * Checks whether a downloaded file contains an image that can be sideloaded.
+     *
+     * The image type doesn't need to match the file extension. `wp_get_image_mime()` also detects
+     * formats that are not binary images, like XBM, which is plain text and can hide in an HTML or
+     * SVG document. Only binary image formats are accepted.
+     *
+     * @internal
+     *
+     * @param string $file Path to the downloaded file.
+     * @return bool
+     */
+    private static function is_sideloadable_image(string $file): bool
+    {
+        return \in_array(\wp_get_image_mime($file), self::SIDELOAD_MIME_TYPES, true);
     }
 
     /**
@@ -827,6 +918,11 @@ class ImageHelper
         if (URLHelper::is_external_content($src)) {
             $src = self::sideload_image($src);
             $external = true;
+
+            // The external file could not be downloaded or is not an image.
+            if ('' === $src) {
+                return '';
+            }
         }
 
         // break down URL into components

@@ -9,6 +9,31 @@ use Imagick;
  * @since 6.9.5
  */
 class Image_Upload_Control {
+    /**
+     * Maximum pixel count allowed for pixel-level PNG transparency inspection
+     * when the PNG header cannot prove opacity on its own.
+     *
+     * Images exceeding this threshold fail closed to transparent (not converted
+     * to JPEG) to prevent CPU/memory DoS from crafted high-dimension PNGs.
+     *
+     * @since 9.5.2
+     *
+     * @var int
+     */
+    const MAX_TRANSPARENCY_SCAN_PIXELS = 25000000;
+
+    /**
+     * Maximum pixel count allowed when decoding an uploaded raster image into
+     * memory for format conversion.
+     *
+     * Prevents decompression-bomb uploads from exhausting PHP memory.
+     *
+     * @since 9.5.2
+     *
+     * @var int
+     */
+    const MAX_DECODE_PIXELS = 25000000;
+
     public $png_is_transparent;
 
     /**
@@ -158,33 +183,64 @@ class Image_Upload_Control {
      */
     public function maybe_convert_image( $file_extension, $upload ) {
         $image_object = false;
+        $reusable_image = null;
         // Get image object from uploaded BMP/PNG. imagecreatefromstring() accepts
         // any raster type GD supports, so a valid image with a mismatched
         // extension (common in demo imports) is still converted.
         if ( 'png' === $file_extension ) {
-            $this->png_is_transparent = $this->png_has_transparency( $upload['file'] );
+            $this->png_is_transparent = $this->png_has_transparency( $upload['file'], $reusable_image, true );
             // Do not convert PNG with alpha/transparency, or a file that could not be decoded.
             if ( $this->png_is_transparent ) {
                 return $upload;
             }
         }
-        if ( 'bmp' === $file_extension || 'png' === $file_extension ) {
+        $reusable_imagick = ( $reusable_image instanceof Imagick ? $reusable_image : null );
+        if ( is_gd_image( $reusable_image ) ) {
+            // Reuse the GD image decoded during transparency inspection to avoid double-decoding.
+            $image_object = $reusable_image;
+        } elseif ( null === $reusable_imagick && ('bmp' === $file_extension || 'png' === $file_extension) ) {
             $image_object = $this->load_gd_image_from_file( $upload['file'] );
         }
         // Let's convert BMP and non-transparent PNG into JPG
         $converted_to_jpg = false;
         $keep_original_image = false;
-        if ( is_object( $image_object ) || class_exists( 'Imagick' ) ) {
+        $wp_uploads = array();
+        $new_filename = '';
+        if ( null !== $reusable_imagick || is_gd_image( $image_object ) || class_exists( 'Imagick' ) ) {
             $wp_uploads = wp_upload_dir();
             // original image is always deleted in ASE Free
             $keep_original_image = false;
             // Assign new, unique file name for the converted image
             $new_filename = $this->get_converted_image_filename( $upload['file'], 'jpg', !$keep_original_image );
-            $converted_to_jpg = false;
+        }
+        // When transparency inspection already decoded the PNG in Imagick, encode directly
+        // from that handle to avoid decoding the file a second time.
+        if ( null !== $reusable_imagick ) {
+            try {
+                $reusable_imagick->setImageCompressionQuality( 90 );
+                $reusable_imagick->setImageFormat( 'jpg' );
+                if ( $reusable_imagick->writeImage( $wp_uploads['path'] . '/' . $new_filename ) ) {
+                    $converted_to_jpg = true;
+                }
+            } catch ( \Exception $e ) {
+                $converted_to_jpg = false;
+                unset($e);
+            } finally {
+                try {
+                    $reusable_imagick->clear();
+                    $reusable_imagick->destroy();
+                } catch ( \Exception $cleanup_exception ) {
+                    unset($cleanup_exception);
+                }
+            }
+            // If Imagick JPEG write failed (e.g. missing JPEG delegate), fall back to GD once.
+            if ( !$converted_to_jpg && ('bmp' === $file_extension || 'png' === $file_extension) ) {
+                $image_object = $this->load_gd_image_from_file( $upload['file'] );
+            }
         }
         // Prefer GD when JPEG encode is available. Some custom PHP builds ship GD with PNG
         // support but without imagejpeg(); guard that case and fall back to Imagick below.
-        if ( is_gd_image( $image_object ) && function_exists( 'imagejpeg' ) ) {
+        if ( !$converted_to_jpg && is_gd_image( $image_object ) && function_exists( 'imagejpeg' ) ) {
             // When conversion from BMP/PNG to JPG is successful using GD. Last parameter is JPG quality (0-100).
             if ( \imagejpeg( $image_object, $wp_uploads['path'] . '/' . $new_filename, 90 ) ) {
                 $converted_to_jpg = true;
@@ -192,8 +248,8 @@ class Image_Upload_Control {
         }
         $this->destroy_gd_image( $image_object );
         // Fall back to Imagick when GD image object creation failed, imagejpeg() is unavailable,
-        // or GD JPEG encode returned false.
-        if ( !$converted_to_jpg && class_exists( 'Imagick' ) ) {
+        // or GD JPEG encode returned false (skip if Imagick was already attempted via $reusable_imagick).
+        if ( !$converted_to_jpg && null === $reusable_imagick && class_exists( 'Imagick' ) && !$this->exceeds_decode_pixel_limit( $upload['file'] ) ) {
             try {
                 $imagick = new Imagick();
                 $imagick->readImage( $upload['file'] );
@@ -283,6 +339,9 @@ class Image_Upload_Control {
         if ( !function_exists( 'imagecreatefromstring' ) ) {
             return false;
         }
+        if ( $this->exceeds_decode_pixel_limit( $file ) ) {
+            return false;
+        }
         if ( function_exists( 'wp_raise_memory_limit' ) ) {
             wp_raise_memory_limit( 'image' );
         }
@@ -307,64 +366,440 @@ class Image_Upload_Control {
      * @param mixed $image GD image, or false when loading failed.
      */
     private function destroy_gd_image( $image ) {
-        if ( is_gd_image( $image ) && function_exists( 'imagedestroy' ) ) {
+        if ( is_resource( $image ) && is_gd_image( $image ) && function_exists( 'imagedestroy' ) ) {
             imagedestroy( $image );
         }
     }
 
     /**
+     * Inspect a PNG file's binary header (IHDR and chunks before IDAT) without decoding pixel data.
+     *
+     * Per ISO/IEC 15948, grayscale (0), RGB (2), and indexed-palette (3) PNGs have no alpha
+     * channel and can only contain transparency when a tRNS chunk precedes the first IDAT chunk.
+     *
+     * @since 9.5.2
+     *
+     * @param string $file Absolute path to the file.
+     * @return array {
+     *     Header inspection result.
+     *
+     *     @type bool $is_png                Whether the file starts with the 8-byte PNG signature.
+     *     @type bool $valid                 Whether the PNG header structure is valid (when is_png is true).
+     *     @type int  $width                 Image width from IHDR (when valid).
+     *     @type int  $height                Image height from IHDR (when valid).
+     *     @type int  $color_type            PNG color type from IHDR (when valid).
+     *     @type bool $can_have_transparency False when header proves the PNG is 100% opaque (when valid).
+     * }
+     */
+    private function inspect_png_header( $file ) {
+        if ( !is_string( $file ) || '' === $file || !is_file( $file ) || !is_readable( $file ) ) {
+            return array(
+                'is_png' => false,
+            );
+        }
+        // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged
+        $file_size = @filesize( $file );
+        if ( false === $file_size || $file_size < 8 ) {
+            return array(
+                'is_png' => false,
+            );
+        }
+        // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fopen, WordPress.PHP.NoSilencedErrors.Discouraged
+        $fp = @fopen( $file, 'rb' );
+        if ( !is_resource( $fp ) ) {
+            return array(
+                'is_png' => false,
+            );
+        }
+        try {
+            // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fread
+            $head = fread( $fp, 33 );
+            if ( !is_string( $head ) || strlen( $head ) < 8 || "\x89PNG\r\n\x1a\n" !== substr( $head, 0, 8 ) ) {
+                return array(
+                    'is_png' => false,
+                );
+            }
+            if ( strlen( $head ) < 33 ) {
+                return array(
+                    'is_png' => true,
+                    'valid'  => false,
+                );
+            }
+            $ihdr = unpack( 'Nlength/a4type/Nwidth/Nheight/Cbit_depth/Ccolor_type', substr( $head, 8, 18 ) );
+            if ( !is_array( $ihdr ) ) {
+                return array(
+                    'is_png' => true,
+                    'valid'  => false,
+                );
+            }
+            $ihdr_length = (int) $ihdr['length'];
+            $ihdr_type = (string) $ihdr['type'];
+            $width = (int) $ihdr['width'];
+            $height = (int) $ihdr['height'];
+            $bit_depth = (int) $ihdr['bit_depth'];
+            $color_type = (int) $ihdr['color_type'];
+            if ( 13 !== $ihdr_length || 'IHDR' !== $ihdr_type || $width <= 0 || $height <= 0 || !in_array( $bit_depth, array(
+                1,
+                2,
+                4,
+                8,
+                16
+            ), true ) || !in_array( $color_type, array(
+                0,
+                2,
+                3,
+                4,
+                6
+            ), true ) ) {
+                return array(
+                    'is_png' => true,
+                    'valid'  => false,
+                );
+            }
+            // Color types 4 (grayscale + alpha) and 6 (RGBA) carry a dedicated alpha channel.
+            if ( 4 === $color_type || 6 === $color_type ) {
+                return array(
+                    'is_png'                => true,
+                    'valid'                 => true,
+                    'width'                 => $width,
+                    'height'                => $height,
+                    'color_type'            => $color_type,
+                    'can_have_transparency' => true,
+                );
+            }
+            // For color types 0, 2, and 3, walk chunks before IDAT looking for tRNS.
+            $offset = 33;
+            $chunks_read = 0;
+            $max_chunks = 256;
+            $saw_trns = false;
+            $saw_idat = false;
+            while ( $chunks_read < $max_chunks && $offset + 8 <= $file_size ) {
+                // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fread
+                $chunk_header = fread( $fp, 8 );
+                if ( !is_string( $chunk_header ) || 8 !== strlen( $chunk_header ) ) {
+                    return array(
+                        'is_png' => true,
+                        'valid'  => false,
+                    );
+                }
+                $chunk = unpack( 'Nlength/a4type', $chunk_header );
+                if ( !is_array( $chunk ) ) {
+                    return array(
+                        'is_png' => true,
+                        'valid'  => false,
+                    );
+                }
+                $chunk_length = (int) $chunk['length'];
+                $chunk_type = (string) $chunk['type'];
+                $chunks_read++;
+                // Per PNG spec, chunk length cannot exceed 2^31 - 1 and must fit inside the file.
+                if ( $chunk_length < 0 || $chunk_length > 2147483647 || (float) $offset + 12.0 + (float) $chunk_length > (float) $file_size ) {
+                    return array(
+                        'is_png' => true,
+                        'valid'  => false,
+                    );
+                }
+                if ( 'IDAT' === $chunk_type ) {
+                    $saw_idat = true;
+                    break;
+                }
+                if ( 'IEND' === $chunk_type ) {
+                    return array(
+                        'is_png' => true,
+                        'valid'  => false,
+                    );
+                }
+                if ( 'tRNS' === $chunk_type ) {
+                    if ( 3 === $color_type && $chunk_length > 0 && $chunk_length <= 256 ) {
+                        // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fread
+                        $trns_data = fread( $fp, $chunk_length );
+                        if ( !is_string( $trns_data ) || strlen( $trns_data ) !== $chunk_length ) {
+                            return array(
+                                'is_png' => true,
+                                'valid'  => false,
+                            );
+                        }
+                        // Palette tRNS bytes < 0xFF denote transparent palette entries.
+                        for ($i = 0; $i < $chunk_length; $i++) {
+                            if ( ord( $trns_data[$i] ) < 255 ) {
+                                $saw_trns = true;
+                                break;
+                            }
+                        }
+                        if ( $saw_trns ) {
+                            break;
+                        }
+                        // All tRNS palette entries were 0xFF (fully opaque); skip CRC and continue to IDAT.
+                        if ( 0 !== fseek( $fp, 4, SEEK_CUR ) ) {
+                            return array(
+                                'is_png' => true,
+                                'valid'  => false,
+                            );
+                        }
+                        $offset += 12 + $chunk_length;
+                        continue;
+                    }
+                    $saw_trns = true;
+                    break;
+                }
+                // Skip chunk payload + 4-byte CRC without loading chunk contents into memory.
+                if ( 0 !== fseek( $fp, $chunk_length + 4, SEEK_CUR ) ) {
+                    return array(
+                        'is_png' => true,
+                        'valid'  => false,
+                    );
+                }
+                $offset += 12 + $chunk_length;
+            }
+            if ( !$saw_trns && !$saw_idat ) {
+                return array(
+                    'is_png' => true,
+                    'valid'  => false,
+                );
+            }
+            return array(
+                'is_png'                => true,
+                'valid'                 => true,
+                'width'                 => $width,
+                'height'                => $height,
+                'color_type'            => $color_type,
+                'can_have_transparency' => $saw_trns,
+            );
+        } finally {
+            // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose
+            fclose( $fp );
+        }
+    }
+
+    /**
+     * Get the total pixel count of an image from its header without decoding pixel data.
+     *
+     * Returns a float to avoid 32-bit integer overflow on crafted dimensions,
+     * or null when image dimensions cannot be determined.
+     *
+     * @since 9.5.2
+     *
+     * @param string     $file       Absolute path to the image file.
+     * @param array|null $png_header Optional pre-inspected result from inspect_png_header().
+     * @return float|null Total pixel count, or null if unknown/invalid.
+     */
+    private function get_image_pixel_count( $file, $png_header = null ) {
+        if ( is_array( $png_header ) && !empty( $png_header['is_png'] ) && !empty( $png_header['valid'] ) ) {
+            $width = ( isset( $png_header['width'] ) ? (int) $png_header['width'] : 0 );
+            $height = ( isset( $png_header['height'] ) ? (int) $png_header['height'] : 0 );
+            if ( $width > 0 && $height > 0 ) {
+                return (float) $width * (float) $height;
+            }
+        }
+        if ( !is_string( $file ) || '' === $file || !is_file( $file ) || !is_readable( $file ) ) {
+            return null;
+        }
+        // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged
+        $size = ( function_exists( 'wp_getimagesize' ) ? wp_getimagesize( $file ) : @getimagesize( $file ) );
+        if ( !is_array( $size ) || empty( $size[0] ) || empty( $size[1] ) ) {
+            return null;
+        }
+        $width = (int) $size[0];
+        $height = (int) $size[1];
+        if ( $width <= 0 || $height <= 0 ) {
+            return null;
+        }
+        return (float) $width * (float) $height;
+    }
+
+    /**
+     * Whether an image file's dimensions exceed the maximum safe pixel budget for decoding.
+     *
+     * @since 9.5.2
+     *
+     * @param string $file Absolute path to the image file.
+     * @return bool True when known dimensions exceed the decode cap.
+     */
+    private function exceeds_decode_pixel_limit( $file ) {
+        $pixels = $this->get_image_pixel_count( $file );
+        if ( null === $pixels ) {
+            return false;
+        }
+        $max_decode_pixels = self::MAX_DECODE_PIXELS;
+        if ( function_exists( 'apply_filters' ) ) {
+            $max_decode_pixels = (int) apply_filters( 'asenha_image_upload_control_max_decode_pixels', $max_decode_pixels, $file );
+        }
+        return $max_decode_pixels > 0 && $pixels > (float) $max_decode_pixels;
+    }
+
+    /**
+     * Detect whether an Imagick image contains any non-opaque pixel.
+     *
+     * Asks ImageMagick first with the %[opaque] escape, which runs IsOpaqueImage()
+     * (ImageMagick 6) or IsImageOpaque() (ImageMagick 7) in C. The result does not
+     * depend on how the alpha channel is scaled.
+     *
+     * Falls back to the alpha channel range. ImageMagick 6 and 7 both report that
+     * range as alpha, where QuantumRange is fully opaque: ImageMagick 6's
+     * GetImageChannelRange() returns QuantumRange - opacity, not raw opacity. Any
+     * minimum below QuantumRange means at least one pixel is not fully opaque,
+     * which also covers uniformly semi-transparent or fully transparent images.
+     *
+     * @since 9.5.2
+     * @since 9.5.2 Uses %[opaque] first, and reads the alpha range the same way on
+     *              ImageMagick 6 and 7. The earlier ImageMagick 6 branch treated
+     *              every image with an alpha channel as transparent.
+     *
+     * @param Imagick $imagick Loaded Imagick instance.
+     * @return bool True when at least one pixel has transparency.
+     */
+    private function imagick_has_transparency( Imagick $imagick ) {
+        if ( !$imagick->getImageAlphaChannel() ) {
+            return false;
+        }
+        if ( method_exists( $imagick, 'identifyFormat' ) ) {
+            try {
+                $opaque = strtolower( trim( (string) $imagick->identifyFormat( '%[opaque]' ) ) );
+                if ( 'true' === $opaque ) {
+                    return false;
+                }
+                if ( 'false' === $opaque ) {
+                    return true;
+                }
+            } catch ( \Exception $e ) {
+                unset($e);
+            }
+        }
+        $alpha_range = $imagick->getImageChannelRange( Imagick::CHANNEL_ALPHA );
+        $quantum_info = Imagick::getQuantumRange();
+        $quantum_range = ( isset( $quantum_info['quantumRangeLong'] ) ? (float) $quantum_info['quantumRangeLong'] : 65535.0 );
+        // Alpha scale on ImageMagick 6 and 7 (QuantumRange = fully opaque). The 0.5
+        // margin absorbs float rounding in HDRI builds.
+        return (float) $alpha_range['minima'] < $quantum_range - 0.5;
+    }
+
+    /**
+     * Detect whether a decoded GD image contains any non-opaque pixel.
+     *
+     * Uses palette-level precheck for indexed images and direct 7-bit alpha
+     * channel bitmasking for truecolor images (avoiding per-pixel array allocations).
+     *
+     * @since 9.5.2
+     *
+     * @param \GdImage|resource $image_object Valid GD image handle.
+     * @return bool True when at least one pixel has alpha > 0.
+     */
+    private function gd_image_has_transparency( $image_object ) {
+        $width = \imagesx( $image_object );
+        $height = \imagesy( $image_object );
+        if ( $width <= 0 || $height <= 0 ) {
+            return false;
+        }
+        if ( !\imageistruecolor( $image_object ) ) {
+            $transparent_indices = array();
+            $palette_total = \imagecolorstotal( $image_object );
+            for ($i = 0; $i < $palette_total; $i++) {
+                $rgba = \imagecolorsforindex( $image_object, $i );
+                if ( isset( $rgba['alpha'] ) && $rgba['alpha'] > 0 ) {
+                    $transparent_indices[$i] = true;
+                }
+            }
+            $transparent_color = \imagecolortransparent( $image_object );
+            if ( $transparent_color >= 0 ) {
+                $transparent_indices[$transparent_color] = true;
+            }
+            if ( empty( $transparent_indices ) ) {
+                return false;
+            }
+            for ($y = 0; $y < $height; $y++) {
+                for ($x = 0; $x < $width; $x++) {
+                    $color_index = \imagecolorat( $image_object, $x, $y );
+                    if ( isset( $transparent_indices[$color_index] ) ) {
+                        return true;
+                    }
+                }
+            }
+            return false;
+        }
+        // Truecolor GD pixels store 7-bit alpha in bits 24..30 (0 = opaque, 127 = transparent).
+        for ($y = 0; $y < $height; $y++) {
+            for ($x = 0; $x < $width; $x++) {
+                if ( (\imagecolorat( $image_object, $x, $y ) >> 24 & 0x7f) > 0 ) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    /**
      * Whether a PNG file has at least one transparent / alpha pixel.
+     *
+     * Fast-paths opaque RGB/Grayscale/Palette PNGs via binary IHDR/tRNS header
+     * inspection without decoding pixel data. For images that can carry alpha,
+     * enforces a pixel cap (default 25M pixels, failing closed to transparent)
+     * and prefers Imagick over GD to avoid CPU/memory DoS.
      *
      * Results are cached per file path for the current request because
      * `image_editor_output_format` can run once per intermediate size.
      *
-     * A file that GD and Imagick cannot decode returns true. Callers treat
-     * true as "do not convert", so an undecodable demo file is left as uploaded
-     * instead of being treated as an opaque PNG.
+     * A file that cannot be decoded or exceeds the pixel cap returns true.
+     * Callers treat true as "do not convert", so an undecodable or oversized
+     * file is left as uploaded instead of being treated as an opaque PNG.
      *
      * @since 9.1.2
+     * @since 9.5.2 Added PNG IHDR/tRNS fast-path, pixel cap, Imagick preference, and optional handle reuse.
      *
-     * @param string $file Absolute path to the PNG file.
-     * @return bool True when a transparent pixel is found, or the file cannot be decoded.
+     * @param string $file             Absolute path to the PNG file.
+     * @param mixed  $reusable_image   Optional out-param receiving the decoded Imagick/GD handle when opaque and $capture_reusable is true.
+     * @param bool   $capture_reusable Whether to keep and return the decoded opaque image handle so the caller can avoid double-decoding.
+     * @return bool True when a transparent pixel is found, the pixel cap is exceeded, or the file cannot be decoded.
      */
-    private function png_has_transparency( $file ) {
+    private function png_has_transparency( $file, &$reusable_image = null, $capture_reusable = false ) {
+        $reusable_image = null;
         if ( array_key_exists( $file, $this->png_transparency_cache ) ) {
             return $this->png_transparency_cache[$file];
         }
-        $is_transparent = false;
-        $image_object = $this->load_gd_image_from_file( $file );
-        if ( is_gd_image( $image_object ) ) {
-            $width = \imagesx( $image_object );
-            $height = \imagesy( $image_object );
-            // Run through pixels until a transparent pixel is found.
-            if ( $width > 0 && $height > 0 ) {
-                for ($x = 0; $x < $width; $x++) {
-                    for ($y = 0; $y < $height; $y++) {
-                        $pixel_color_index = \imagecolorat( $image_object, $x, $y );
-                        $pixel_rgba = \imagecolorsforindex( $image_object, $pixel_color_index );
-                        if ( $pixel_rgba['alpha'] > 0 ) {
-                            // Alpha value range from 0 (completely opaque) to 127 (fully transparent).
-                            // Ref: https://www.php.net/manual/en/function.imagecolorallocatealpha.php
-                            $is_transparent = true;
-                            break 2;
-                        }
-                    }
-                }
+        if ( !is_string( $file ) || '' === $file || !is_file( $file ) || !is_readable( $file ) ) {
+            $this->png_transparency_cache[$file] = true;
+            return true;
+        }
+        // Step 1: Inspect PNG binary header (IHDR + pre-IDAT chunks) without decoding.
+        $png_header = $this->inspect_png_header( $file );
+        if ( !empty( $png_header['is_png'] ) ) {
+            if ( empty( $png_header['valid'] ) ) {
+                // Malformed PNG header: fail closed to transparent (do not convert).
+                $this->png_transparency_cache[$file] = true;
+                return true;
             }
-            $this->destroy_gd_image( $image_object );
-        } elseif ( class_exists( 'Imagick' ) ) {
+            if ( empty( $png_header['can_have_transparency'] ) ) {
+                // Header guarantees zero transparency (no alpha channel and no transparent tRNS).
+                $this->png_transparency_cache[$file] = false;
+                return false;
+            }
+        }
+        // Step 2: Enforce pixel cap before decoding any pixel data (fail closed to transparent).
+        $max_scan_pixels = self::MAX_TRANSPARENCY_SCAN_PIXELS;
+        if ( function_exists( 'apply_filters' ) ) {
+            $max_scan_pixels = (int) apply_filters( 'asenha_image_upload_control_max_png_scan_pixels', $max_scan_pixels, $file );
+        }
+        $pixel_count = $this->get_image_pixel_count( $file, $png_header );
+        if ( null === $pixel_count || $max_scan_pixels > 0 && $pixel_count > (float) $max_scan_pixels ) {
+            $this->png_transparency_cache[$file] = true;
+            return true;
+        }
+        // Step 3: Prefer Imagick (native C channel range check) over GD.
+        if ( class_exists( 'Imagick' ) ) {
+            $imagick = null;
             try {
                 $imagick = new Imagick();
                 $imagick->readImage( $file );
-                // Ref: https://stackoverflow.com/a/52295997
-                // Ref: https://www.php.net/manual/en/imagick.getimagechannelrange.php
-                $alpha_range = $imagick->getImageChannelRange( Imagick::CHANNEL_ALPHA );
-                $is_transparent = $alpha_range['minima'] < $alpha_range['maxima'];
-                $imagick->clear();
-                $imagick->destroy();
+                $is_transparent = $this->imagick_has_transparency( $imagick );
+                if ( !$is_transparent && $capture_reusable ) {
+                    $reusable_image = $imagick;
+                } else {
+                    $imagick->clear();
+                    $imagick->destroy();
+                }
+                $this->png_transparency_cache[$file] = $is_transparent;
+                return $is_transparent;
             } catch ( \Exception $e ) {
-                $is_transparent = true;
-                if ( isset( $imagick ) && $imagick instanceof Imagick ) {
+                if ( $imagick instanceof Imagick ) {
                     try {
                         $imagick->clear();
                         $imagick->destroy();
@@ -374,11 +809,28 @@ class Image_Upload_Control {
                 }
                 unset($e);
             }
-        } elseif ( is_file( $file ) ) {
-            $is_transparent = true;
         }
-        $this->png_transparency_cache[$file] = $is_transparent;
-        return $is_transparent;
+        // Step 4: Bounded GD fallback when Imagick is unavailable or failed to decode.
+        $image_object = $this->load_gd_image_from_file( $file );
+        if ( is_gd_image( $image_object ) ) {
+            $decoded_pixels = (float) \imagesx( $image_object ) * (float) \imagesy( $image_object );
+            if ( $max_scan_pixels > 0 && $decoded_pixels > (float) $max_scan_pixels ) {
+                $this->destroy_gd_image( $image_object );
+                $this->png_transparency_cache[$file] = true;
+                return true;
+            }
+            $is_transparent = $this->gd_image_has_transparency( $image_object );
+            if ( !$is_transparent && $capture_reusable ) {
+                $reusable_image = $image_object;
+            } else {
+                $this->destroy_gd_image( $image_object );
+            }
+            $this->png_transparency_cache[$file] = $is_transparent;
+            return $is_transparent;
+        }
+        // Undecodable file: fail closed to transparent (do not convert).
+        $this->png_transparency_cache[$file] = true;
+        return true;
     }
 
     /**

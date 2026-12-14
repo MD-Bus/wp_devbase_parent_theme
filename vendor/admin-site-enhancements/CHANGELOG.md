@@ -1,10 +1,43 @@
 ## Changelog
 
-**Admin and Site Enhancements (ASE) v1.0.0** was released on October 17, 2022. Since then, there have been **95 _major_ releases** (e.g. 1.1.0 ) and **217 _minor_ releases** (e.g. 4.9.1), for a **total of 312 releases**.
+**Admin and Site Enhancements (ASE) v1.0.0** was released on October 17, 2022. Since then, there have been **95 _major_ releases** (e.g. 1.1.0 ) and **218 _minor_ releases** (e.g. 4.9.1), for a **total of 313 releases**.
 
 Each **_major release_** usually corresponds with the addition of one new module/feature. Each module/feature usually is the equivalent of one (or more) single-purpose plugin. Each **_minor release_** usually contain one or more bugfix or improvements to existing modules/features.
 
 [**Upgrade to ASE Pro**](https://www.wpase.com/chnlg-to-web). **Currently on YEAR END SALE, 20% discount on new license and license upgrade**. Lifetime Deal (LTD) available.
+
+### 9.5.2 (2026.12.14) - ASE Free and Pro
+
+* **[IMPROVED in Free and Pro] Security Hardening**: Hardened access controls, authentication/site gates, input validation, and resource limits across the following modules: Content Order, SVG Upload, Wider Admin Menu, Change Login URL, Manage robots.txt, Disable REST API, Limit Login Attempts, Obfuscate Author Slugs, Image Upload Control, Plugins and Themes Rollback, User Role Manager, Multiple User Roles, View Admin as Role, Password Protection, Maintenance Mode, and (in Pro) CAPTCHA Protection.
+
+* **[IMPROVED in Free and Pro] Utilities >> Password Protection & Maintenance Mode**: 
+  * [Pro >> Maintenance Mode ] Added an option to allow access to REST API routes that contain certain strings while maintenance mode is on.
+  * [Pro] Added a toggleable list of REST API Routes for reference when excluding routes from being disabled.
+  * [Free and Pro] Added an option to allow all REST API requests while the module is on, e.g. for a headless frontend or an app that reads from the site. The site's pages stay protected. Props to [ErinGibsonCo](https://wordpress.org/support/users/erinfriction/) for [promting](https://wordpress.org/support/topic/feature-request-option-to-exclude-rest-api-from-maintenance-mode/) this improvement.
+
+* **[IMPROVED in Pro] Content Management >> Media Categories**: 
+  * Long category names will now properly wrap into the next line instead of sliding under the term count. Props to Joe S. for prompting this improvement.
+  * "All Media" and "Uncategorized" now show a counter as well. Props to Joe S. for prompting this improvement.
+  * added an option to show "Expand all" and "Collapse all" links to the category tree. Alt-click (Option-click on Mac) a category's + / − icon to open or close all its sub-categories. Props to Joe S. for prompting this improvement.
+  * added a "Freely adjustable" as a width option for the side panel, adjustable via drag-release. Props to Joe S. for prompting this improvement.
+
+* **[IMPROVED in Pro] Security >> Password Policy**: 
+  * Prevent reuse of previous passwords, limit consecutive characters from the username, require a minimum number of character changes from the current password, and block restricted words or phrases.
+  * Added per-role policies and a configurable maximum length. 
+  * Added enforcement on WooCommerce registration, checkout account creation (classic and Store API), account details, and password reset.
+
+* **[FIXED in Pro] Utilities >> Form Builder**: Dragging and dropping a field in the builder of a long form no longer freezes the page or triggers the browser's "Page Unresponsive" dialog. Props to Javier R. for reporting the issue and facilitating the troubleshooting process.
+
+* **[FIXED in Pro] Content Management >> Media Categories**: fixed a PHP warning, "Undefined array key 'query'", that filled the error log while the media library was used in the Bricks builder. Props to Bryan F. for reporting this.
+
+* **[FIXED in Pro] Content Management >> Custom Content Types**: 
+  * Term archive URLs of a custom taxonomy whose rewrite slug sits under a hierarchical post type's slug (e.g. /properties/type/meeting-rooms/) no longer return a 404. Props to Stijn V. for reporting the issue in detail.
+  * [WPML Integration] Custom post types and taxonomies set to "Translatable, use fallback if missing" no longer switch back to "Not translatable" after a WPML update or when plugins are turned off and on again. If this already happened on your site, please select the translation mode again once. Props to @kcsagency for reporting the issue in great detail.
+
+* **[TRANSLATION in Free and Pro]** ASE is now being translated into [41 languages](https://translate.wpase.com/):
+  * **Added new/improved translation** for:
+    * ASE Free: Updated German (Formal), Turkish, Slovak, Serbian, Portuguese (Brazil), Ppolish, Norwegian, Galician, Arabic.
+    * ASE Pro: Updated Arabic, German (Formal), Portuguese (Brazil).
 
 ### 9.5.1 (2026.12.07) - ASE Free and Pro
 
