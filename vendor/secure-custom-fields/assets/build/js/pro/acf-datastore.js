@@ -2,7 +2,7 @@
 /*!********************************************!*\
   !*** ./assets/src/js/pro/acf-datastore.js ***!
   \********************************************/
-/* global acf, ajaxurl, jQuery */
+/* global acf, jQuery */
 (() => {
   'use strict';
 
@@ -473,7 +473,7 @@
     const fieldType = field.get('type');
     const fieldKey = field.get('key');
     const nonce = field.get('nonce');
-    if (!fieldType || !fieldKey || !nonce || !window.ajaxurl) {
+    if (!fieldType || !fieldKey || !nonce || !acf.get('ajaxurl')) {
       return null;
     }
     const body = new FormData();
@@ -482,7 +482,7 @@
     body.append('nonce', nonce);
     body.append('include', String(value));
     try {
-      const response = await fetch(ajaxurl, {
+      const response = await fetch(acf.get('ajaxurl'), {
         method: 'POST',
         credentials: 'same-origin',
         body

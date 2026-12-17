@@ -98,7 +98,7 @@ class SVG_Upload {
      * Check whether an XML document has an SVG root element.
      *
      * This is a deliberately small preflight check. The bundled sanitizer
-     * (enshrined/svg-sanitize 0.22.0) performs its own XML parsing, but older
+     * (enshrined/svg-sanitize 1.1.1) performs its own XML parsing, but older
      * versions threw a LogicException for a valid XML document whose root is
      * not SVG; keeping this check keeps behavior explicit and version-agnostic.
      *
@@ -322,6 +322,7 @@ class SVG_Upload {
             require_once ASENHA_PATH . 'vendor/enshrined/svg-sanitize/src/ElementReference/Subject.php';
             require_once ASENHA_PATH . 'vendor/enshrined/svg-sanitize/src/ElementReference/Usage.php';
             require_once ASENHA_PATH . 'vendor/enshrined/svg-sanitize/src/Exceptions/NestingException.php';
+            require_once ASENHA_PATH . 'vendor/enshrined/svg-sanitize/src/Exceptions/RegexException.php';
             require_once ASENHA_PATH . 'vendor/enshrined/svg-sanitize/src/Helper.php';
             require_once ASENHA_PATH . 'vendor/enshrined/svg-sanitize/src/Sanitizer.php';
         }

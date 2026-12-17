@@ -559,7 +559,16 @@ class Settings_Fields_Render {
         $field_min = ( isset( $args['field_min'] ) ? $args['field_min'] : 1 );
         $field_max = ( isset( $args['field_max'] ) ? $args['field_max'] : 10 );
         $field_description = ( isset( $args['field_description'] ) ? $args['field_description'] : '' );
-        $field_option_value = ( isset( $options[$args['field_id']] ) ? $options[$args['field_id']] : '' );
+        $parent_field_id = ( isset( $args['parent_field_id'] ) ? $args['parent_field_id'] : '' );
+        $sub_field_id = ( isset( $args['sub_field_id'] ) ? $args['sub_field_id'] : '' );
+        $default_value = ( array_key_exists( 'field_default', $args ) ? $args['field_default'] : '' );
+        if ( !empty( $parent_field_id ) && !empty( $sub_field_id ) && isset( $options[$parent_field_id][$sub_field_id][$field_id] ) ) {
+            $field_option_value = $options[$parent_field_id][$sub_field_id][$field_id];
+        } elseif ( isset( $options[$field_id] ) && '' !== $options[$field_id] ) {
+            $field_option_value = $options[$field_id];
+        } else {
+            $field_option_value = $default_value;
+        }
         if ( !empty( $field_prefix ) && !empty( $field_suffix ) ) {
             $field_classname = ' with-prefix with-suffix';
         } elseif ( !empty( $field_prefix ) && empty( $field_suffix ) ) {
@@ -573,8 +582,18 @@ class Settings_Fields_Render {
         if ( !empty( $field_intro ) ) {
             echo '<div class="asenha-subfield-number-intro">' . wp_kses_post( $field_intro ) . '</div>';
         }
-        echo '<div>' . wp_kses_post( $field_prefix ) . '<input type="number" id="' . esc_attr( $field_name ) . '" class="asenha-subfield-number' . esc_attr( $field_classname ) . '" name="' . esc_attr( $field_name ) . '" placeholder="' . esc_attr( $field_placeholder ) . '" step="1" min="' . esc_attr( $field_min ) . '" max="' . esc_attr( $field_max ) . '" value="' . esc_attr( $field_option_value ) . '">' . wp_kses_post( $field_suffix ) . '</div>';
-        if ( !empty( $field_description ) ) {
+        $desc_display = ( isset( $args['field_description_display'] ) ? $args['field_description_display'] : 'inline' );
+        echo '<div>' . wp_kses_post( $field_prefix ) . '<input type="number" id="' . esc_attr( $field_name ) . '" class="asenha-subfield-number' . esc_attr( $field_classname ) . '" name="' . esc_attr( $field_name ) . '" placeholder="' . esc_attr( $field_placeholder ) . '" step="1" min="' . esc_attr( $field_min ) . '" max="' . esc_attr( $field_max ) . '" value="' . esc_attr( $field_option_value ) . '">' . wp_kses_post( $field_suffix );
+        if ( !empty( $field_description ) && 'tooltip' === $desc_display ) {
+            echo '<span class="asenha-info-tooltip-wrap">';
+            echo '<button type="button" class="asenha-info-tooltip-toggle" aria-label="' . esc_attr__( 'More information', 'admin-site-enhancements' ) . '">';
+            echo '<span class="dashicons dashicons-info-outline" aria-hidden="true"></span>';
+            echo '</button>';
+            echo '<span class="asenha-info-tooltip" role="tooltip">' . esc_html( $field_description ) . '</span>';
+            echo '</span>';
+        }
+        echo '</div>';
+        if ( !empty( $field_description ) && 'tooltip' !== $desc_display ) {
             echo '<div class="asenha-subfield-number-description">' . wp_kses_post( $field_description ) . '</div>';
         }
         echo '</div>';
@@ -658,7 +677,7 @@ class Settings_Fields_Render {
             $options = get_option( ASENHA_SLUG_U, array() );
         }
         $field_id = $args['field_id'];
-        $field_slug = $args['field_slug'];
+        $field_slug = ( isset( $args['field_slug'] ) ? $args['field_slug'] : '' );
         $field_name = $args['field_name'];
         $field_type = $args['field_type'];
         $field_rows = $args['field_rows'];
@@ -694,7 +713,16 @@ class Settings_Fields_Render {
                 $field_option_value = $robots_txt_content;
             }
         } else {
-            $field_option_value = ( isset( $options[$args['field_id']] ) ? $options[$args['field_id']] : '' );
+            $parent_field_id = ( isset( $args['parent_field_id'] ) ? $args['parent_field_id'] : '' );
+            $sub_field_id = ( isset( $args['sub_field_id'] ) ? $args['sub_field_id'] : '' );
+            if ( !empty( $parent_field_id ) && !empty( $sub_field_id ) && isset( $options[$parent_field_id][$sub_field_id][$field_id] ) ) {
+                $field_option_value = $options[$parent_field_id][$sub_field_id][$field_id];
+            } else {
+                $field_option_value = ( isset( $options[$field_id] ) ? $options[$field_id] : '' );
+            }
+            if ( is_array( $field_option_value ) ) {
+                $field_option_value = implode( "\n", $field_option_value );
+            }
         }
         echo '<div class="asenha-subfield-textarea-wrapper">';
         if ( !empty( $field_intro ) ) {
@@ -1430,10 +1458,15 @@ class Settings_Fields_Render {
             $ip_address = ( isset( $entry['ip_address'] ) ? (string) $entry['ip_address'] : '' );
             $fail_count = ( isset( $entry['fail_count'] ) ? (int) $entry['fail_count'] : 0 );
             $lockout_count = ( isset( $entry['lockout_count'] ) ? (int) $entry['lockout_count'] : 0 );
-            $locked_condition = $fail_count > 0 && $fail_count % $login_fails_allowed === 0;
-            $is_extended_lockout = $lockout_count >= $login_lockout_maxcount;
-            $lockout_period = ( $is_extended_lockout ? $extended_lockout_period : $default_lockout_period );
-            $is_locked_out = $locked_condition && $now - (int) $unixtime <= $lockout_period;
+            $lockout_until = ( isset( $entry['lockout_until'] ) ? (int) $entry['lockout_until'] : 0 );
+            if ( $lockout_until > 0 ) {
+                $is_locked_out = $now < $lockout_until;
+            } else {
+                $locked_condition = $fail_count > 0 && $fail_count % $login_fails_allowed === 0;
+                $is_extended_lockout = $lockout_count >= $login_lockout_maxcount;
+                $lockout_period = ( $is_extended_lockout ? $extended_lockout_period : $default_lockout_period );
+                $is_locked_out = $locked_condition && $now - (int) $unixtime <= $lockout_period;
+            }
             $is_whitelisted = in_array( $ip_address, $ip_address_whitelist, true );
             if ( function_exists( 'wp_date' ) ) {
                 $date = wp_date( 'F j, Y', $unixtime );

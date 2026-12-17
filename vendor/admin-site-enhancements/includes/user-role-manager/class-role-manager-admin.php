@@ -250,7 +250,7 @@ class Role_Manager_Admin {
             'flags' => array(
                 'isPro'        => $is_pro,
                 'isMultisite'  => is_multisite(),
-                'canSuperUser' => is_super_admin(),
+                'canSuperUser' => Role_Manager_Guard::is_network_super_admin(),
             ),
             'urls'  => array(
                 'pageUrl' => self::get_page_url(),

@@ -66,6 +66,112 @@ class Content_Order {
     }
 
     /**
+     * Derive the capability required to view and reorder a given post type.
+     *
+     * ACF shared-menu post types always require `manage_options`. All other post
+     * types use their registered `edit_others_posts` capability, falling back to
+     * `manage_options` when unavailable.
+     *
+     * @since 9.5.2
+     *
+     * @param string $post_type_slug Post type slug.
+     * @return string Required capability slug.
+     */
+    private function get_required_capability_for_post_type( $post_type_slug ) {
+        if ( in_array( $post_type_slug, $this->get_acf_shared_menu_post_types(), true ) ) {
+            return 'manage_options';
+        }
+        $post_type_object = get_post_type_object( $post_type_slug );
+        if ( $post_type_object && !empty( $post_type_object->cap ) && !empty( $post_type_object->cap->edit_others_posts ) && is_string( $post_type_object->cap->edit_others_posts ) ) {
+            return $post_type_object->cap->edit_others_posts;
+        }
+        return 'manage_options';
+    }
+
+    /**
+     * Whether a post type is registered, not excluded, and enabled for Content Order.
+     *
+     * @since 9.5.2
+     *
+     * @param string $post_type_slug Post type slug.
+     * @return bool
+     */
+    private function is_post_type_orderable( $post_type_slug ) {
+        if ( !is_string( $post_type_slug ) || '' === $post_type_slug || 'acf-field' === $post_type_slug ) {
+            return false;
+        }
+        if ( !post_type_exists( $post_type_slug ) ) {
+            return false;
+        }
+        return in_array( $post_type_slug, $this->get_content_order_enabled_post_types(), true );
+    }
+
+    /**
+     * Whether the current user is allowed to order items of the given post type.
+     *
+     * @since 9.5.2
+     *
+     * @param string $post_type_slug Post type slug.
+     * @return bool
+     */
+    private function current_user_can_order_post_type( $post_type_slug ) {
+        if ( !$this->is_post_type_orderable( $post_type_slug ) ) {
+            return false;
+        }
+        $required_cap = $this->get_required_capability_for_post_type( $post_type_slug );
+        if ( !current_user_can( $required_cap ) ) {
+            return false;
+        }
+        if ( 'attachment' === $post_type_slug && !current_user_can( 'upload_files' ) ) {
+            return false;
+        }
+        return true;
+    }
+
+    /**
+     * Resolve the post type slug for the active Content Order admin screen.
+     *
+     * Used by both custom_order_page_output() and enqueue_content_order_scripts()
+     * so the localized post-type-bound nonce always matches the rendered screen.
+     *
+     * @since 9.5.2
+     *
+     * @return string Post type slug.
+     */
+    private function get_current_order_screen_post_type() {
+        $acf_order_post_type = $this->get_acf_order_post_type_from_request();
+        if ( '' !== $acf_order_post_type ) {
+            return $acf_order_post_type;
+        }
+        // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only admin page slug.
+        $page_slug = ( isset( $_GET['page'] ) && is_string( $_GET['page'] ) ? sanitize_key( wp_unslash( $_GET['page'] ) ) : '' );
+        if ( 'custom-order-posts' === $page_slug ) {
+            return 'post';
+        }
+        if ( 'custom-order-attachments' === $page_slug ) {
+            return 'attachment';
+        }
+        if ( 0 === strpos( $page_slug, 'custom-order-' ) ) {
+            $slug_from_page = substr( $page_slug, strlen( 'custom-order-' ) );
+            if ( '' !== $slug_from_page && post_type_exists( $slug_from_page ) ) {
+                return $slug_from_page;
+            }
+        }
+        $parent_slug = get_admin_page_parent();
+        if ( 'edit.php' === $parent_slug ) {
+            return 'post';
+        }
+        if ( 'upload.php' === $parent_slug ) {
+            return 'attachment';
+        }
+        if ( is_string( $parent_slug ) && 0 === strpos( $parent_slug, 'edit.php?post_type=' ) ) {
+            return sanitize_key( str_replace( 'edit.php?post_type=', '', $parent_slug ) );
+        }
+        global $typenow;
+        return ( is_string( $typenow ) && '' !== $typenow ? sanitize_key( $typenow ) : 'post' );
+    }
+
+    /**
      * Register the Order submenu for one enabled post type.
      *
      * @since 9.4.1
@@ -175,11 +281,12 @@ class Content_Order {
         $menu_title,
         $menu_slug
     ) {
+        $required_cap = $this->get_required_capability_for_post_type( $post_type_slug );
         if ( 'edit.php' === $parent_slug && 'custom-order-posts' === $menu_slug ) {
             $hook_suffix = add_posts_page(
                 $page_title,
                 $menu_title,
-                'edit_others_posts',
+                $required_cap,
                 $menu_slug,
                 [$this, 'custom_order_page_output']
             );
@@ -187,7 +294,7 @@ class Content_Order {
             $hook_suffix = add_media_page(
                 $page_title,
                 $menu_title,
-                'edit_others_posts',
+                $required_cap,
                 $menu_slug,
                 [$this, 'custom_order_page_output']
             );
@@ -196,7 +303,7 @@ class Content_Order {
                 $parent_slug,
                 $page_title,
                 $menu_title,
-                'edit_others_posts',
+                $required_cap,
                 $menu_slug,
                 [$this, 'custom_order_page_output'],
                 9999
@@ -396,27 +503,20 @@ class Content_Order {
      */
     public function add_additional_elements() {
         global $pagenow, $typenow;
-        $common_methods = new Common_Methods();
-        $options = get_option( ASENHA_SLUG_U, array() );
-        $content_order_for = ( isset( $options['content_order_for'] ) ? $options['content_order_for'] : array() );
-        $content_order_enabled_post_types = $common_methods->get_array_of_keys_with_true_value( $content_order_for );
-        $content_order_other_enabled_post_types = array();
-        // List tables of pages, posts and CPTs. Administrators and Editors only.
-        if ( 'edit.php' == $pagenow && current_user_can( 'edit_others_posts' ) && (in_array( $typenow, $content_order_enabled_post_types ) || in_array( $typenow, $content_order_other_enabled_post_types )) ) {
+        // List tables of pages, posts and CPTs for users authorized to order the current post type.
+        if ( 'edit.php' == $pagenow && $this->current_user_can_order_post_type( $typenow ) ) {
             // Add "Order" button
-            if ( 'post' == $typenow ) {
-                $typenow = 'posts';
-            }
+            $order_slug = ( 'post' === $typenow ? 'posts' : $typenow );
             ?>
             <div id="content-order-button">
                 <a class="button" href="<?php 
             echo esc_url( get_admin_url() );
             ?>edit.php?post_type=<?php 
-            echo esc_attr( $typenow );
+            echo esc_attr( $order_slug );
             ?>&page=custom-order-<?php 
-            echo esc_attr( $typenow );
+            echo esc_attr( $order_slug );
             ?>"><?php 
-            _e( 'Order', 'admin-site-enhancements' );
+            esc_html_e( 'Order', 'admin-site-enhancements' );
             ?></a>
             </div>
             <?php 
@@ -429,14 +529,9 @@ class Content_Order {
      * @since 7.6.10
      */
     public function add_list_tables_scripts( $hook_suffix ) {
-        global $pagenow, $typenow;
-        $common_methods = new Common_Methods();
-        $options = get_option( ASENHA_SLUG_U, array() );
-        $content_order_for = ( isset( $options['content_order_for'] ) ? $options['content_order_for'] : array() );
-        $content_order_enabled_post_types = $common_methods->get_array_of_keys_with_true_value( $content_order_for );
-        $content_order_other_enabled_post_types = array();
+        global $typenow;
         // List tables of pages, posts and CPTs
-        if ( 'edit.php' == $hook_suffix && current_user_can( 'edit_others_posts' ) && (in_array( $typenow, $content_order_enabled_post_types ) || in_array( $typenow, $content_order_other_enabled_post_types )) ) {
+        if ( 'edit.php' == $hook_suffix && $this->current_user_can_order_post_type( $typenow ) ) {
             wp_enqueue_style(
                 'asenha-list-tables-content-order',
                 ASENHA_URL . 'assets/css/list-tables-content-order.css',
@@ -477,27 +572,19 @@ class Content_Order {
      * @since 5.0.0
      */
     public function custom_order_page_output() {
-        $post_status = array(
+        $post_type_slug = $this->get_current_order_screen_post_type();
+        if ( !$this->current_user_can_order_post_type( $post_type_slug ) ) {
+            wp_die( esc_html__( 'Sorry, you are not allowed to order items of this post type.', 'admin-site-enhancements' ), esc_html__( 'Content Order', 'admin-site-enhancements' ), array(
+                'response' => 403,
+            ) );
+        }
+        $post_status = ( 'attachment' === $post_type_slug ? array('inherit', 'private') : array(
             'publish',
             'future',
             'draft',
             'pending',
             'private'
-        );
-        $parent_slug = get_admin_page_parent();
-        if ( 'edit.php' == $parent_slug ) {
-            $post_type_slug = 'post';
-        } elseif ( 'upload.php' == $parent_slug ) {
-            $post_type_slug = 'attachment';
-            $post_status = array('inherit', 'private');
-        } else {
-            $post_type_slug = str_replace( 'edit.php?post_type=', '', $parent_slug );
-        }
-        // ACF Order items all live on the ACF menu, so the parent slug is acf-field-group for every type.
-        $acf_order_post_type = $this->get_acf_order_post_type_from_request();
-        if ( '' !== $acf_order_post_type ) {
-            $post_type_slug = $acf_order_post_type;
-        }
+        ) );
         // Pro-only: featured image thumbnails are rendered only when explicitly enabled via query arg.
         $this->show_featured_thumbnails = false;
         // Object with properties for each post status and the count of posts for each status
@@ -652,7 +739,11 @@ class Content_Order {
      * @since 5.0.0
      */
     public function enqueue_content_order_scripts() {
-        global $typenow;
+        $post_type_slug = $this->get_current_order_screen_post_type();
+        if ( !$this->current_user_can_order_post_type( $post_type_slug ) ) {
+            return;
+        }
+        $is_hierarchical = is_post_type_hierarchical( $post_type_slug );
         wp_enqueue_script(
             'content-order-jquery-ui-touch-punch',
             ASENHA_URL . 'assets/js/jquery.ui.touch-punch.min.js',
@@ -676,9 +767,9 @@ class Content_Order {
         );
         wp_localize_script( 'content-order-sort', 'contentOrderSort', array(
             'action'       => 'save_custom_order',
-            'nonce'        => wp_create_nonce( 'order_sorting_nonce' ),
-            'hierarchical' => ( is_post_type_hierarchical( $typenow ) ? 'true' : 'false' ),
-            'hirarchical'  => ( is_post_type_hierarchical( $typenow ) ? 'true' : 'false' ),
+            'nonce'        => wp_create_nonce( 'order_sorting_nonce_' . $post_type_slug ),
+            'hierarchical' => ( $is_hierarchical ? 'true' : 'false' ),
+            'hirarchical'  => ( $is_hierarchical ? 'true' : 'false' ),
         ) );
     }
 
@@ -689,25 +780,48 @@ class Content_Order {
      */
     public function save_custom_content_order() {
         global $wpdb;
-        // Check user capabilities
-        if ( !current_user_can( 'edit_others_posts' ) ) {
-            wp_send_json( 'Something went wrong.' );
+        // Validate post type against enabled orderable post types (never allows acf-field or disabled CPTs).
+        // phpcs:disable WordPress.Security.NonceVerification.Missing -- nonce is bound to post_type and verified immediately below.
+        $post_type = ( isset( $_POST['post_type'] ) && is_string( $_POST['post_type'] ) ? sanitize_key( wp_unslash( $_POST['post_type'] ) ) : '' );
+        $nonce = ( isset( $_POST['nonce'] ) && is_string( $_POST['nonce'] ) ? sanitize_text_field( wp_unslash( $_POST['nonce'] ) ) : '' );
+        // phpcs:enable WordPress.Security.NonceVerification.Missing
+        if ( '' === $post_type || !$this->current_user_can_order_post_type( $post_type ) ) {
+            wp_send_json_error( array(
+                'message' => __( 'Something went wrong.', 'admin-site-enhancements' ),
+            ), 403 );
         }
-        // Verify nonce
-        if ( !wp_verify_nonce( $_POST['nonce'], 'order_sorting_nonce' ) ) {
-            wp_send_json( 'Something went wrong.' );
+        // Verify post-type-bound nonce.
+        if ( '' === $nonce || !wp_verify_nonce( $nonce, 'order_sorting_nonce_' . $post_type ) ) {
+            wp_send_json_error( array(
+                'message' => __( 'Something went wrong.', 'admin-site-enhancements' ),
+            ), 403 );
         }
-        // Get ajax variables
-        $action = ( isset( $_POST['action'] ) ? $_POST['action'] : '' );
-        // Item parent is currently 0, as we only handle sorting of non-child posts
+        // Get ajax variables.
         $item_parent = ( isset( $_POST['item_parent'] ) ? absint( $_POST['item_parent'] ) : 0 );
         $post_id = ( isset( $_POST['post_id'] ) ? absint( $_POST['post_id'] ) : 0 );
         $item_menu_order = ( isset( $_POST['menu_order'] ) ? absint( $_POST['menu_order'] ) : 0 );
-        $post_type = ( isset( $_POST['post_type'] ) ? sanitize_key( wp_unslash( $_POST['post_type'] ) ) : false );
-        $is_hierarchical_post_type = ( $post_type ? is_post_type_hierarchical( $post_type ) : false );
+        if ( $post_id <= 0 ) {
+            wp_send_json_error( array(
+                'message' => __( 'Something went wrong.', 'admin-site-enhancements' ),
+            ), 400 );
+        }
+        $target_post = get_post( $post_id );
+        if ( !$target_post instanceof \WP_Post || $target_post->post_type !== $post_type || !current_user_can( 'edit_post', $post_id ) ) {
+            wp_send_json_error( array(
+                'message' => __( 'Something went wrong.', 'admin-site-enhancements' ),
+            ), 403 );
+        }
+        $is_hierarchical_post_type = is_post_type_hierarchical( $post_type );
         $allow_parent_updates = 'attachment' === $post_type || $is_hierarchical_post_type;
         if ( !$allow_parent_updates ) {
             $item_parent = 0;
+        } elseif ( $item_parent > 0 && 'attachment' !== $post_type ) {
+            $parent_post = get_post( $item_parent );
+            if ( !$parent_post instanceof \WP_Post || $parent_post->post_type !== $post_type || !current_user_can( 'edit_post', $item_parent ) ) {
+                wp_send_json_error( array(
+                    'message' => __( 'Something went wrong.', 'admin-site-enhancements' ),
+                ), 403 );
+            }
         }
         // Make processing faster by removing certain actions
         remove_action( 'pre_post_update', 'wp_save_post_revision' );

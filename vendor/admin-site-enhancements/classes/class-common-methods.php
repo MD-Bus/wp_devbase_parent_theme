@@ -47,78 +47,288 @@ class Common_Methods {
     }
 
     /**
-     * Get IP of the current visitor/user. In use by at least the Limit Login Attempts feature.
-     * This takes a best guess of the visitor's actual IP address.
-     * Takes into account numerous HTTP proxy headers due to variations
-     * in how different ISPs handle IP addresses in headers between hops.
+     * Allowed $_SERVER header keys for IP address override settings.
      *
-     * @link https://stackoverflow.com/q/1634782
-     * @since 2.5.0
+     * @since 9.5.2
      */
-    public function get_user_ip_address( $return_type = 'ip', $for_which_module = 'limit-login-attempts' ) {
-        $options = get_option( ASENHA_SLUG_U, array() );
-        $ip_address_header = '';
-        switch ( $for_which_module ) {
-            case 'limit-login-attempts':
-                $ip_address_header = ( isset( $options['limit_login_attempts_header_override'] ) ? trim( $options['limit_login_attempts_header_override'] ) : '' );
-                break;
-            case 'password-protection':
-                $ip_address_header = ( isset( $options['password_protection_header_override'] ) ? trim( $options['password_protection_header_override'] ) : '' );
-                break;
-        }
-        // Attempt to get IP address with the preferred header
-        if ( !empty( $ip_address_header ) && isset( $_SERVER[$ip_address_header] ) ) {
-            // Check if multiple IP addresses exist in var
-            $ip_list = explode( ',', $_SERVER[$ip_address_header] );
-            if ( is_array( $ip_list ) && count( $ip_list ) > 1 ) {
-                foreach ( $ip_list as $ip ) {
-                    switch ( $return_type ) {
-                        case 'ip':
-                            if ( $this->is_ip_valid( trim( $ip ) ) ) {
-                                return sanitize_text_field( trim( $ip ) );
-                            } else {
-                                return '0.0.0.0';
-                                // placeholder IP address
-                            }
-                            break;
-                        case 'header':
-                            return $ip_address_header . ' (multiple IP addresses)';
-                            break;
-                    }
-                }
-            } else {
-                switch ( $return_type ) {
-                    case 'ip':
-                        if ( $this->is_ip_valid( trim( $_SERVER[$ip_address_header] ) ) ) {
-                            return sanitize_text_field( $_SERVER[$ip_address_header] );
-                        } else {
-                            return '0.0.0.0';
-                            // placeholder IP address
-                        }
-                        break;
-                    case 'header':
-                        return $ip_address_header;
-                        break;
+    const ALLOWED_IP_OVERRIDE_HEADERS = array(
+        'REMOTE_ADDR',
+        'HTTP_X_FORWARDED_FOR',
+        'HTTP_X_REAL_IP',
+        'HTTP_CF_CONNECTING_IP',
+        'HTTP_TRUE_CLIENT_IP',
+        'HTTP_X_CLIENT_IP',
+        'HTTP_CLIENT_IP',
+        'HTTP_X_CLUSTER_CLIENT_IP',
+        'HTTP_FASTLY_CLIENT_IP',
+        'HTTP_X_SUCURI_CLIENTIP',
+        'HTTP_X_ORIGINAL_FORWARDED_FOR'
+    );
+
+    /**
+     * Get the allowlist of $_SERVER keys permitted as IP override headers.
+     *
+     * @since 9.5.2
+     *
+     * @return string[]
+     */
+    public static function get_allowed_ip_override_headers() {
+        /**
+         * Filters the $_SERVER keys allowed for IP header overrides.
+         *
+         * @since 9.5.2
+         *
+         * @param string[] $headers Allowed $_SERVER header keys.
+         */
+        $headers = apply_filters( 'asenha_allowed_ip_override_headers', self::ALLOWED_IP_OVERRIDE_HEADERS );
+        $clean = array();
+        foreach ( (array) $headers as $header ) {
+            if ( is_string( $header ) ) {
+                $normalized = strtoupper( trim( $header ) );
+                if ( '' !== $normalized && 1 === preg_match( '/^(?:REMOTE_ADDR|HTTP_[A-Z0-9_]+)$/', $normalized ) ) {
+                    $clean[] = $normalized;
                 }
             }
         }
-        // The following request headers can be modified by user or attacker when sending a request, so, will bypass an already blocked IP
-        // 'HTTP_CLIENT_IP', 'CF_CONNECTING_IP', 'HTTP_CF_CONNECTING_IP', 'HTTP_CF_CONNECTING_IP', 'TRUE_CLIENT_IP', 'HTTP_TRUE_CLIENT_IP', 'HTTP_X_FORWARDED', 'HTTP_X_CLUSTER_CLIENT_IP', 'HTTP_X_FORWARDED', 'HTTP_X_CLUSTER_CLIENT_IP', 'HTTP_FORWARDED_FOR', 'HTTP_FORWARDED'
-        // Reported as security vulnerability in ASE <= v7.6.7.1 -- Limit Login Attempt Bypass via IP Spoofing
-        // Return unreliable but unspoofable IP address coming from the $_SERVER global as the default / fallback
-        switch ( $return_type ) {
-            case 'ip':
-                if ( $this->is_ip_valid( trim( $_SERVER['REMOTE_ADDR'] ) ) ) {
-                    return sanitize_text_field( $_SERVER['REMOTE_ADDR'] );
-                } else {
-                    return '0.0.0.0';
-                    // placeholder IP address
+        return array_values( array_unique( $clean ) );
+    }
+
+    /**
+     * Sanitize an IP override header setting.
+     *
+     * Accepts the allowlisted keys and any other request header key (`HTTP_*`), so
+     * headers of proxies and CDNs not in the list keep working, e.g. HTTP_INCAP_CLIENT_IP
+     * or HTTP_X_VERCEL_FORWARDED_FOR. Other $_SERVER keys (e.g. SERVER_ADDR) are rejected.
+     * The header's value is only ever used when it is a valid IP address.
+     *
+     * @since 9.5.2
+     *
+     * @param mixed $header Raw setting value.
+     * @return string Allowed $_SERVER key, or empty string if disallowed/empty.
+     */
+    public static function sanitize_ip_override_header( $header ) {
+        if ( !is_scalar( $header ) ) {
+            return '';
+        }
+        $normalized = strtoupper( trim( sanitize_text_field( (string) $header ) ) );
+        if ( '' === $normalized ) {
+            return '';
+        }
+        if ( in_array( $normalized, self::get_allowed_ip_override_headers(), true ) ) {
+            return $normalized;
+        }
+        return ( 1 === preg_match( '/^HTTP_[A-Z0-9_]{1,60}$/', $normalized ) ? $normalized : '' );
+    }
+
+    /**
+     * Whether an IP address is public, i.e. not in a private or reserved range.
+     *
+     * @since 9.5.2
+     *
+     * @param string $ip IP address.
+     * @return bool
+     */
+    public function is_public_ip( $ip ) {
+        return false !== filter_var( $ip, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE );
+    }
+
+    /**
+     * Get configured trusted proxy IP addresses / CIDR ranges.
+     *
+     * Site owners can define the `ASENHA_TRUSTED_PROXIES` constant (array or
+     * comma-separated string of IPv4/IPv6 addresses/CIDRs) or filter
+     * `asenha_trusted_proxy_ips`. When non-empty, proxy headers are only honored
+     * if REMOTE_ADDR matches a trusted proxy, and trusted proxy hops are skipped
+     * while walking multi-IP headers right-to-left.
+     *
+     * @since 9.5.2
+     *
+     * @param string $for_which_module Module identifier.
+     * @return string[]
+     */
+    public function get_trusted_proxy_ips( $for_which_module = 'limit-login-attempts' ) {
+        $proxies = array();
+        if ( defined( 'ASENHA_TRUSTED_PROXIES' ) ) {
+            $raw = constant( 'ASENHA_TRUSTED_PROXIES' );
+            if ( is_array( $raw ) ) {
+                $proxies = $raw;
+            } elseif ( is_string( $raw ) && '' !== trim( $raw ) ) {
+                $proxies = explode( ',', $raw );
+            }
+        }
+        /**
+         * Filters the trusted reverse proxy IPs/CIDRs for IP header overrides.
+         *
+         * @since 9.5.2
+         *
+         * @param string[] $proxies          Trusted proxy IP addresses or CIDR ranges.
+         * @param string   $for_which_module Module slug (e.g. 'limit-login-attempts').
+         */
+        $proxies = apply_filters( 'asenha_trusted_proxy_ips', $proxies, $for_which_module );
+        $clean = array();
+        foreach ( (array) $proxies as $entry ) {
+            if ( is_string( $entry ) ) {
+                $trimmed = trim( $entry );
+                if ( '' !== $trimmed ) {
+                    $clean[] = $trimmed;
                 }
+            }
+        }
+        return array_values( array_unique( $clean ) );
+    }
+
+    /**
+     * Check whether an IPv4 or IPv6 address falls within an exact IP or CIDR range.
+     *
+     * @since 9.5.2
+     *
+     * @param string $ip   IP address to test.
+     * @param string $cidr Exact IP or CIDR notation (e.g. `10.0.0.0/8`, `127.0.0.1`, `2001:db8::/32`).
+     * @return bool
+     */
+    public function is_ip_in_cidr( $ip, $cidr ) {
+        $ip = trim( (string) $ip );
+        $cidr = trim( (string) $cidr );
+        if ( '' === $ip || '' === $cidr ) {
+            return false;
+        }
+        if ( false === strpos( $cidr, '/' ) ) {
+            $ip_bin = @inet_pton( $ip );
+            $cidr_bin = @inet_pton( $cidr );
+            return false !== $ip_bin && false !== $cidr_bin && $ip_bin === $cidr_bin;
+        }
+        list( $subnet, $prefix_raw ) = explode( '/', $cidr, 2 );
+        if ( !ctype_digit( $prefix_raw ) ) {
+            return false;
+        }
+        $ip_bin = @inet_pton( $ip );
+        $subnet_bin = @inet_pton( $subnet );
+        if ( false === $ip_bin || false === $subnet_bin || strlen( $ip_bin ) !== strlen( $subnet_bin ) ) {
+            return false;
+        }
+        $prefix = (int) $prefix_raw;
+        $max = strlen( $ip_bin ) * 8;
+        if ( $prefix < 0 || $prefix > $max ) {
+            return false;
+        }
+        $full_bytes = intdiv( $prefix, 8 );
+        $rem_bits = $prefix % 8;
+        if ( $full_bytes > 0 && substr( $ip_bin, 0, $full_bytes ) !== substr( $subnet_bin, 0, $full_bytes ) ) {
+            return false;
+        }
+        if ( $rem_bits > 0 ) {
+            $mask = 0xff << 8 - $rem_bits & 0xff;
+            if ( (ord( $ip_bin[$full_bytes] ) & $mask) !== (ord( $subnet_bin[$full_bytes] ) & $mask) ) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /**
+     * Check whether an IP matches any IP/CIDR entry in a list.
+     *
+     * @since 9.5.2
+     *
+     * @param string   $ip   IP address.
+     * @param string[] $list Allowed IPs/CIDRs.
+     * @return bool
+     */
+    private function is_ip_in_list( $ip, array $list ) {
+        foreach ( $list as $cidr ) {
+            if ( $this->is_ip_in_cidr( $ip, $cidr ) ) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * Get IP of the current visitor/user. In use by Limit Login Attempts and Password Protection.
+     *
+     * Uses REMOTE_ADDR by default. When an allowlisted proxy header override is configured:
+     * - If trusted proxy IPs/CIDRs are configured (ASENHA_TRUSTED_PROXIES / asenha_trusted_proxy_ips),
+     *   the override header is honored only when REMOTE_ADDR belongs to a trusted proxy.
+     * - Multi-IP headers (e.g. HTTP_X_FORWARDED_FOR) are parsed right-to-left, skipping any
+     *   configured trusted proxy hops and private/reserved (internal) addresses, so a client
+     *   cannot spoof a leftmost entry to bypass lockouts or lock out another IP.
+     * - Invalid or missing override header values fall back to validated REMOTE_ADDR rather
+     *   than collapsing visitors onto '0.0.0.0'.
+     *
+     * @since 2.5.0
+     * @since 9.5.2 Allowlist override headers, parse multi-IP headers right-to-left, support trusted proxies, and fall back to REMOTE_ADDR.
+     *
+     * @param string $return_type      'ip' or 'header'.
+     * @param string $for_which_module Module slug ('limit-login-attempts' or 'password-protection').
+     * @return string
+     */
+    public function get_user_ip_address( $return_type = 'ip', $for_which_module = 'limit-login-attempts' ) {
+        $options = get_option( ASENHA_SLUG_U, array() );
+        $raw_header = '';
+        switch ( $for_which_module ) {
+            case 'limit-login-attempts':
+                $raw_header = ( isset( $options['limit_login_attempts_header_override'] ) ? $options['limit_login_attempts_header_override'] : '' );
                 break;
-            case 'header':
-                return 'REMOTE_ADDR';
+            case 'password-protection':
+                $raw_header = ( isset( $options['password_protection_header_override'] ) ? $options['password_protection_header_override'] : '' );
                 break;
         }
+        $ip_address_header = self::sanitize_ip_override_header( $raw_header );
+        // Read validated REMOTE_ADDR once so it can serve both trusted-proxy verification and fallback.
+        $remote_addr_raw = ( isset( $_SERVER['REMOTE_ADDR'] ) && is_string( $_SERVER['REMOTE_ADDR'] ) ? trim( sanitize_text_field( wp_unslash( $_SERVER['REMOTE_ADDR'] ) ) ) : '' );
+        $remote_addr = ( $this->is_ip_valid( $remote_addr_raw ) ? $remote_addr_raw : '' );
+        // Attempt to resolve the visitor IP from the allowlisted proxy header.
+        if ( '' !== $ip_address_header && 'REMOTE_ADDR' !== $ip_address_header && isset( $_SERVER[$ip_address_header] ) && is_string( $_SERVER[$ip_address_header] ) ) {
+            $trusted_proxies = $this->get_trusted_proxy_ips( $for_which_module );
+            $proxy_trusted = empty( $trusted_proxies ) || '' !== $remote_addr && $this->is_ip_in_list( $remote_addr, $trusted_proxies );
+            if ( $proxy_trusted ) {
+                $raw_header_value = sanitize_text_field( wp_unslash( $_SERVER[$ip_address_header] ) );
+                $ip_list = array_values( array_filter( array_map( 'trim', explode( ',', $raw_header_value ) ), 'strlen' ) );
+                if ( !empty( $ip_list ) ) {
+                    $has_multiple = count( $ip_list ) > 1;
+                    $resolved_ip = '';
+                    $internal_ip = '';
+                    // Standard reverse proxies append the peer IP on the right, so walk right-to-left
+                    // and take the first valid IP that is not itself a configured trusted proxy.
+                    // Private and reserved addresses are internal hops (e.g. a load balancer on 10.x)
+                    // added by the site's own infrastructure, so they are skipped as long as a public
+                    // address is found further left. Without this, every visitor behind such a hop
+                    // would share one IP and one lockout. A visitor cannot use this to pick the
+                    // address: they only control entries to the left of their own.
+                    foreach ( array_reverse( $ip_list ) as $candidate_ip ) {
+                        if ( !$this->is_ip_valid( $candidate_ip ) ) {
+                            continue;
+                        }
+                        if ( !empty( $trusted_proxies ) && $this->is_ip_in_list( $candidate_ip, $trusted_proxies ) ) {
+                            continue;
+                        }
+                        if ( !$this->is_public_ip( $candidate_ip ) ) {
+                            if ( '' === $internal_ip ) {
+                                $internal_ip = $candidate_ip;
+                            }
+                            continue;
+                        }
+                        $resolved_ip = $candidate_ip;
+                        break;
+                    }
+                    // No public address in the header (e.g. an intranet site): use the rightmost internal one.
+                    if ( '' === $resolved_ip ) {
+                        $resolved_ip = $internal_ip;
+                    }
+                    if ( '' !== $resolved_ip ) {
+                        if ( 'header' === $return_type ) {
+                            return ( $has_multiple ? $ip_address_header . ' (multiple IP addresses)' : $ip_address_header );
+                        }
+                        return $resolved_ip;
+                    }
+                }
+            }
+        }
+        // Default / fallback: unspoofable REMOTE_ADDR from the web server.
+        if ( 'header' === $return_type ) {
+            return 'REMOTE_ADDR';
+        }
+        return ( '' !== $remote_addr ? $remote_addr : '0.0.0.0' );
     }
 
     /**
@@ -1105,28 +1315,123 @@ class Common_Methods {
         $request_uri = (string) wp_unslash( $_SERVER['REQUEST_URI'] );
         // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
         $request_path = wp_parse_url( $request_uri, PHP_URL_PATH );
+        $request_query = wp_parse_url( $request_uri, PHP_URL_QUERY );
         if ( !is_string( $request_path ) ) {
             return false;
         }
+        // phpcs:disable WordPress.Security.NonceVerification
+        $has_query = is_string( $request_query ) && '' !== $request_query || !empty( $_GET );
         $method = $this->get_request_method();
         $matched = false;
-        // phpcs:disable WordPress.Security.NonceVerification
         if ( '/token' === $request_path && 'POST' === $method ) {
-            // OAuth token requests are form-encoded and always name a grant type.
-            $matched = isset( $_POST['grant_type'] ) && is_string( $_POST['grant_type'] );
+            // OAuth token requests are form-encoded with no query string and always name a grant type.
+            $matched = !$has_query && isset( $_POST['grant_type'] ) && is_string( $_POST['grant_type'] ) && !$this->has_wp_public_query_vars( $request_uri );
         } elseif ( '/register' === $request_path && 'POST' === $method ) {
-            // Dynamic client registration sends a JSON body.
+            // Dynamic client registration sends a JSON body with no query string or form parameters.
             $content_type = ( isset( $_SERVER['CONTENT_TYPE'] ) ? strtolower( (string) wp_unslash( $_SERVER['CONTENT_TYPE'] ) ) : '' );
             // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
-            $matched = 0 === strpos( $content_type, 'application/json' );
+            $matched = !$has_query && empty( $_POST ) && 0 === strpos( $content_type, 'application/json' );
         } elseif ( '/authorize' === $request_path && 'GET' === $method ) {
-            $matched = isset( $_GET['response_type'], $_GET['client_id'] ) && is_string( $_GET['response_type'] ) && is_string( $_GET['client_id'] );
+            $matched = empty( $_POST ) && isset( $_GET['response_type'], $_GET['client_id'] ) && is_string( $_GET['response_type'] ) && is_string( $_GET['client_id'] ) && !$this->has_wp_public_query_vars( $request_uri );
         }
         // phpcs:enable WordPress.Security.NonceVerification
         if ( !$matched ) {
             return false;
         }
         return $this->is_novamira_plugin_active();
+    }
+
+    /**
+     * Whether the request contains any WordPress public query variable in $_GET, $_POST, or the URI query string.
+     *
+     * WordPress core's WP::parse_request() lets $_POST and $_GET override permalink-matched
+     * query vars, so attaching public query vars (such as p, page_id, pagename, name, feed,
+     * s, or post_type) to an exempted front-end path can resolve arbitrary protected content.
+     *
+     * @since 9.5.2
+     *
+     * @param string $request_uri Raw request URI.
+     * @return bool
+     */
+    private function has_wp_public_query_vars( $request_uri = '' ) {
+        $public_query_vars = array();
+        if ( isset( $GLOBALS['wp'] ) && is_object( $GLOBALS['wp'] ) && isset( $GLOBALS['wp']->public_query_vars ) && is_array( $GLOBALS['wp']->public_query_vars ) ) {
+            $public_query_vars = $GLOBALS['wp']->public_query_vars;
+        }
+        // Core baseline so query-var rejection still holds when $wp->public_query_vars is unavailable.
+        $core_query_vars = array(
+            'm',
+            'p',
+            'posts',
+            'w',
+            'cat',
+            'withcomments',
+            'withoutcomments',
+            's',
+            'search',
+            'exact',
+            'sentence',
+            'calendar',
+            'page',
+            'paged',
+            'more',
+            'tb',
+            'pb',
+            'author',
+            'order',
+            'orderby',
+            'year',
+            'monthnum',
+            'day',
+            'hour',
+            'minute',
+            'second',
+            'name',
+            'category_name',
+            'tag',
+            'feed',
+            'author_name',
+            'pagename',
+            'page_id',
+            'error',
+            'attachment',
+            'attachment_id',
+            'subpost',
+            'subpost_id',
+            'preview',
+            'robots',
+            'favicon',
+            'taxonomy',
+            'term',
+            'cpage',
+            'post_type',
+            'embed',
+            'sitemap',
+            'sitemap-subtype',
+            'sitemap-stylesheet',
+            'rest_route'
+        );
+        $blocked_keys = array_fill_keys( array_merge( $core_query_vars, $public_query_vars ), true );
+        unset($blocked_keys['novamira_oauth']);
+        // phpcs:disable WordPress.Security.NonceVerification
+        $request_keys = array_merge( ( is_array( $_GET ) ? array_keys( $_GET ) : array() ), ( is_array( $_POST ) ? array_keys( $_POST ) : array() ) );
+        // phpcs:enable WordPress.Security.NonceVerification
+        if ( is_string( $request_uri ) && '' !== $request_uri ) {
+            $query_string = wp_parse_url( $request_uri, PHP_URL_QUERY );
+            if ( is_string( $query_string ) && '' !== $query_string ) {
+                $uri_params = array();
+                parse_str( $query_string, $uri_params );
+                if ( is_array( $uri_params ) ) {
+                    $request_keys = array_merge( $request_keys, array_keys( $uri_params ) );
+                }
+            }
+        }
+        foreach ( $request_keys as $key ) {
+            if ( is_string( $key ) && isset( $blocked_keys[$key] ) ) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /**
@@ -1201,6 +1506,10 @@ class Common_Methods {
         if ( untrailingslashit( $request_path ) !== $home_path ) {
             return false;
         }
+        // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Read-only check to reject POST/query-var injection.
+        if ( !empty( $_POST ) || $this->has_wp_public_query_vars( $request_uri ) ) {
+            return false;
+        }
         return $this->is_novamira_plugin_active();
     }
 
@@ -1235,12 +1544,15 @@ class Common_Methods {
      * the append forms under the home path, and the RFC 8414 / RFC 9728
      * insert forms at the domain root. One trailing slash is ignored.
      *
-     * Never true for REST, AJAX or XML-RPC requests. A substring match let
-     * a visitor add a discovery path as PATH_INFO (e.g.
-     * /index.php/.well-known/oauth-authorization-server?rest_route=/wp/v2/users)
-     * and pass the Password Protection and Maintenance Mode gates.
+     * Requires Novamira to be active, GET or HEAD method only, no query string
+     * or GET/POST parameters, and never matches REST, AJAX or XML-RPC requests.
+     * Without these guards, an unauthenticated request to a discovery path with
+     * POST data or WordPress public query vars (e.g. p, page_id, s, feed) could
+     * bypass Password Protection and Maintenance Mode even when Novamira is not
+     * installed.
      *
      * @since 9.4.0
+     * @since 9.5.2 Require Novamira active, GET/HEAD only, and no query/POST parameters.
      *
      * @return bool
      */
@@ -1254,6 +1566,12 @@ class Common_Methods {
         if ( defined( 'REST_REQUEST' ) && REST_REQUEST ) {
             return false;
         }
+        if ( !empty( $GLOBALS['wp']->query_vars['rest_route'] ) ) {
+            return false;
+        }
+        if ( !in_array( $this->get_request_method(), array('GET', 'HEAD'), true ) ) {
+            return false;
+        }
         if ( !isset( $_SERVER['REQUEST_URI'] ) ) {
             return false;
         }
@@ -1261,6 +1579,13 @@ class Common_Methods {
         // sanitize_text_field() would strip %xx octets and change the path.
         $request_uri = (string) wp_unslash( $_SERVER['REQUEST_URI'] );
         // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
+        $request_query = wp_parse_url( $request_uri, PHP_URL_QUERY );
+        // OAuth/OIDC well-known discovery documents take no query or body parameters.
+        // phpcs:disable WordPress.Security.NonceVerification
+        if ( is_string( $request_query ) && '' !== $request_query || false !== strpos( $request_uri, '?' ) || !empty( $_GET ) || !empty( $_POST ) ) {
+            return false;
+        }
+        // phpcs:enable WordPress.Security.NonceVerification
         $request_path = wp_parse_url( $request_uri, PHP_URL_PATH );
         if ( !is_string( $request_path ) || '' === $request_path ) {
             return false;
@@ -1284,7 +1609,10 @@ class Common_Methods {
             // OpenID Connect append form.
             $openid_configuration . $home_path,
         );
-        return in_array( $request_path, $discovery_paths, true );
+        if ( !in_array( $request_path, $discovery_paths, true ) ) {
+            return false;
+        }
+        return $this->is_novamira_plugin_active();
     }
 
     /**

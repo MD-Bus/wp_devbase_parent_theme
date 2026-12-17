@@ -316,12 +316,20 @@ class Password_Protection {
      * rest_pre_dispatch at PHP_INT_MAX (defense in depth so a later callback
      * such as ACF_Rest_Api::initialize cannot replace a 401 with null).
      *
+     * When "Allow all REST API requests" (password_protection_allow_rest_api) is checked, every REST
+     * request is let through.
+     *
      * @since 9.1.2
      * @param mixed $result Prior filter value; passed through when allowed or already a WP_Error.
      * @return mixed Original $result when allowed, WP_Error otherwise.
      */
     public function rest_gate( $result ) {
         if ( is_wp_error( $result ) ) {
+            return $result;
+        }
+        // "Allow all REST API requests" is checked: the REST API is not gated.
+        $options = get_option( ASENHA_SLUG_U, array() );
+        if ( !empty( $options['password_protection_allow_rest_api'] ) ) {
             return $result;
         }
         $common_methods = new Common_Methods();
@@ -391,6 +399,58 @@ class Password_Protection {
         wp_die( '', '', array(
             'response' => 401,
         ) );
+        // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+    }
+
+    /**
+     * Return 401 for XML-RPC requests when the protection gate applies.
+     * xmlrpc.php requests never reach the template_redirect gate.
+     *
+     * @since 9.5.2
+     *
+     * @param array $methods Registered XML-RPC methods.
+     * @return array Original $methods when allowed; exits with 401 otherwise.
+     */
+    public function xmlrpc_gate( $methods ) {
+        if ( $this->is_request_allowed() ) {
+            return $methods;
+        }
+        $this->send_xmlrpc_unauthorized_response();
+    }
+
+    /**
+     * Return 401 for XML-RPC RSD discovery requests (xmlrpc.php?rsd) when the
+     * protection gate applies, since xmlrpc.php outputs the RSD document before
+     * instantiating wp_xmlrpc_server or firing xmlrpc_methods.
+     *
+     * @since 9.5.2
+     */
+    public function xmlrpc_rsd_gate() {
+        if ( !defined( 'XMLRPC_REQUEST' ) || !XMLRPC_REQUEST ) {
+            return;
+        }
+        // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only RSD discovery detection matching xmlrpc.php.
+        if ( !isset( $_GET['rsd'] ) ) {
+            return;
+        }
+        if ( $this->is_request_allowed() ) {
+            return;
+        }
+        $this->send_xmlrpc_unauthorized_response();
+    }
+
+    /**
+     * Send a 401 Unauthorized XML-RPC fault response and halt execution.
+     *
+     * @since 9.5.2
+     */
+    private function send_xmlrpc_unauthorized_response() {
+        status_header( 401 );
+        nocache_headers();
+        if ( !headers_sent() ) {
+            header( 'Content-Type: text/xml; charset=UTF-8' );
+        }
+        exit( '<?xml version="1.0" encoding="UTF-8"?><methodResponse><fault><value><struct><member><name>faultCode</name><value><int>401</int></value></member><member><name>faultString</name><value><string>Unauthorized</string></value></member></struct></value></fault></methodResponse>' );
         // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
     }
 

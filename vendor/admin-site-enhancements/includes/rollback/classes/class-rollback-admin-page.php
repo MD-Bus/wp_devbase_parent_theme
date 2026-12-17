@@ -84,11 +84,15 @@ class ASENHA_Rollback_Admin_Page {
      * @return void
      */
     public function add_admin_menu() {
+        if ( !$this->helper->can_access_rollback() ) {
+            return;
+        }
+        $required_capability = ( $this->helper->can_rollback_plugins() ? 'update_plugins' : 'update_themes' );
         $hook_suffix = add_submenu_page(
             'tools.php',
             __( 'Plugins and Themes Rollback', 'admin-site-enhancements' ),
             __( 'Rollback', 'admin-site-enhancements' ),
-            'manage_options',
+            $required_capability,
             $this->page_slug,
             array($this, 'render_page')
         );
@@ -132,7 +136,7 @@ class ASENHA_Rollback_Admin_Page {
      * @return void
      */
     public function enqueue_scripts( $hook ) {
-        if ( 'tools_page_' . $this->page_slug !== $hook ) {
+        if ( 'tools_page_' . $this->page_slug !== $hook || !$this->helper->can_access_rollback() ) {
             return;
         }
         wp_enqueue_editor();
@@ -182,6 +186,12 @@ class ASENHA_Rollback_Admin_Page {
      * @return void
      */
     public function render_page() {
+        if ( !$this->helper->can_access_rollback() ) {
+            wp_die( esc_html__( 'Sorry, you are not allowed to access this page.', 'admin-site-enhancements' ), '', array(
+                'response' => 403,
+            ) );
+        }
+        $allowed_tabs = $this->get_allowed_tabs();
         $current_tab = $this->get_current_tab();
         ?>
 		<div class="wrap asenha-rollback-wrap">
@@ -192,27 +202,45 @@ class ASENHA_Rollback_Admin_Page {
         $this->render_notice();
         ?>
 			<h2 class="nav-tab-wrapper">
-				<a class="nav-tab <?php 
-        echo ( 'plugins' === $current_tab ? 'nav-tab-active' : '' );
-        ?>" href="<?php 
-        echo esc_url( admin_url( 'tools.php?page=' . $this->page_slug . '&tab=plugins' ) );
-        ?>"><?php 
-        esc_html_e( 'Plugins', 'admin-site-enhancements' );
-        ?></a>
-				<a class="nav-tab <?php 
-        echo ( 'themes' === $current_tab ? 'nav-tab-active' : '' );
-        ?>" href="<?php 
-        echo esc_url( admin_url( 'tools.php?page=' . $this->page_slug . '&tab=themes' ) );
-        ?>"><?php 
-        esc_html_e( 'Themes', 'admin-site-enhancements' );
-        ?></a>
-				<a class="nav-tab <?php 
-        echo ( 'logs' === $current_tab ? 'nav-tab-active' : '' );
-        ?>" href="<?php 
-        echo esc_url( admin_url( 'tools.php?page=' . $this->page_slug . '&tab=logs' ) );
-        ?>"><?php 
-        esc_html_e( 'Logs', 'admin-site-enhancements' );
-        ?></a>
+				<?php 
+        if ( in_array( 'plugins', $allowed_tabs, true ) ) {
+            ?>
+					<a class="nav-tab <?php 
+            echo ( 'plugins' === $current_tab ? 'nav-tab-active' : '' );
+            ?>" href="<?php 
+            echo esc_url( admin_url( 'tools.php?page=' . $this->page_slug . '&tab=plugins' ) );
+            ?>"><?php 
+            esc_html_e( 'Plugins', 'admin-site-enhancements' );
+            ?></a>
+				<?php 
+        }
+        ?>
+				<?php 
+        if ( in_array( 'themes', $allowed_tabs, true ) ) {
+            ?>
+					<a class="nav-tab <?php 
+            echo ( 'themes' === $current_tab ? 'nav-tab-active' : '' );
+            ?>" href="<?php 
+            echo esc_url( admin_url( 'tools.php?page=' . $this->page_slug . '&tab=themes' ) );
+            ?>"><?php 
+            esc_html_e( 'Themes', 'admin-site-enhancements' );
+            ?></a>
+				<?php 
+        }
+        ?>
+				<?php 
+        if ( in_array( 'logs', $allowed_tabs, true ) ) {
+            ?>
+					<a class="nav-tab <?php 
+            echo ( 'logs' === $current_tab ? 'nav-tab-active' : '' );
+            ?>" href="<?php 
+            echo esc_url( admin_url( 'tools.php?page=' . $this->page_slug . '&tab=logs' ) );
+            ?>"><?php 
+            esc_html_e( 'Logs', 'admin-site-enhancements' );
+            ?></a>
+				<?php 
+        }
+        ?>
 			</h2>
 			<div class="asenha-rollback-page-content">
 				<?php 
@@ -699,15 +727,38 @@ class ASENHA_Rollback_Admin_Page {
     }
 
     /**
+     * Get the rollback tabs the current user is allowed to view.
+     *
+     * @since 9.5.2
+     *
+     * @return string[]
+     */
+    private function get_allowed_tabs() {
+        $allowed_tabs = array();
+        if ( $this->helper->can_rollback_plugins() ) {
+            $allowed_tabs[] = 'plugins';
+        }
+        if ( $this->helper->can_rollback_themes() ) {
+            $allowed_tabs[] = 'themes';
+        }
+        if ( !empty( $allowed_tabs ) ) {
+            $allowed_tabs[] = 'logs';
+        }
+        return $allowed_tabs;
+    }
+
+    /**
      * Get the current page tab.
      *
      * @return string
      */
     private function get_current_tab() {
-        $current_tab = ( isset( $_GET['tab'] ) ? sanitize_key( $_GET['tab'] ) : 'plugins' );
+        $allowed_tabs = $this->get_allowed_tabs();
+        $default_tab = ( !empty( $allowed_tabs ) ? $allowed_tabs[0] : 'plugins' );
+        $current_tab = ( isset( $_GET['tab'] ) ? sanitize_key( wp_unslash( $_GET['tab'] ) ) : $default_tab );
         // phpcs:ignore WordPress.Security.NonceVerification.Recommended
-        if ( !in_array( $current_tab, array('plugins', 'themes', 'logs'), true ) ) {
-            $current_tab = 'plugins';
+        if ( !in_array( $current_tab, $allowed_tabs, true ) ) {
+            $current_tab = $default_tab;
         }
         return $current_tab;
     }

@@ -207,10 +207,8 @@ class Settings_Sanitization {
             $options['wider_admin_menu'] = false;
         }
         $options['wider_admin_menu'] = ( 'on' == $options['wider_admin_menu'] ? true : false );
-        if ( !isset( $options['admin_menu_width'] ) ) {
-            $options['admin_menu_width'] = 200;
-        }
-        $options['admin_menu_width'] = ( !empty( $options['admin_menu_width'] ) ? sanitize_text_field( $options['admin_menu_width'] ) : 200 );
+        $raw_admin_menu_width = ( isset( $options['admin_menu_width'] ) ? $options['admin_menu_width'] : Wider_Admin_Menu::DEFAULT_WIDTH );
+        $options['admin_menu_width'] = Wider_Admin_Menu::sanitize_admin_menu_width( $raw_admin_menu_width );
         // Admin Menu Organizer
         if ( !isset( $options['customize_admin_menu'] ) ) {
             $options['customize_admin_menu'] = false;
@@ -451,32 +449,13 @@ class Settings_Sanitization {
         if ( !isset( $options['manage_robots_txt'] ) ) {
             $options['manage_robots_txt'] = false;
         }
-        $options['manage_robots_txt'] = ( 'on' == $options['manage_robots_txt'] ? true : false );
-        if ( !isset( $options['robots_txt_content'] ) ) {
-            $options['robots_txt_content'] = '';
+        $options['manage_robots_txt'] = 'on' === $options['manage_robots_txt'] || true === $options['manage_robots_txt'];
+        if ( isset( $options['robots_txt_content'] ) && is_string( $options['robots_txt_content'] ) && '' !== trim( $options['robots_txt_content'] ) ) {
+            $options['robots_txt_content'] = $this->sanitize_robots_txt_content( $options['robots_txt_content'] );
         } else {
-            if ( !empty( $options['robots_txt_content'] ) ) {
-                $options['robots_txt_content'] = $options['robots_txt_content'];
-                $is_robots_txt_real_file = is_file( ABSPATH . 'robots.txt' );
-                // rename real robots.txt file if it exists and Mange robots.txt is enabled
-                if ( $is_robots_txt_real_file && 'on' == $options['manage_robots_txt'] ) {
-                    $robots_txt_backup_filename = 'robots_backup_' . date( 'Y_m_d__H_i', time() ) . '.txt';
-                    $options_extra = get_option( ASENHA_SLUG_U . '_extra', array() );
-                    $options_extra['robots_txt_backup_file_name'] = $robots_txt_backup_filename;
-                    update_option( ASENHA_SLUG_U . '_extra', $options_extra, true );
-                    rename( ABSPATH . 'robots.txt', ABSPATH . $robots_txt_backup_filename );
-                } elseif ( 'on' != $options['manage_robots_txt'] ) {
-                    $options_extra = get_option( ASENHA_SLUG_U . '_extra', array() );
-                    if ( array_key_exists( 'robots_txt_backup_file_name', $options_extra ) ) {
-                        if ( is_file( ABSPATH . $options_extra['robots_txt_backup_file_name'] ) ) {
-                            rename( ABSPATH . $options_extra['robots_txt_backup_file_name'], ABSPATH . 'robots.txt' );
-                        }
-                    }
-                }
-            } else {
-                $options['robots_txt_content'] = '';
-            }
+            $options['robots_txt_content'] = '';
         }
+        $this->handle_physical_robots_txt_file( $options['manage_robots_txt'], $options['robots_txt_content'] );
         // Insert <head>, <body> and <footer> code
         if ( !isset( $options['insert_head_body_footer_code'] ) ) {
             $options['insert_head_body_footer_code'] = false;
@@ -699,7 +678,7 @@ class Settings_Sanitization {
         if ( !isset( $options['limit_login_attempts_header_override'] ) ) {
             $options['limit_login_attempts_header_override'] = '';
         }
-        $options['limit_login_attempts_header_override'] = ( !empty( $options['limit_login_attempts_header_override'] ) ? sanitize_text_field( $options['limit_login_attempts_header_override'] ) : '' );
+        $options['limit_login_attempts_header_override'] = Common_Methods::sanitize_ip_override_header( $options['limit_login_attempts_header_override'] );
         if ( !isset( $options['login_attempts_log_table'] ) ) {
             $options['login_attempts_log_table'] = '';
         }
@@ -1036,6 +1015,10 @@ class Settings_Sanitization {
             $options['password_protection_password'] = 'secret';
         }
         $options['password_protection_password'] = ( !empty( $options['password_protection_password'] ) ? $options['password_protection_password'] : 'secret' );
+        if ( !isset( $options['password_protection_allow_rest_api'] ) ) {
+            $options['password_protection_allow_rest_api'] = false;
+        }
+        $options['password_protection_allow_rest_api'] = ( 'on' == $options['password_protection_allow_rest_api'] ? true : false );
         // Maintenance Mode
         $maintenance_mode_was_enabled = !empty( $existing_options['maintenance_mode'] );
         if ( !isset( $options['maintenance_mode'] ) ) {
@@ -1056,6 +1039,10 @@ class Settings_Sanitization {
         } else {
             $options['maintenance_mode_bypass_key'] = '';
         }
+        if ( !isset( $options['maintenance_mode_allow_rest_api'] ) ) {
+            $options['maintenance_mode_allow_rest_api'] = false;
+        }
+        $options['maintenance_mode_allow_rest_api'] = ( 'on' == $options['maintenance_mode_allow_rest_api'] ? true : false );
         if ( !isset( $options['maintenance_page_heading'] ) ) {
             $options['maintenance_page_heading'] = 'We\'ll be back soon.';
         }
@@ -1137,6 +1124,144 @@ class Settings_Sanitization {
             return ( !empty( $encrypted_smtp_password ) ? $encrypted_smtp_password : $existing_smtp_password );
         }
         return $existing_smtp_password;
+    }
+
+    /**
+     * Validate a stored robots.txt backup filename against the strict timestamp pattern.
+     *
+     * Prevents path traversal or arbitrary file moves if the stored option is tampered with.
+     *
+     * @since 9.5.2
+     *
+     * @param mixed $filename Candidate backup filename.
+     * @return bool
+     */
+    private function is_valid_robots_txt_backup_filename( $filename ) {
+        if ( !is_string( $filename ) || '' === $filename ) {
+            return false;
+        }
+        if ( basename( $filename ) !== $filename ) {
+            return false;
+        }
+        return 1 === preg_match( '/\\Arobots_backup_\\d{4}_\\d{2}_\\d{2}__\\d{2}_\\d{2}\\.txt\\z/', $filename );
+    }
+
+    /**
+     * Initialize and return the global WP_Filesystem instance.
+     *
+     * @since 9.5.2
+     *
+     * @return \WP_Filesystem_Base|null Filesystem instance on success, null if unavailable.
+     */
+    private function get_wp_filesystem() {
+        global $wp_filesystem;
+        if ( !$wp_filesystem instanceof \WP_Filesystem_Base ) {
+            if ( !function_exists( 'WP_Filesystem' ) ) {
+                require_once ABSPATH . 'wp-admin/includes/file.php';
+            }
+            if ( !WP_Filesystem() ) {
+                return null;
+            }
+        }
+        return ( $wp_filesystem instanceof \WP_Filesystem_Base ? $wp_filesystem : null );
+    }
+
+    /**
+     * Sanitize custom robots.txt content.
+     *
+     * Not sanitize_textarea_field(): that function strips percent-encoded octets, which
+     * are valid and common in robots.txt rules, e.g. `Disallow: /*%3Fs=` or paths with
+     * encoded non-ASCII characters such as `Disallow: /%e3%82%ab/`.
+     *
+     * @since 9.5.2
+     *
+     * @param mixed $content Raw robots.txt content.
+     * @return string Plain text with tags and control characters removed.
+     */
+    private function sanitize_robots_txt_content( $content ) {
+        if ( !is_string( $content ) ) {
+            return '';
+        }
+        $content = wp_check_invalid_utf8( $content );
+        $content = str_replace( array("\r\n", "\r"), "\n", $content );
+        $content = wp_strip_all_tags( $content );
+        // Remove control characters, keeping tab (\x09) and newline (\x0A).
+        $content = preg_replace( '/[\\x00-\\x08\\x0B\\x0C\\x0E-\\x1F\\x7F]/', '', $content );
+        return ( is_string( $content ) ? trim( $content ) : '' );
+    }
+
+    /**
+     * Back up or restore a physical robots.txt file in the WordPress root.
+     *
+     * On Multisite, physical webroot files are shared across all sites, so only
+     * network Super Admins may mutate them. Uses WP_Filesystem::move() and
+     * strictly validates any stored backup filename before touching the disk.
+     *
+     * @since 9.5.2
+     *
+     * @param bool   $manage_enabled     Whether Manage robots.txt is enabled.
+     * @param string $robots_txt_content Sanitized custom robots.txt content.
+     * @return void
+     */
+    private function handle_physical_robots_txt_file( $manage_enabled, $robots_txt_content ) {
+        if ( is_multisite() && !is_super_admin() ) {
+            return;
+        }
+        $robots_txt_path = ABSPATH . 'robots.txt';
+        if ( true === $manage_enabled && '' !== $robots_txt_content ) {
+            if ( !is_file( $robots_txt_path ) || is_link( $robots_txt_path ) ) {
+                return;
+            }
+            $wp_filesystem = $this->get_wp_filesystem();
+            if ( null === $wp_filesystem ) {
+                return;
+            }
+            $backup_filename = 'robots_backup_' . gmdate( 'Y_m_d__H_i' ) . '.txt';
+            $backup_path = ABSPATH . $backup_filename;
+            // Never overwrite a symlink or an existing backup file from the same minute.
+            if ( is_link( $backup_path ) || is_file( $backup_path ) ) {
+                return;
+            }
+            if ( $wp_filesystem->move( $robots_txt_path, $backup_path, false ) ) {
+                $options_extra = get_option( ASENHA_SLUG_U . '_extra', array() );
+                if ( !is_array( $options_extra ) ) {
+                    $options_extra = array();
+                }
+                $options_extra['robots_txt_backup_file_name'] = $backup_filename;
+                update_option( ASENHA_SLUG_U . '_extra', $options_extra );
+            }
+        } elseif ( false === $manage_enabled ) {
+            $options_extra = get_option( ASENHA_SLUG_U . '_extra', array() );
+            if ( !is_array( $options_extra ) || !array_key_exists( 'robots_txt_backup_file_name', $options_extra ) ) {
+                return;
+            }
+            $backup_filename = $options_extra['robots_txt_backup_file_name'];
+            if ( !$this->is_valid_robots_txt_backup_filename( $backup_filename ) ) {
+                // Discard tampered/invalid stored backup path without touching the filesystem.
+                unset($options_extra['robots_txt_backup_file_name']);
+                update_option( ASENHA_SLUG_U . '_extra', $options_extra );
+                return;
+            }
+            $backup_path = ABSPATH . basename( $backup_filename );
+            if ( !is_file( $backup_path ) || is_link( $backup_path ) ) {
+                // Stale or unsafe entry; clear the stored key without mutating files.
+                unset($options_extra['robots_txt_backup_file_name']);
+                update_option( ASENHA_SLUG_U . '_extra', $options_extra );
+                return;
+            }
+            // Do not overwrite an existing physical robots.txt or symlink.
+            if ( is_link( $robots_txt_path ) || is_file( $robots_txt_path ) ) {
+                return;
+            }
+            $wp_filesystem = $this->get_wp_filesystem();
+            if ( null === $wp_filesystem ) {
+                return;
+            }
+            if ( $wp_filesystem->move( $backup_path, $robots_txt_path, false ) ) {
+                unset($options_extra['robots_txt_backup_file_name']);
+                update_option( ASENHA_SLUG_U . '_extra', $options_extra );
+            }
+        }
     }
 
 }

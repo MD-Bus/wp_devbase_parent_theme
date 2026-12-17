@@ -298,6 +298,14 @@ class Role_Manager_Role_Service {
                 );
                 continue;
             }
+            if ( !isset( $before[$slug] ) ) {
+                $roles_for_slug_check = $after;
+                $roles_for_slug_check[$slug] = $new_role;
+                $slug_guard = Role_Manager_Guard::check_new_role_slug( $slug, $roles_for_slug_check );
+                if ( is_wp_error( $slug_guard ) ) {
+                    return $slug_guard;
+                }
+            }
             $old_caps = ( isset( $before[$slug] ) ? $before[$slug]['capabilities'] : array() );
             $guard = Role_Manager_Guard::check_role_caps( $slug, $old_caps, $new_role['capabilities'] );
             if ( is_wp_error( $guard ) ) {
@@ -413,6 +421,10 @@ class Role_Manager_Role_Service {
             return new WP_Error('asenha_role_manager_role_exists', __( 'A role with that slug already exists.', 'admin-site-enhancements' ), array(
                 'status' => 409,
             ));
+        }
+        $slug_guard = Role_Manager_Guard::check_new_role_slug( $slug, self::get_roles_data() );
+        if ( is_wp_error( $slug_guard ) ) {
+            return $slug_guard;
         }
         $patch = self::commit( array(
             $slug => array(
@@ -553,17 +565,19 @@ class Role_Manager_Role_Service {
         if ( is_wp_error( $check ) ) {
             return $check;
         }
-        $label = wp_roles()->roles[$slug]['name'];
-        $patch = self::commit( array(
-            $slug => null,
-        ), 'delete', array(
-            'label' => $label,
-        ) );
-        if ( is_wp_error( $patch ) ) {
-            return $patch;
+        // Verify self-lockout before mutating any user roles or deleting the role.
+        $roles_after = self::get_roles_data();
+        unset($roles_after[$slug]);
+        $access = Role_Manager_Guard::check_current_user_access( $roles_after );
+        if ( is_wp_error( $access ) ) {
+            return $access;
         }
-        // Move users. The role is gone, but users still carry its slug in their capabilities meta.
+        $label = wp_roles()->roles[$slug]['name'];
+        // Reassign users BEFORE removing the role from wp_roles: WP_User::remove_role()
+        // is a no-op once wp_roles()->is_role( $slug ) becomes false, which previously
+        // left ghost role entries in wp_capabilities and spun through all 200 passes.
         $moved = 0;
+        $seen_ids = array();
         for ($pass = 0; $pass < 200; $pass++) {
             $user_ids = get_users( array(
                 'role'   => $slug,
@@ -573,17 +587,47 @@ class Role_Manager_Role_Service {
             if ( empty( $user_ids ) ) {
                 break;
             }
+            $progress = 0;
             foreach ( $user_ids as $user_id ) {
-                $user = new \WP_User((int) $user_id);
+                $user_id = (int) $user_id;
+                if ( isset( $seen_ids[$user_id] ) ) {
+                    continue;
+                }
+                $seen_ids[$user_id] = true;
+                $user = new \WP_User($user_id);
                 $user->remove_role( $slug );
+                // Defense in depth: ensure no stale slug key remains in wp_capabilities.
+                if ( isset( $user->caps[$slug] ) ) {
+                    $user->remove_cap( $slug );
+                }
                 if ( empty( $user->roles ) ) {
                     $user->add_role( $reassign_to );
                 }
                 ++$moved;
+                ++$progress;
+            }
+            if ( 0 === $progress ) {
+                break;
             }
         }
+        $patch = self::commit( array(
+            $slug => null,
+        ), 'delete', array(
+            'label' => $label,
+        ) );
+        if ( is_wp_error( $patch ) ) {
+            return $patch;
+        }
         if ( get_option( 'default_role' ) === $slug ) {
-            update_option( 'default_role', $reassign_to );
+            $next_default_role = $reassign_to;
+            // Never allow deleting a custom default role to promote default_role to Administrator
+            // or another privileged administrative role.
+            if ( Role_Manager_Guard::is_privileged_default_role( $next_default_role ) ) {
+                $next_default_role = ( wp_roles()->is_role( 'subscriber' ) ? 'subscriber' : '' );
+            }
+            if ( '' !== $next_default_role ) {
+                update_option( 'default_role', $next_default_role );
+            }
         }
         Role_Manager_Storage::update_role_meta( $slug, null );
         return array(
@@ -688,13 +732,24 @@ class Role_Manager_Role_Service {
                 'status' => 409,
             ));
         }
-        Role_Manager_Storage::add_custom_cap( $cap, $label, $description );
+        // Validate the grant before anything is stored, so a refused grant does not leave
+        // the capability registered without being granted to any role.
         if ( '' !== $grant_to ) {
             if ( !isset( $roles_data[$grant_to] ) ) {
                 return new WP_Error('asenha_role_manager_unknown_role', __( 'That role does not exist.', 'admin-site-enhancements' ), array(
                     'status' => 404,
                 ));
             }
+            $caps_before = $roles_data[$grant_to]['capabilities'];
+            $caps_after = $caps_before;
+            $caps_after[$cap] = true;
+            $guard = Role_Manager_Guard::check_role_caps( $grant_to, $caps_before, $caps_after );
+            if ( is_wp_error( $guard ) ) {
+                return $guard;
+            }
+        }
+        Role_Manager_Storage::add_custom_cap( $cap, $label, $description );
+        if ( '' !== $grant_to ) {
             $role = $roles_data[$grant_to];
             $role['capabilities'][$cap] = true;
             $patch = self::commit( array(

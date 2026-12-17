@@ -2275,7 +2275,7 @@
         options_page_slug: acf.get('options_page_slug') || ''
       });
       $.ajax({
-        url: ajaxurl,
+        url: acf.get('ajaxurl'),
         method: 'POST',
         dataType: 'json',
         data: ajaxData,

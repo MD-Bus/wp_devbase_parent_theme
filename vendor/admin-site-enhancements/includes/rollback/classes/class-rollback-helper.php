@@ -30,6 +30,75 @@ class ASENHA_Rollback_Helper {
 	}
 
 	/**
+	 * Check whether the current user can roll back plugins.
+	 *
+	 * Enforces DISALLOW_FILE_MODS / file_mod_allowed and WordPress plugin
+	 * update/install capabilities (which restrict Multisite rollbacks to
+	 * Super Admins).
+	 *
+	 * @since 9.5.2
+	 *
+	 * @return bool
+	 */
+	public function can_rollback_plugins() {
+		if ( ! wp_is_file_mod_allowed( 'asenha_rollback' ) ) {
+			return false;
+		}
+
+		return current_user_can( 'update_plugins' ) && current_user_can( 'install_plugins' );
+	}
+
+	/**
+	 * Check whether the current user can roll back themes.
+	 *
+	 * Enforces DISALLOW_FILE_MODS / file_mod_allowed and WordPress theme
+	 * update/install capabilities (which restrict Multisite rollbacks to
+	 * Super Admins).
+	 *
+	 * @since 9.5.2
+	 *
+	 * @return bool
+	 */
+	public function can_rollback_themes() {
+		if ( ! wp_is_file_mod_allowed( 'asenha_rollback' ) ) {
+			return false;
+		}
+
+		return current_user_can( 'update_themes' ) && current_user_can( 'install_themes' );
+	}
+
+	/**
+	 * Check whether the current user can roll back a specific asset type.
+	 *
+	 * @since 9.5.2
+	 *
+	 * @param string $asset_type Asset type (`plugin` or `theme`).
+	 * @return bool
+	 */
+	public function can_rollback_asset_type( $asset_type ) {
+		if ( 'plugin' === $asset_type ) {
+			return $this->can_rollback_plugins();
+		}
+
+		if ( 'theme' === $asset_type ) {
+			return $this->can_rollback_themes();
+		}
+
+		return false;
+	}
+
+	/**
+	 * Check whether the current user can access the Rollback module UI and endpoints.
+	 *
+	 * @since 9.5.2
+	 *
+	 * @return bool
+	 */
+	public function can_access_rollback() {
+		return $this->can_rollback_plugins() || $this->can_rollback_themes();
+	}
+
+	/**
 	 * Get rollback module data.
 	 *
 	 * On the first read, module data still stored under the autoloaded extra

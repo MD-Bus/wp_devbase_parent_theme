@@ -3,5 +3,5 @@
 		'wp-escape-html',
 		'wp-polyfill'
 	),
-	'version' => '843e4342dd1d08aede2c'
+	'version' => '7c3625497b6279463db4'
 );

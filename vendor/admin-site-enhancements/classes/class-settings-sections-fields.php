@@ -889,7 +889,7 @@ class Settings_Sections_Fields {
                     '280px' => '280px',
                     '300px' => '300px',
                 ),
-                'field_select_default' => 200,
+                'field_select_default' => '200px',
                 'field_intro'          => '',
                 'field_description'    => '',
                 'class'                => 'asenha-number asenha-hide-th extra-narrow shift-up admin-interface ' . $field_slug,
@@ -1381,7 +1381,7 @@ class Settings_Sections_Fields {
                 'field_type'        => 'textarea',
                 'field_rows'        => 3,
                 'field_intro'       => '',
-                'field_description' => __( 'Enter one path per line. Use / for the homepage.', 'admin-site-enhancements' ),
+                'field_description' => __( 'Enter one path per line. Use / for the homepage. Whitelisted pages must render their login form using standard WordPress login form hooks (such as wp_login_form() or the login_form action) so a signed token can be included.', 'admin-site-enhancements' ),
                 'field_placeholder' => __( 'e.g. dashboard', 'admin-site-enhancements' ),
                 'class'             => 'asenha-textarea margin-top-16 login-logout ' . $field_slug,
             )
@@ -2748,7 +2748,7 @@ class Settings_Sections_Fields {
             'main-section',
             array(
                 'option_name'       => ASENHA_SLUG_U,
-                'field_description' => __( 'For example, if your site is behind a trusted proxy, it\'s a good idea to use the <code>HTTP_X_FORWARDED_FOR</code> header. Leave empty to use the default detection method.' ),
+                'field_description' => __( 'For example, if your site is behind a trusted proxy, you can use <code>HTTP_X_FORWARDED_FOR</code>, <code>HTTP_CF_CONNECTING_IP</code>, or <code>HTTP_X_REAL_IP</code>. Multi-IP headers are read right-to-left (ignoring spoofed leftmost entries), skipping private addresses of internal proxies. If your site is behind a CDN and another proxy, or to restrict header trust to specific proxy IPs or CIDRs, define <code>ASENHA_TRUSTED_PROXIES</code> or filter <code>asenha_trusted_proxy_ips</code>. Leave empty to use <code>REMOTE_ADDR</code>.', 'admin-site-enhancements' ),
                 'class'             => 'asenha-description security ' . $field_slug,
             )
         );
@@ -2814,30 +2814,7 @@ class Settings_Sections_Fields {
                 'field_min'         => 1,
                 'field_max'         => 256,
                 'field_description' => '',
-                'class'             => 'asenha-text with-prefix-suffix narrow no-margin security ' . $field_slug,
-            )
-        );
-        $field_id = 'password_policy_require';
-        $field_slug = 'password-policy-require';
-        $require_options = array(
-            __( 'Uppercase letters (A–Z)', 'admin-site-enhancements' )          => 'uppercase',
-            __( 'Lowercase letters (a–z)', 'admin-site-enhancements' )          => 'lowercase',
-            __( 'Digits (0–9)', 'admin-site-enhancements' )                     => 'digit',
-            __( 'Special characters (&, @, #, etc.)', 'admin-site-enhancements' ) => 'special',
-        );
-        add_settings_field(
-            $field_id,
-            __( 'Require:', 'admin-site-enhancements' ),
-            [$render_field, 'render_checkboxes_subfield'],
-            ASENHA_SLUG,
-            'main-section',
-            array(
-                'field_id'      => $field_id,
-                'field_name'    => ASENHA_SLUG_U . '[' . $field_id . '][]',
-                'field_options' => $require_options,
-                'field_default' => array(),
-                'layout'        => 'vertical',
-                'class'         => 'asenha-checkboxes margin-top-8 security ' . $field_slug,
+                'class'             => 'asenha-text with-prefix-suffix narrow no-margin security password-policy-settings-mode-shared ' . $field_slug,
             )
         );
         $field_id = 'password_policy_min_unique_chars';
@@ -2860,7 +2837,30 @@ class Settings_Sections_Fields {
                 'field_min'         => 0,
                 'field_max'         => 256,
                 'field_description' => '',
-                'class'             => 'asenha-text with-prefix-suffix narrow no-margin security ' . $field_slug,
+                'class'             => 'asenha-text with-prefix-suffix narrow no-margin security password-policy-settings-mode-shared ' . $field_slug,
+            )
+        );
+        $field_id = 'password_policy_require';
+        $field_slug = 'password-policy-require';
+        $require_options = array(
+            __( 'Uppercase letters (A–Z)', 'admin-site-enhancements' )          => 'uppercase',
+            __( 'Lowercase letters (a–z)', 'admin-site-enhancements' )          => 'lowercase',
+            __( 'Digits (0–9)', 'admin-site-enhancements' )                     => 'digit',
+            __( 'Special characters (&, @, #, etc.)', 'admin-site-enhancements' ) => 'special',
+        );
+        add_settings_field(
+            $field_id,
+            __( 'Require:', 'admin-site-enhancements' ),
+            [$render_field, 'render_checkboxes_subfield'],
+            ASENHA_SLUG,
+            'main-section',
+            array(
+                'field_id'      => $field_id,
+                'field_name'    => ASENHA_SLUG_U . '[' . $field_id . '][]',
+                'field_options' => $require_options,
+                'field_default' => array(),
+                'layout'        => 'vertical',
+                'class'         => 'asenha-checkboxes margin-top-8 security password-policy-settings-mode-shared ' . $field_slug,
             )
         );
         // Obfuscate Author Slugs
@@ -4256,6 +4256,23 @@ class Settings_Sections_Fields {
                 'class'             => 'asenha-text with-prefix-suffix utilities ' . $field_slug,
             )
         );
+        // Turns off the REST API gate. In Pro, admin-page.js places it below the REST route whitelist.
+        $field_id = 'password_protection_allow_rest_api';
+        $field_slug = 'password-protection-allow-rest-api';
+        add_settings_field(
+            $field_id,
+            '',
+            [$render_field, 'render_checkbox_plain'],
+            ASENHA_SLUG,
+            'main-section',
+            array(
+                'option_name' => ASENHA_SLUG_U,
+                'field_id'    => $field_id,
+                'field_name'  => ASENHA_SLUG_U . '[' . $field_id . ']',
+                'field_label' => __( 'Allow all REST API requests. Visitors who haven\'t entered the password can still use the REST API, e.g. for a headless frontend or an app.', 'admin-site-enhancements' ),
+                'class'       => 'asenha-checkbox asenha-hide-th asenha-th-border-top asenha-th-border-bottom margin-top-8 utilities ' . $field_slug,
+            )
+        );
         $field_id = 'password_protection_notes';
         $field_slug = 'password-protection-notes';
         add_settings_field(
@@ -4306,6 +4323,23 @@ class Settings_Sections_Fields {
             'main-section',
             array(
                 'html' => '<div class="subfields-container subfields-in-column maintenance-page-type-custom"></div>',
+            )
+        );
+        // Turns off the REST API gate. In Pro, admin-page.js places it below the REST route whitelist.
+        $field_id = 'maintenance_mode_allow_rest_api';
+        $field_slug = 'maintenance-mode-allow-rest-api';
+        add_settings_field(
+            $field_id,
+            '',
+            [$render_field, 'render_checkbox_plain'],
+            ASENHA_SLUG,
+            'main-section',
+            array(
+                'option_name' => ASENHA_SLUG_U,
+                'field_id'    => $field_id,
+                'field_name'  => ASENHA_SLUG_U . '[' . $field_id . ']',
+                'field_label' => __( 'Allow all REST API requests while maintenance mode is on, e.g. for a headless frontend or an app.', 'admin-site-enhancements' ),
+                'class'       => 'asenha-checkbox asenha-hide-th asenha-th-border-top asenha-th-border-bottom margin-top-8 utilities ' . $field_slug,
             )
         );
         $field_id = 'maintenance_page_heading';

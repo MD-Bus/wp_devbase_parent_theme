@@ -131,14 +131,24 @@ class ASENHA_Rollback_Logger {
 	 * @return int|WP_Error
 	 */
 	public function update_log_note( $post_id, $note_html ) {
-		$post_id   = absint( $post_id );
+		$post_id = absint( $post_id );
+		$post    = ( $post_id > 0 ) ? get_post( $post_id ) : null;
+
+		if ( ! $post instanceof WP_Post || self::POST_TYPE !== $post->post_type ) {
+			return new WP_Error(
+				'asenha_rollback_invalid_log',
+				__( 'The selected rollback log entry could not be found.', 'admin-site-enhancements' )
+			);
+		}
+
 		$note_html = wp_kses_post( $note_html );
+		$excerpt   = $this->helper->get_note_excerpt( $note_html );
 
 		return wp_update_post(
 			array(
 				'ID'           => $post_id,
-				'post_content' => $note_html,
-				'post_excerpt' => $this->helper->get_note_excerpt( $note_html ),
+				'post_content' => wp_slash( $note_html ),
+				'post_excerpt' => wp_slash( $excerpt ),
 			),
 			true
 		);

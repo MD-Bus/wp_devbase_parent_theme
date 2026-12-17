@@ -556,6 +556,58 @@ class Admin_Site_Enhancements {
                     10,
                     2
                 );
+                // Emit signed whitelist tokens on frontend login forms rendered on "Allow login from" paths
+                add_filter(
+                    'login_form_middle',
+                    [$change_login_url, 'add_whitelist_token_to_login_form_filter'],
+                    10,
+                    2
+                );
+                add_action(
+                    'login_form',
+                    [$change_login_url, 'output_whitelist_token_in_login_form'],
+                    10,
+                    0
+                );
+                // ...and on frontend lost password / registration forms that fire the core form actions
+                add_action(
+                    'lostpassword_form',
+                    [$change_login_url, 'output_whitelist_token_in_login_form'],
+                    10,
+                    0
+                );
+                add_action(
+                    'register_form',
+                    [$change_login_url, 'output_whitelist_token_in_login_form'],
+                    10,
+                    0
+                );
+                // ...and, via a small script, on hand-built forms posting to wp-login.php (e.g. the Divi Login module)
+                add_action( 'wp_enqueue_scripts', [$change_login_url, 'enqueue_whitelist_token_script'] );
+                // Let Paid Memberships Pro login forms post to wp-login.php with a signed server marker.
+                // PMPro adds its pmpro_login_form_used field on login_form_top at priority 10.
+                add_filter(
+                    'login_form_top',
+                    [$change_login_url, 'add_marker_to_pmpro_login_form'],
+                    20,
+                    2
+                );
+                // PMPro's lost password form posts to wp-login.php?action=lostpassword without firing lostpassword_form
+                add_action( 'pmpro_lost_password_before_submit_button', [$change_login_url, 'output_frontend_login_marker'] );
+                // Add a signed nonce to lostpassword and register forms so POSTs require proof of slug knowledge
+                add_action( 'lostpassword_form', [$change_login_url, 'add_login_action_nonce_field'] );
+                add_action( 'register_form', [$change_login_url, 'add_login_action_nonce_field'] );
+                // Remember verified password-reset sessions so rp/resetpass only keep the slug after key verification
+                add_action(
+                    'validate_password_reset',
+                    [$change_login_url, 'remember_verified_reset_user'],
+                    0,
+                    2
+                );
+                // Prevent core's 404 admin-location redirects (/login.php, /dashboard, /admin, /login) from exposing the custom slug
+                remove_action( 'template_redirect', 'wp_redirect_admin_locations', 1000 );
+                // ...but keep those shortcuts working for logged-in users, who already know the slug
+                add_action( 'template_redirect', [$change_login_url, 'maybe_redirect_admin_locations'], 1000 );
                 // Remember the user that wp_logout() logs out, so the logout redirect that WordPress
                 // builds from wp_login_url() keeps the custom login slug. See visitor_knows_custom_login_slug().
                 add_action( 'wp_logout', [$change_login_url, 'remember_logged_out_user'], 0 );
@@ -1074,6 +1126,27 @@ class Admin_Site_Enhancements {
                 10,
                 2
             );
+            // Cover REST API Application Passwords (wp_validate_application_password bypasses authenticate / wp_login_failed).
+            add_filter( 'application_password_is_api_request', [$limit_login_attempts, 'maybe_block_locked_out_application_password'], 999 );
+            add_action(
+                'wp_authenticate_application_password_errors',
+                [$limit_login_attempts, 'block_locked_out_application_password_errors'],
+                10,
+                2
+            );
+            add_action(
+                'application_password_failed_authentication',
+                [$limit_login_attempts, 'log_failed_application_password'],
+                10,
+                1
+            );
+            add_action(
+                'application_password_did_authenticate',
+                [$limit_login_attempts, 'clear_failed_login_log_on_application_password'],
+                10,
+                1
+            );
+            add_filter( 'rest_authentication_errors', [$limit_login_attempts, 'maybe_return_application_password_lockout_error'], 85 );
         }
         // Password Policy
         if ( array_key_exists( 'password_policy', $options ) && $options['password_policy'] ) {
@@ -1105,6 +1178,7 @@ class Admin_Site_Enhancements {
             );
             add_filter( 'password_hint', [$password_policy, 'filter_password_hint'] );
             add_action( 'admin_enqueue_scripts', [$password_policy, 'enqueue_admin_password_hint'] );
+            add_action( 'login_enqueue_scripts', [$password_policy, 'enqueue_login_password_checklist'] );
             add_action( 'admin_notices', [$password_policy, 'maybe_show_conflict_notice'] );
         }
         // Obfuscate Author Slugs
@@ -1117,11 +1191,18 @@ class Admin_Site_Enhancements {
                 10,
                 3
             );
+            add_filter( 'body_class', [$obfuscate_author_slugs, 'alter_body_class'], 20 );
             add_filter(
                 'rest_prepare_user',
                 [$obfuscate_author_slugs, 'alter_json_users'],
                 10,
                 3
+            );
+            add_filter(
+                'rest_user_query',
+                [$obfuscate_author_slugs, 'alter_rest_user_query'],
+                10,
+                2
             );
         }
         // Email Address Obfuscator
@@ -1349,6 +1430,10 @@ class Admin_Site_Enhancements {
             add_action( 'init', [$password_protection, 'maybe_process_login'], 1 );
             add_action( 'init', [$password_protection, 'ajax_gate'], 20 );
             // After typical CPT registration; still before wp_ajax_*
+            add_filter( 'xmlrpc_methods', [$password_protection, 'xmlrpc_gate'] );
+            // xmlrpc.php never reaches template_redirect
+            add_action( 'init', [$password_protection, 'xmlrpc_rsd_gate'], 20 );
+            // xmlrpc.php?rsd exits before xmlrpc_methods fires
             add_action( 'asenha_password_protection_error_messages', [$password_protection, 'add_login_error_messages'] );
             if ( function_exists( 'wp_site_icon' ) ) {
                 // WP v4.3+
