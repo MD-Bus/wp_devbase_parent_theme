@@ -10,6 +10,31 @@ see the README's Versioning section. Every release needs a section here.
 
 ## [Unreleased]
 
+## [1.59.0] — 2026-12-18
+
+Only shop sites are affected: their installed copy of WooCommerce updates itself after this release, the next time someone opens wp-admin.
+
+### Added
+
+- **WooCommerce 11.3.2 → 11.4.1**, a feature release. What a shop owner will notice:
+  - Product, category and shop links shared on social networks now show the price, stock, rating and images. Checked next to The SEO Framework: no duplicate tags.
+  - A field for the manufacturer part number (MPN), a visibility filter in the product list, and bulk actions for webhooks.
+  - In My Account > Addresses, a link copies the billing or shipping address into the empty one.
+  - A setting to skip the "Cancelled order" email for orders cancelled automatically when the stock hold runs out.
+- **AI shopping, new in WooCommerce: on by default for new shops, off for existing ones.** It lets AI assistants search the catalogue, build a cart and send the buyer to the shop to pay. The switch is in WooCommerce > Settings > AI tools.
+- Every shop, existing ones included, now answers `/llms.txt` with a short guide to the shop for AI assistants, unless something else already provides that file.
+
+### Changed
+
+- Many checkout fixes: no duplicate order when a customer retries a payment that went through, purchased items no longer return to the cart, a rejected coupon no longer blocks the order, and quick changes to quantities or shipping are no longer lost.
+- Cart, Checkout, My Account and Review Order pages are left out of WordPress's own sitemap.
+- Cart and Checkout buttons now follow the theme's global button styles, and the 1000px maximum width on Cart, Checkout and My Account is gone. **Look at those pages on a shop with a custom design.**
+- Several JavaScript libraries bundled with WooCommerce were updated for reported security issues.
+- **Templates changed**, including `cart/cart.php`, `cart/mini-cart.php`, `checkout/payment.php`, `checkout/form-pay.php`, `checkout/review-order.php` and `global/quantity-input.php`. A child theme that overrides one should compare its copy (WooCommerce > Status lists outdated ones).
+- The shop database gets a small update (an MPN column, a table for AI shopping requests).
+
+Dependabot PR #26. Upgraded from 11.3.2 on a throwaway WordPress 7.2 (PHP 8.2): WooCommerce updated itself, the database update ran, an order went through the Checkout block's API and opened in the admin, and there were no new PHP errors.
+
 ## [1.58.5] — 2026-12-18
 
 ### Security
