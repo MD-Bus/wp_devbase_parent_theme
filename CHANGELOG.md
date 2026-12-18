@@ -10,6 +10,28 @@ see the README's Versioning section. Every release needs a section here.
 
 ## [Unreleased]
 
+## [1.58.5] — 2026-12-18
+
+### Security
+
+- **Secure Custom Fields 6.9.11 → 6.9.12.** A security release with about 20 fixes. The main ones:
+  - A visitor could learn the order of private posts' attachments through the Gallery field, and a subscriber could load every user on the site in one request. Both are closed.
+  - Anyone who could see a form could check values against fields that were not on it. Validation now covers only the fields the person can edit or was shown.
+  - A contributor's text such as `&lt;iframe&gt;` could turn into real markup when someone else saved the post. It now stays text.
+  - The `[acf]` shortcode no longer prints password fields or WooCommerce order fields, and no longer runs inside search terms or the older list widgets (Recent Comments, RSS). **A site that prints such a field with the shortcode will see it disappear.**
+- **Admin and Site Enhancements 9.5.1 → 9.5.2.** Hardens many of its modules. What matters here:
+  - **Limit Login Attempts, which the theme turns on by default, now also counts failed application passwords.** A tool or AI client that keeps using a wrong one is locked out like a failed login (error 429), and so is everyone on the same IP address. Correct application passwords work as before.
+  - Several failed logins sent at the same moment can no longer slip past the lockout. This adds a column to its log table; ASE adds it by itself at the next login check.
+  - SVG Upload uses a newer version of its file cleaner.
+
+### Changed
+
+- **Admin and Site Enhancements 9.5.2** also has a new option for Password Protection and Maintenance Mode: allow all REST API requests while the pages stay protected.
+- **Timber 2.5.2 → 2.6.0.** Mostly fixes: images, menus, pagination, excerpts and looking up posts by title or slug. Its new "reuse one Twig environment" speed option is off by default, and the theme leaves it off.
+- **composer/installers 2.3.0 → 2.4.0**, a build tool that does nothing on a site.
+
+Dependabot PR #25. Upgraded from 1.58.4 on a throwaway WordPress 7.2 (PHP 8.2): the login table upgraded itself, the lockout and application passwords worked, every Theme Settings section opened and saved, and the front end, admin and a shop order gave no new PHP errors.
+
 ## [1.58.4] — 2026-12-12
 
 ### Changed
