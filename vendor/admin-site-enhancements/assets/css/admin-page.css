@@ -1067,6 +1067,10 @@ input[type="search"]#module-search-input.has-text-input {
     display: block;
 }
 
+.asenha-radio-buttons > td > .asenha-subfield-description {
+    margin-top: 8px;
+}
+
 .asenha-subfield-description.media-subfield,
 .login-attempts-log-table .asenha-subfield-description {
     margin-top: 8px;
@@ -1084,7 +1088,7 @@ input[type="search"]#module-search-input.has-text-input {
     padding: 8px 16px;
 }
 
-.rest-api-routes-list .asenha-subfield-scrollable-content {
+.asenha-rest-api-routes-list .asenha-subfield-scrollable-content {
     height: auto;
     max-height: 332px;
     overflow-y: auto;
@@ -1115,19 +1119,28 @@ input[type="search"]#module-search-input.has-text-input {
 }
 
 .rest-api-route-group > summary::before {
-    content: '▸';
+    content: '';
     display: inline-block;
-    width: 12px;
-    margin-right: 6px;
-    color: #646970;
+    width: 0;
+    height: 0;
+    margin: -2px 10px 0 2px;
+    border-style: solid;
+    border-width: 5px 0 5px 7px;
+    border-color: transparent transparent transparent #646970;
+    vertical-align: middle;
+    transition: transform 0.15s ease;
 }
 
 .rest-api-route-group[open] > summary::before {
-    content: '▾';
+    transform: rotate(90deg);
 }
 
 .rest-api-route-group > summary:hover {
     color: #2271b1;
+}
+
+.rest-api-route-group > summary:hover::before {
+    border-left-color: #2271b1;
 }
 
 .rest-api-route-group .route-count {
@@ -1136,7 +1149,7 @@ input[type="search"]#module-search-input.has-text-input {
 }
 
 .asenha-subfields .rest-api-route-group > ul:not(.ui-sortable) {
-    margin: 6px 0 10px 18px;
+    margin: 6px 0 10px 19px;
     padding-left: 0;
     list-style: none;
 }
@@ -1510,7 +1523,7 @@ input[type="search"]#module-search-input.has-text-input {
 }
 
 .form-table .asenha-subfields tr:not(.datatable-tr).margin-top-m8 {
-    margin-top: -8px;
+    margin-top: -8px !important;
 }
 
 .form-table .asenha-subfields tr:not(.datatable-tr).shift-more-up,

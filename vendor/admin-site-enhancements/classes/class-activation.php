@@ -13,8 +13,9 @@ class Activation {
 	 * Target schema version for the failed logins log table.
 	 *
 	 * @since 9.0.2
+	 * @since 9.5.2 Added lockout_until column for race-free lockout windows.
 	 */
-	const FAILED_LOGINS_DB_VERSION = '1.1.0';
+	const FAILED_LOGINS_DB_VERSION = '1.2.0';
 
 	/**
 	 * Create failed login log table for Limit Login Attempts feature
@@ -60,6 +61,7 @@ class Activation {
             lockout_count int(10) NOT NULL DEFAULT '0',
             request_uri varchar(255) NOT NULL DEFAULT '',
             unixtime int(10) NOT NULL DEFAULT '0',
+            lockout_until int(10) NOT NULL DEFAULT '0',
             datetime_wp varchar(36) NOT NULL DEFAULT '',
             info varchar(64) NOT NULL DEFAULT '',
             UNIQUE (ip_address),
@@ -106,11 +108,14 @@ class Activation {
 		}
 
 		$column_lengths = array();
+		$column_names   = array();
 
 		foreach ( $columns as $column ) {
 			if ( ! isset( $column['Field'], $column['Type'] ) ) {
 				continue;
 			}
+
+			$column_names[ $column['Field'] ] = true;
 
 			if ( preg_match( '/varchar\((\d+)\)/i', $column['Type'], $matches ) ) {
 				$column_lengths[ $column['Field'] ] = (int) $matches[1];
@@ -125,6 +130,20 @@ class Activation {
 		if ( isset( $column_lengths['request_uri'] ) && $column_lengths['request_uri'] < 255 ) {
 			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.SchemaChange, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 			$wpdb->query( "ALTER TABLE `{$table_name}` MODIFY request_uri varchar(255) NOT NULL DEFAULT ''" );
+		}
+
+		if ( ! isset( $column_names['lockout_until'] ) ) {
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.SchemaChange, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+			$wpdb->query( "ALTER TABLE `{$table_name}` ADD COLUMN lockout_until int(10) NOT NULL DEFAULT '0'" );
+
+			// Only record the new version once the column really exists. Otherwise the upgrade
+			// is retried on the next login check instead of leaving every later write failing.
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+			$lockout_until_column = $wpdb->get_results( "SHOW COLUMNS FROM `{$table_name}` LIKE 'lockout_until'", ARRAY_A );
+
+			if ( empty( $lockout_until_column ) ) {
+				return;
+			}
 		}
 
 		update_option( $version_key, $target, false );

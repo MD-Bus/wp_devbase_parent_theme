@@ -5,7 +5,7 @@ Donate link: https://bowo.io/asenha-sp-rdm
 Tags: enhancements, tweaks, optimizations, tools  
 Requires at least: 4.6  
 Tested up to: 7.2  
-Stable tag: 9.5.1  
+Stable tag: 9.5.2  
 Requires PHP: 5.6  
 License: GPLv2 or later  
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
@@ -43,7 +43,7 @@ _"ASE is an amazing plugin! **Time and money saver**. Thank you!"_ ~[Iulian Baci
 ### FEATURES & MODULES
 
 **82 modules** in total:  
-**63 free modules** (35 has Pro features) | **19 Pro modules**
+**63 free modules** (36 has Pro features) | **19 Pro modules**
 
 [**See all features >>**](https://www.wpase.com/features/)
 
@@ -120,12 +120,12 @@ _"ASE is an amazing plugin! **Time and money saver**. Thank you!"_ ~[Iulian Baci
 * **Disable Embeds**. Stop your content from being embedded elsewhere and block non-whitelisted embeds on your site.
 * **Disable Updates**. Disable core, theme and plugin updates, update checks, notices and emails. [ASE Pro](https://www.wpase.com/rdme-to-web) adds granular control per update type, a core security mode, and hiding of update notices, emails and menus.
 * **Disable Author Archives**. Return a 404 for author archives and remove their links and sitemap entries.
-* **Disable Smaller Components**, e.g. generator tag, WLW manifest, RSD and shortlink tags, dashicons, emoji, jQuery Migrate, block-based widgets, lazy load, application passwords, admin email verification and the plugin / theme editor.
+* **Disable Smaller Components**, e.g. generator tag, WLW manifest, RSD and shortlink tags, dashicons, emoji, jQuery Migrate, block-based widgets, lazy load, application passwords, admin email verification, random posts and the plugin / theme editor.
 
 ### Security
 
 * **Limit Login Attempts**. Limit failed logins per IP address to stop brute force attacks. [ASE Pro](https://www.wpase.com/rdme-to-web) adds IP whitelisting.
-* **Password Policy**. Enforce minimum length and complexity rules for user passwords.
+* **Password Policy**. Enforce minimum length and complexity rules for user passwords. [ASE Pro](https://www.wpase.com/rdme-to-web) adds per-role policies, a maximum length, WooCommerce enforcement, and rules against password reuse, username fragments, near-identical changes and restricted words.
 * **[[ASE Pro](https://www.wpase.com/rdme-to-web)] CAPTCHA Protection**. [ALTCHA](https://altcha.org/) (self-hosted, GDPR-compliant), Google reCaptcha v2 / v3 and Cloudflare Turnstile for WordPress and WooCommerce forms.
 * **[[ASE Pro](https://www.wpase.com/rdme-to-web)] Two-Factor Authentication (2FA)**. Per-role 2FA with a grace period, using an authenticator app (TOTP), recovery codes or email.
 * **Obfuscate Author Slugs**. Hide usernames in public author URLs.
@@ -212,48 +212,43 @@ ASE does not officially support multisite. Please use at your own risk. That sai
 
 ## Changelog
 
-**Admin and Site Enhancements (ASE) v1.0.0** was released on October 17, 2022. Since then, there have been **95 _major_ releases** (e.g. 1.1.0 ) and **217 _minor_ releases** (e.g. 4.9.1), for a **total of 312 releases**.
+**Admin and Site Enhancements (ASE) v1.0.0** was released on October 17, 2022. Since then, there have been **95 _major_ releases** (e.g. 1.1.0 ) and **218 _minor_ releases** (e.g. 4.9.1), for a **total of 313 releases**.
 
 Each **_major release_** usually corresponds with the addition of one new module/feature. Each module/feature usually is the equivalent of one (or more) single-purpose plugin. Each **_minor release_** usually contain one or more bugfix or improvements to existing modules/features.
 
 [**Upgrade to ASE Pro**](https://www.wpase.com/chnlg-to-web). **Currently on YEAR END SALE, 20% discount on new license and license upgrade**. Lifetime Deal (LTD) available.
 
-### 9.5.1 (2026.12.07) - ASE Free and Pro
+### 9.5.2 (2026.12.14) - ASE Free and Pro
 
-* **[FIXED in Free and Pro] Content Management >> SVG Upload**: SVG uploads no longer fail on sites that keep uploads behind a stream wrapper, such as S3 Uploads (s3://). Props to Rajan D. for reporting the issue.
+* **[IMPROVED in Free and Pro] Security Hardening**: Hardened access controls, authentication/site gates, input validation, and resource limits across the following modules: Content Order, SVG Upload, Wider Admin Menu, Change Login URL, Manage robots.txt, Disable REST API, Limit Login Attempts, Obfuscate Author Slugs, Image Upload Control, Plugins and Themes Rollback, User Role Manager, Multiple User Roles, View Admin as Role, Password Protection, Maintenance Mode, and (in Pro) CAPTCHA Protection.
 
-* **[FIXED in Free and Pro] Log In/Out & Register >> Change Login URL**: Logging out now returns you to the custom login page again, instead of the not-found (404) page. This was a regression in v9.5.0. Props to Toby B. and Lucas for reporting the issue.
+* **[IMPROVED in Free and Pro] Utilities >> Password Protection & Maintenance Mode**: 
+  * [Pro >> Maintenance Mode ] Added an option to allow access to REST API routes that contain certain strings while maintenance mode is on.
+  * [Pro] Added a toggleable list of REST API Routes for reference when excluding routes from being disabled.
+  * [Free and Pro] Added an option to allow all REST API requests while the module is on, e.g. for a headless frontend or an app that reads from the site. The site's pages stay protected. Props to [ErinGibsonCo](https://wordpress.org/support/users/erinfriction/) for [prompting](https://wordpress.org/support/topic/feature-request-option-to-exclude-rest-api-from-maintenance-mode/) this improvement.
 
-* **[FIXED in Free and Pro] Utilities >> Maintenance Mode & Password Protection**: Novamira 2.0 connections no longer break when Maintenance Mode or Password Protection is on. Its new authorize link, its fallback endpoints for MCP clients, and its signed status links can now get through. The rest of the REST API stays blocked for logged-out visitors. Props to Killian S. for reporting the issue in detail.
+* **[IMPROVED and FIXED in Pro] Content Management >> Media Categories**: 
+  * Long category names will now properly wrap into the next line instead of sliding under the term count. Props to Joe S. for prompting this improvement.
+  * "All Media" and "Uncategorized" now show a counter as well. Props to Joe S. for prompting this improvement.
+  * added an option to show "Expand all" and "Collapse all" links to the category tree. Alt-click (Option-click on Mac) a category's + / − icon to open or close all its sub-categories. Props to Joe S. for prompting this improvement.
+  * added a "Freely adjustable" as a width option for the side panel, adjustable via drag-release. Props to Joe S. for prompting this improvement.
+  * Fixed a PHP warning, "Undefined array key 'query'", that filled the error log while the media library was used in the Bricks builder. Props to Bryan F. for reporting this.
 
-* **[IMPROVED in Pro] Utilities >> Form Builder**: added an option to allow non-administrator roles access to form entries, across all forms or only for selected forms. Props to Simon for suggesting this improvement.
+* **[IMPROVED in Pro] Security >> Password Policy**: 
+  * Prevent reuse of previous passwords, limit consecutive characters from the username, require a minimum number of character changes from the current password, and block restricted words or phrases.
+  * Added per-role policies and a configurable maximum length. 
+  * Added enforcement on WooCommerce registration, checkout account creation (classic and Store API), account details, and password reset.
 
-* **[IMPROVED in Pro] Disable Components >> Disable REST API**: add a toggleable list of REST API Routes for reference when excluding routes from being disabled.
+* **[FIXED in Pro] Utilities >> Form Builder**: Dragging and dropping a field in the builder of a long form no longer freezes the page or triggers the browser's "Page Unresponsive" dialog. Props to Javier R. for reporting the issue and facilitating the troubleshooting process.
 
-* **[FIXED in Pro] Utilities >> Site Backup and Migration**: 
-  * Migrating from a site that has Disable REST API, Password Protection or Maintenance Mode turned on no longer fails with "The REST API has been restricted to authenticated users." or a similar error. Those modules now let the migration's transfer requests through, and each request still has to pass its own transfer key check. Disable REST API also no longer blocks the backup worker's REST fallback. Props to Uli L. for reporting the issue.
-  * Sync (Push and Pull) now renames prefix-scoped keys such as user_roles and capabilities to the destination's table prefix, so admins are no longer locked out when the two sites use different table prefixes. Props to Matija S. for reporting the issue in great detail.
-
-* **[FIXED in Pro] Custom Code >> Code Snippets Manager**:
-  * A PHP snippet whose hook callback ends the request with `exit` (e.g. right after a redirect) no longer gets unrelated PHP notices or errors from other plugins blamed on it. Warnings and notices are now only attributed to a snippet when they come from the snippet's own file. Props to Anthony V. for reporting the issue in great detail.
-  * A snippet's error status is no longer saved during `plugins_loaded`. It is now saved once WordPress has finished loading. The early save could crash plugins that react to post meta updates (e.g. WP Grid Builder's indexer together with ACF) and cause intermittent HTTP 500 errors. Props to Anthony V. for reporting the issue in great detail.
-
-* **[FIXED in Pro] Content Management >> Content Order**: fixed the PHP warning "Attempt to read property "object_type" on false" on category, tag and taxonomy archive pages that use JetEngine or JetWooBuilder listings. Props to @clickdreams for reporting the issue.
-
-* **[FIXED in Pro] Content Management >> Media Replacement**: fixed replaced media files getting a ./filename.jpg path when uploads are not organized into year/month folders, which broke their URLs. Affected media files are repaired automatically after updating. Props to Rainer B. for reporting the issue.
-
-### 9.5.0.1 (2026.12.02) - ASE Pro
-
-* **[FIXED in Pro] Security >> Two-Factor Authentication (2FA)**: the Administrator role is listed again under "Enable and require 2FA only for" and in the "Different settings per user role" settings. It went missing in 9.5.0. If you saved ASE settings while on 9.5.0, please re-check Administrator and save again.
-
-* **[FIXED in Pro] Disable Components >> Disable REST API**: the Administrator role is listed again under "Enable access for the following, authenticated user role(s)". In 9.5.0, saving ASE settings could turn off REST API access for administrators, which breaks the block editor, Elementor and similar tools. Administrator access is turned back on once on update.
-
-* **[FIXED in Pro] Log In/Out & Register >> Redirect After Login / Logout**: the Administrator role is listed again. If you saved ASE settings while on 9.5.0, please re-check the redirect for administrators.
+* **[FIXED in Pro] Content Management >> Custom Content Types**: 
+  * Term archive URLs of a custom taxonomy whose rewrite slug sits under a hierarchical post type's slug (e.g. /properties/type/meeting-rooms/) no longer return a 404. Props to Stijn V. for reporting the issue in detail.
+  * [WPML Integration] Custom post types and taxonomies set to "Translatable, use fallback if missing" no longer switch back to "Not translatable" after a WPML update (to v5.2.0 or greater) or when plugins are turned off and on again. If this already happened on your site, please select the translation mode again once. Props to @kcsagency for reporting the issue in great detail.
 
 * **[TRANSLATION in Free and Pro]** ASE is now being translated into [41 languages](https://translate.wpase.com/):
   * **Added new/improved translation** for:
-    * ASE Free: Updated Turkish, Spanish (Spain), Slovak, Serbian, Portuguese (Brazil), Polish, Norwegian, German (Formal), Galician, Dutch (Netherlands), Arabic.
-    * ASE Pro: Updated German (Formal), Portuguese (Brazil), Indonesian, Czech, Dutch, Spanish, Norwegian, Polish.
+    * ASE Free: Updated German (Formal), Turkish, Slovak, Serbian, Portuguese (Brazil), Ppolish, Norwegian, Galician, Arabic.
+    * ASE Pro: Updated Arabic, German (Formal), Portuguese (Brazil).
   * **More strings have been internationalized**. @Translators, please visit the respective project pages for the Free and Pro versions to translate the new strings, if you havent' done so already.
   * **Interested to help translate or improve the translation?** Please go to [https://translate.wpase.com](https://translate.wpase.com) for more info.
   * **[Chinese (China)](https://translate.wordpress.org/locale/zh-cn/default/wp-plugins/admin-site-enhancements/)**: ASE Free and Pro (completed). Props to [@bricksvip](https://profiles.wordpress.org/bricksvip/) et al. Current status: [39 strings untranslated](https://translate.wordpress.org/projects/wp-plugins/admin-site-enhancements/stable/zh-cn/default/?filters%5Bstatus%5D=untranslated).

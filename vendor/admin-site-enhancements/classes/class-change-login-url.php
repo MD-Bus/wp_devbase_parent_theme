@@ -23,6 +23,41 @@ class Change_Login_URL {
     const FRONTEND_LOGIN_NONCE_FIELD = 'asenha_clu_login_nonce';
 
     /**
+     * Nonce action for hidden markers added to lostpassword and register forms.
+     *
+     * @since 9.5.2
+     */
+    const LOGIN_ACTION_NONCE_ACTION = 'asenha_clu_login_action';
+
+    /**
+     * POST field name of the lostpassword / register form marker.
+     *
+     * @since 9.5.2
+     */
+    const LOGIN_ACTION_NONCE_FIELD = 'asenha_clu_action_nonce';
+
+    /**
+     * Nonce action for signed whitelist tokens emitted on whitelisted frontend login forms.
+     *
+     * @since 9.5.2
+     */
+    const WHITELIST_TOKEN_NONCE_ACTION = 'asenha_clu_whitelist';
+
+    /**
+     * POST field name of the whitelist token nonce.
+     *
+     * @since 9.5.2
+     */
+    const WHITELIST_TOKEN_NONCE_FIELD = 'asenha_clu_whitelist_nonce';
+
+    /**
+     * POST field name of the HMAC-signed whitelist path token.
+     *
+     * @since 9.5.2
+     */
+    const WHITELIST_TOKEN_FIELD = 'asenha_clu_whitelist_token';
+
+    /**
      * ID of the user that wp_logout() logged out in this request, or 0.
      *
      * Static, because bootstrap.php and other classes create separate instances.
@@ -32,6 +67,17 @@ class Change_Login_URL {
      * @var int
      */
     private static $logged_out_user_id = 0;
+
+    /**
+     * ID of the user whose password-reset key was verified in this request, or 0.
+     *
+     * Static, because bootstrap.php and other classes create separate instances.
+     *
+     * @since 9.5.2
+     *
+     * @var int
+     */
+    private static $verified_reset_user_id = 0;
 
     /**
      * Remember which user was just logged out.
@@ -47,6 +93,168 @@ class Change_Login_URL {
      */
     public function remember_logged_out_user( $user_id = 0 ) {
         self::$logged_out_user_id = absint( $user_id );
+    }
+
+    /**
+     * Remember the user whose password-reset key WordPress verified in this request.
+     *
+     * Hooked to validate_password_reset (runs in wp-login.php only after
+     * check_password_reset_key() succeeds).
+     *
+     * @since 9.5.2
+     *
+     * @param \WP_Error         $errors Validation errors object.
+     * @param \WP_User|\WP_Error $user   Verified user object or error.
+     */
+    public function remember_verified_reset_user( $errors, $user ) {
+        unset($errors);
+        if ( $user instanceof \WP_User && $user->ID > 0 ) {
+            self::$verified_reset_user_id = (int) $user->ID;
+        } else {
+            self::$verified_reset_user_id = 0;
+        }
+    }
+
+    /**
+     * Reset the remembered password-reset user ID (used in tests).
+     *
+     * @since 9.5.2
+     */
+    public function reset_verified_reset_user() {
+        self::$verified_reset_user_id = 0;
+    }
+
+    /**
+     * Output a hidden nonce field inside lostpassword and register forms when the
+     * visitor has already proven they know the custom login slug.
+     *
+     * Hooked to lostpassword_form and register_form.
+     *
+     * @since 9.5.2
+     */
+    public function add_login_action_nonce_field() {
+        if ( !$this->visitor_knows_custom_login_slug() ) {
+            return;
+        }
+        wp_nonce_field( self::LOGIN_ACTION_NONCE_ACTION, self::LOGIN_ACTION_NONCE_FIELD, false );
+    }
+
+    /**
+     * Whether the current POST carries a valid lostpassword/register form marker.
+     *
+     * @since 9.5.2
+     *
+     * @return bool
+     */
+    public function has_valid_login_action_nonce() {
+        // phpcs:ignore WordPress.Security.NonceVerification.Missing -- this is the nonce check.
+        if ( !isset( $_POST[self::LOGIN_ACTION_NONCE_FIELD] ) || !is_string( $_POST[self::LOGIN_ACTION_NONCE_FIELD] ) ) {
+            return false;
+        }
+        $nonce = sanitize_text_field( wp_unslash( $_POST[self::LOGIN_ACTION_NONCE_FIELD] ) );
+        if ( '' === $nonce ) {
+            return false;
+        }
+        return false !== wp_verify_nonce( $nonce, self::LOGIN_ACTION_NONCE_ACTION );
+    }
+
+    /**
+     * Add the signed frontend login marker to Paid Memberships Pro login forms
+     * so legitimate PMPro forms pass Change Login URL without trusting a
+     * spoofable pmpro_login_form_used=1 POST field.
+     *
+     * Hooked to login_form_top at priority 20. PMPro's pmpro_login_form() adds its
+     * pmpro_login_form_used hidden field on login_form_top at priority 10, only while
+     * it renders its own wp_login_form(), so that field in $content identifies a PMPro form.
+     *
+     * @since 9.5.2
+     *
+     * @param string $content Existing form HTML.
+     * @param array  $args    Login form arguments.
+     * @return string
+     */
+    public function add_marker_to_pmpro_login_form( $content, $args = array() ) {
+        unset($args);
+        $content = (string) $content;
+        if ( !$this->is_pmpro_active() ) {
+            return $content;
+        }
+        if ( false !== strpos( $content, self::FRONTEND_LOGIN_NONCE_FIELD ) ) {
+            return $content;
+        }
+        // Only PMPro's own login form carries this field. Other wp_login_form() calls are left alone.
+        if ( false === strpos( $content, 'pmpro_login_form_used' ) ) {
+            return $content;
+        }
+        $marker = wp_nonce_field(
+            self::FRONTEND_LOGIN_NONCE_ACTION,
+            self::FRONTEND_LOGIN_NONCE_FIELD,
+            false,
+            false
+        );
+        return $content . $marker;
+    }
+
+    /**
+     * Output the signed frontend login marker inside Paid Memberships Pro's lost password form.
+     *
+     * That form posts to wp-login.php?action=lostpassword from PMPro's login page and does
+     * not fire the core lostpassword_form action, so it needs its own marker to pass
+     * redirect_on_default_login_urls().
+     *
+     * Hooked to pmpro_lost_password_before_submit_button.
+     *
+     * @since 9.5.2
+     */
+    public function output_frontend_login_marker() {
+        if ( !$this->is_pmpro_active() ) {
+            return;
+        }
+        wp_nonce_field(
+            self::FRONTEND_LOGIN_NONCE_ACTION,
+            self::FRONTEND_LOGIN_NONCE_FIELD,
+            false,
+            true
+        );
+    }
+
+    /**
+     * Run core's /admin, /dashboard and /login shortcut redirects for logged-in users only.
+     *
+     * Core's wp_redirect_admin_locations() is unhooked while Change Login URL is active,
+     * because for logged-out visitors /login would redirect to the login URL. Logged-in
+     * users already know the custom login slug, so the shortcuts stay available to them.
+     *
+     * Hooked to template_redirect at priority 1000.
+     *
+     * @since 9.5.2
+     */
+    public function maybe_redirect_admin_locations() {
+        if ( !is_user_logged_in() || !function_exists( 'wp_redirect_admin_locations' ) ) {
+            return;
+        }
+        wp_redirect_admin_locations();
+    }
+
+    /**
+     * Whether Paid Memberships Pro is active on this site or network.
+     *
+     * @since 9.5.2
+     *
+     * @return bool
+     */
+    private function is_pmpro_active() {
+        $active_plugins = (array) get_option( 'active_plugins', array() );
+        if ( in_array( 'paid-memberships-pro/paid-memberships-pro.php', $active_plugins, true ) ) {
+            return true;
+        }
+        if ( is_multisite() ) {
+            $sitewide_plugins = (array) get_site_option( 'active_sitewide_plugins', array() );
+            if ( isset( $sitewide_plugins['paid-memberships-pro/paid-memberships-pro.php'] ) ) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /**
@@ -99,12 +307,188 @@ class Change_Login_URL {
     }
 
     /**
+     * Build signed hidden inputs binding a whitelist entry to a fresh WordPress nonce.
+     *
+     * @since 9.5.2
+     *
+     * @param string $matched_entry Whitelist entry (`/` or trimmed first segment).
+     * @return string Hidden input HTML, or empty string.
+     */
+    public function create_whitelist_token_fields( $matched_entry ) {
+        $html = '';
+        foreach ( $this->get_whitelist_token_values( $matched_entry ) as $field_name => $field_value ) {
+            $html .= '<input type="hidden" name="' . esc_attr( $field_name ) . '" value="' . esc_attr( $field_value ) . '" />';
+        }
+        return $html;
+    }
+
+    /**
+     * Get the signed whitelist token as field name => value pairs.
+     *
+     * @since 9.5.2
+     *
+     * @param string $matched_entry Whitelist entry (`/` or trimmed first segment).
+     * @return array Field name => value, or an empty array when there is no entry.
+     */
+    public function get_whitelist_token_values( $matched_entry ) {
+        $matched_entry = (string) $matched_entry;
+        if ( '' === $matched_entry ) {
+            return array();
+        }
+        $nonce = wp_create_nonce( self::WHITELIST_TOKEN_NONCE_ACTION );
+        $token = hash_hmac( 'sha256', $matched_entry . '|' . $nonce, wp_salt( 'nonce' ) );
+        return array(
+            self::WHITELIST_TOKEN_NONCE_FIELD => $nonce,
+            self::WHITELIST_TOKEN_FIELD       => $token,
+        );
+    }
+
+    /**
+     * Enqueue the script that adds the signed whitelist token to hand-built login forms
+     * on a path listed in "Allow login from".
+     *
+     * Forms rendered with wp_login_form(), or firing the login_form action, get the token
+     * on the server. Forms built by hand that post straight to wp-login.php (e.g. the Divi
+     * Login module) fire neither, so the script adds the same hidden fields in the browser.
+     * The token only proves the form was loaded from an allowed page, and it is already
+     * part of server-rendered forms on these pages.
+     *
+     * Hooked to wp_enqueue_scripts.
+     *
+     * @since 9.5.2
+     */
+    public function enqueue_whitelist_token_script() {
+        if ( is_user_logged_in() || $this->is_wp_login_script_request() ) {
+            return;
+        }
+        $fields = $this->get_whitelist_token_values( $this->get_matching_whitelist_entry( $this->get_raw_request_uri() ) );
+        if ( empty( $fields ) ) {
+            return;
+        }
+        wp_enqueue_script(
+            'asenha-change-login-url-whitelist-token',
+            ASENHA_URL . 'assets/js/change-login-url-whitelist-token.js',
+            array(),
+            ASENHA_VERSION,
+            true
+        );
+        wp_localize_script( 'asenha-change-login-url-whitelist-token', 'asenhaLoginWhitelistToken', array(
+            'fields' => $fields,
+        ) );
+    }
+
+    /**
+     * Inject signed whitelist token fields into frontend wp_login_form() output
+     * when rendered on a path listed in "Allow login from".
+     *
+     * Hooked to login_form_middle.
+     *
+     * @since 9.5.2
+     *
+     * @param string $content Existing middle form HTML.
+     * @param array  $args    wp_login_form() arguments.
+     * @return string
+     */
+    public function add_whitelist_token_to_login_form_filter( $content, $args = array() ) {
+        unset($args);
+        $content = (string) $content;
+        if ( $this->is_wp_login_script_request() || false !== strpos( $content, self::WHITELIST_TOKEN_FIELD ) ) {
+            return $content;
+        }
+        $matched_entry = $this->get_matching_whitelist_entry( $this->get_raw_request_uri() );
+        if ( '' === $matched_entry ) {
+            return $content;
+        }
+        return $content . $this->create_whitelist_token_fields( $matched_entry );
+    }
+
+    /**
+     * Output signed whitelist token fields inside frontend login forms that fire
+     * the `login_form` action on a whitelisted path, and inside frontend lost password
+     * and registration forms firing `lostpassword_form` / `register_form` there.
+     * Never outputs on wp-login.php.
+     *
+     * Hooked to login_form, lostpassword_form and register_form.
+     *
+     * @since 9.5.2
+     */
+    public function output_whitelist_token_in_login_form() {
+        if ( $this->is_wp_login_script_request() ) {
+            return;
+        }
+        $matched_entry = $this->get_matching_whitelist_entry( $this->get_raw_request_uri() );
+        if ( '' === $matched_entry ) {
+            return;
+        }
+        echo $this->create_whitelist_token_fields( $matched_entry );
+        // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped inside create_whitelist_token_fields().
+    }
+
+    /**
+     * Whether the current POST carries a valid signed whitelist token for a configured
+     * "Allow login from" path (and optionally bound to a specific matched path entry).
+     *
+     * Replaces spoofable HTTP_REFERER trust for both Change Login URL and CAPTCHA Protection.
+     *
+     * @since 9.5.2
+     *
+     * @param string $expected_entry Optional matched whitelist entry (`/` or segment) to bind against.
+     * @return bool
+     */
+    public function has_valid_whitelist_token( $expected_entry = '' ) {
+        $options = get_option( ASENHA_SLUG_U, array() );
+        if ( !is_array( $options ) || empty( $options['change_login_url'] ) ) {
+            return false;
+        }
+        // phpcs:disable WordPress.Security.NonceVerification.Missing -- this method verifies the nonce and HMAC token.
+        if ( !isset( $_POST[self::WHITELIST_TOKEN_NONCE_FIELD], $_POST[self::WHITELIST_TOKEN_FIELD] ) ) {
+            return false;
+        }
+        if ( !is_string( $_POST[self::WHITELIST_TOKEN_NONCE_FIELD] ) || !is_string( $_POST[self::WHITELIST_TOKEN_FIELD] ) ) {
+            return false;
+        }
+        $nonce = sanitize_text_field( wp_unslash( $_POST[self::WHITELIST_TOKEN_NONCE_FIELD] ) );
+        $token = sanitize_text_field( wp_unslash( $_POST[self::WHITELIST_TOKEN_FIELD] ) );
+        // phpcs:enable WordPress.Security.NonceVerification.Missing
+        if ( '' === $nonce || '' === $token ) {
+            return false;
+        }
+        if ( false === wp_verify_nonce( $nonce, self::WHITELIST_TOKEN_NONCE_ACTION ) ) {
+            return false;
+        }
+        $allowed_entries = $this->get_custom_login_whitelist_paths();
+        if ( $this->is_homepage_whitelisted() ) {
+            $allowed_entries[] = '/';
+        }
+        if ( empty( $allowed_entries ) ) {
+            return false;
+        }
+        $expected_entry = (string) $expected_entry;
+        if ( '' !== $expected_entry ) {
+            if ( !in_array( $expected_entry, $allowed_entries, true ) ) {
+                return false;
+            }
+            $expected_token = hash_hmac( 'sha256', $expected_entry . '|' . $nonce, wp_salt( 'nonce' ) );
+            return hash_equals( $expected_token, $token );
+        }
+        foreach ( $allowed_entries as $entry ) {
+            $expected_token = hash_hmac( 'sha256', $entry . '|' . $nonce, wp_salt( 'nonce' ) );
+            if ( hash_equals( $expected_token, $token ) ) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
      * Whether a login POST comes from a frontend login form that Change Login URL allows.
      *
-     * That is a form on an "Allow login from" path (including `/` for the homepage),
-     * or a form carrying the frontend login marker, e.g. the Elementor Pro Login widget.
+     * Requires a server-issued signed token: either the frontend login marker (e.g. Elementor
+     * Pro Login widget or Paid Memberships Pro login form), or a valid whitelist token emitted
+     * on a configured "Allow login from" path matching the same-site Referer.
      *
      * @since 9.3.4
+     * @since 9.5.2 Requires a signed whitelist token rather than trusting HTTP_REFERER alone.
      *
      * @param string $http_referrer Referer URL of the request.
      * @return bool
@@ -113,7 +497,11 @@ class Change_Login_URL {
         if ( $this->has_valid_frontend_login_marker() ) {
             return true;
         }
-        return $this->is_whitelisted_login_referer( $http_referrer );
+        $matched_entry = $this->get_matching_whitelist_entry( $http_referrer );
+        if ( '' === $matched_entry ) {
+            return false;
+        }
+        return $this->has_valid_whitelist_token( $matched_entry );
     }
 
     /**
@@ -522,6 +910,48 @@ class Change_Login_URL {
     }
 
     /**
+     * Return the matching "Allow login from" whitelist entry (`/` or path segment)
+     * for an absolute URL or request path, or an empty string if not whitelisted.
+     *
+     * `wp-login.php` and `wp-signup.php` are never treated as whitelist paths.
+     *
+     * @since 9.5.2
+     *
+     * @param string $url_or_path Absolute URL or request path.
+     * @return string Matched whitelist entry, or empty string.
+     */
+    public function get_matching_whitelist_entry( $url_or_path ) {
+        $url_or_path = (string) $url_or_path;
+        if ( '' === $url_or_path ) {
+            return '';
+        }
+        $relative_path = $this->get_home_relative_path( $url_or_path );
+        if ( '' === $relative_path && $this->is_homepage_whitelisted() ) {
+            return '/';
+        }
+        $whitelist = $this->get_custom_login_whitelist_paths();
+        if ( empty( $whitelist ) ) {
+            return '';
+        }
+        $candidates = array();
+        if ( is_string( $relative_path ) ) {
+            $relative_segments = explode( '/', $relative_path );
+            $candidates[] = $relative_segments[0];
+        }
+        // Backward compatibility: the first segment of the full path.
+        $candidates[] = $this->get_first_path_segment( $url_or_path );
+        foreach ( array_unique( $candidates ) as $segment ) {
+            if ( '' === $segment || in_array( $segment, array('wp-login.php', 'wp-signup.php'), true ) ) {
+                continue;
+            }
+            if ( in_array( $segment, $whitelist, true ) ) {
+                return $segment;
+            }
+        }
+        return '';
+    }
+
+    /**
      * Whether the Referer's first path segment is a real "Allow login from" path.
      *
      * The homepage matches only when `/` is listed (see is_homepage_whitelisted()).
@@ -537,34 +967,7 @@ class Change_Login_URL {
      * @return bool
      */
     public function is_whitelisted_login_referer( $referer ) {
-        $referer = (string) $referer;
-        if ( '' === $referer ) {
-            return false;
-        }
-        $relative_path = $this->get_home_relative_path( $referer );
-        if ( '' === $relative_path && $this->is_homepage_whitelisted() ) {
-            return true;
-        }
-        $whitelist = $this->get_custom_login_whitelist_paths();
-        if ( empty( $whitelist ) ) {
-            return false;
-        }
-        $candidates = array();
-        if ( is_string( $relative_path ) ) {
-            $relative_segments = explode( '/', $relative_path );
-            $candidates[] = $relative_segments[0];
-        }
-        // Backward compatibility: the first segment of the full path.
-        $candidates[] = $this->get_first_path_segment( $referer );
-        foreach ( array_unique( $candidates ) as $segment ) {
-            if ( '' === $segment || in_array( $segment, array('wp-login.php', 'wp-signup.php'), true ) ) {
-                continue;
-            }
-            if ( in_array( $segment, $whitelist, true ) ) {
-                return true;
-            }
-        }
-        return false;
+        return '' !== $this->get_matching_whitelist_entry( $referer );
     }
 
     /**
@@ -579,12 +982,13 @@ class Change_Login_URL {
      * @return bool
      */
     private function is_request_script( $script_basename ) {
-        if ( isset( $GLOBALS['pagenow'] ) && $script_basename === $GLOBALS['pagenow'] ) {
+        $target = strtolower( (string) $script_basename );
+        if ( isset( $GLOBALS['pagenow'] ) && is_string( $GLOBALS['pagenow'] ) && strtolower( $GLOBALS['pagenow'] ) === $target ) {
             return true;
         }
-        if ( !empty( $_SERVER['SCRIPT_FILENAME'] ) ) {
+        if ( !empty( $_SERVER['SCRIPT_FILENAME'] ) && is_string( $_SERVER['SCRIPT_FILENAME'] ) ) {
             $script_filename = sanitize_text_field( wp_unslash( $_SERVER['SCRIPT_FILENAME'] ) );
-            return $script_basename === basename( $script_filename );
+            return strtolower( basename( $script_filename ) ) === $target;
         }
         return false;
     }
@@ -748,20 +1152,86 @@ class Change_Login_URL {
     }
 
     /**
+     * Get the raw request URI without stripping percent-encoded octets.
+     *
+     * sanitize_text_field() strips %xx sequences, which would mask encoded path
+     * segments such as `/%77p-admin/` or `/%77p-login.php`. The returned value
+     * is only parsed and matched against allowlists/denylists, never output or stored.
+     *
+     * @since 9.5.2
+     *
+     * @return string
+     */
+    private function get_raw_request_uri() {
+        if ( !isset( $_SERVER['REQUEST_URI'] ) || !is_string( $_SERVER['REQUEST_URI'] ) ) {
+            return '';
+        }
+        // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Used only for path matching, never output or stored.
+        return (string) wp_unslash( $_SERVER['REQUEST_URI'] );
+    }
+
+    /**
+     * Decode percent-encoding, collapse slashes, and lowercase the path component of a request URI.
+     *
+     * @since 9.5.2
+     *
+     * @param string $url_input Normalized request URI (path plus optional query).
+     * @return string Lowercased decoded path, or empty string.
+     */
+    private function get_decoded_request_path_lower( $url_input ) {
+        $request_path = wp_parse_url( (string) $url_input, PHP_URL_PATH );
+        if ( !is_string( $request_path ) || '' === $request_path ) {
+            return '';
+        }
+        $decoded = rawurldecode( $request_path );
+        $decoded = $this->normalize_request_path( $decoded );
+        return strtolower( $decoded );
+    }
+
+    /**
+     * Whether the current request is a legitimate password-protected post form submission
+     * to wp-login.php?action=postpass.
+     *
+     * @since 9.5.2
+     *
+     * @param string $request_path_lower Lowercased decoded request path.
+     * @return bool
+     */
+    private function is_postpass_request( $request_path_lower ) {
+        // phpcs:disable WordPress.Security.NonceVerification
+        if ( !isset( $_POST['post_password'] ) || !is_string( $_POST['post_password'] ) || '' === $_POST['post_password'] ) {
+            return false;
+        }
+        if ( isset( $_GET['checkemail'] ) || isset( $_GET['key'] ) ) {
+            return false;
+        }
+        $action = ( isset( $_REQUEST['action'] ) && is_string( $_REQUEST['action'] ) ? sanitize_text_field( wp_unslash( $_REQUEST['action'] ) ) : '' );
+        if ( 'postpass' !== $action ) {
+            return false;
+        }
+        // phpcs:enable WordPress.Security.NonceVerification
+        return $this->is_wp_login_script_request() || false !== strpos( (string) $request_path_lower, 'wp-login.php' );
+    }
+
+    /**
      * Whether a path has a given segment, e.g. `wp-admin` in `/blog/wp-admin/index.php`.
      *
+     * Decodes percent-encoding and compares case-insensitively so `/%77p-admin/`
+     * and `/WP-ADMIN/` match `wp-admin`.
+     *
      * @since 9.3.4
+     * @since 9.5.2 Case-insensitive and percent-decoded comparison.
      *
      * @param string $url_input Normalized request URI.
      * @param string $segment   Path segment to look for.
      * @return bool
      */
     private function request_path_has_segment( $url_input, $segment ) {
-        $path = wp_parse_url( (string) $url_input, PHP_URL_PATH );
-        if ( !is_string( $path ) || '' === $path ) {
+        $path = $this->get_decoded_request_path_lower( $url_input );
+        if ( '' === $path ) {
             return false;
         }
-        return in_array( $segment, explode( '/', trim( $path, '/' ) ), true );
+        return in_array( strtolower( (string) $segment ), explode( '/', trim( $path, '/' ) ), true );
     }
 
     /**
@@ -787,8 +1257,9 @@ class Change_Login_URL {
             return false;
         }
         $request_path = (string) wp_parse_url( $url_input, PHP_URL_PATH );
+        $request_path_lower = $this->get_decoded_request_path_lower( $url_input );
         // Fallback for servers where $pagenow / SCRIPT_FILENAME are unusual.
-        if ( false !== strpos( $request_path, 'wp-login.php' ) || false !== strpos( $request_path, 'wp-signup.php' ) || $this->request_path_has_segment( $url_input, 'wp-admin' ) ) {
+        if ( false !== strpos( $request_path_lower, 'wp-login.php' ) || false !== strpos( $request_path_lower, 'wp-signup.php' ) || $this->request_path_has_segment( $url_input, 'wp-admin' ) || $this->request_path_has_segment( $url_input, 'login.php' ) ) {
             return false;
         }
         if ( defined( 'REST_REQUEST' ) && REST_REQUEST ) {
@@ -841,12 +1312,19 @@ class Change_Login_URL {
         if ( '' !== $http_referrer && $this->is_same_site_referer( $http_referrer ) && false !== strpos( $http_referrer, $custom_login_slug ) ) {
             return true;
         }
-        // Reset password screens. WordPress renders them only after checking the
-        // reset key cookie, and otherwise redirects with site_url(), which these filters do not change.
+        // Reset password screens. WordPress overrides $action to 'checkemail' whenever
+        // $_GET['checkemail'] is set, so never treat checkemail requests as rp/resetpass.
+        // For rp/resetpass, require that WordPress has actually verified the reset key
+        // in this request via validate_password_reset (remember_verified_reset_user()).
         if ( $this->is_wp_login_script_request() ) {
             // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only action detection
             $action = ( isset( $_REQUEST['action'] ) && is_string( $_REQUEST['action'] ) ? sanitize_text_field( wp_unslash( $_REQUEST['action'] ) ) : '' );
-            if ( in_array( $action, array('rp', 'resetpass'), true ) ) {
+            // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only checkemail detection matching wp-login.php
+            if ( !isset( $_GET['checkemail'] ) && in_array( $action, array('rp', 'resetpass'), true ) && self::$verified_reset_user_id > 0 ) {
+                return true;
+            }
+            // Lostpassword / register form retry after submitting a valid server-issued form nonce.
+            if ( in_array( $action, array('lostpassword', 'retrievepassword', 'register'), true ) && $this->has_valid_login_action_nonce() ) {
                 return true;
             }
             // Logout. WordPress has verified the log-out nonce and logged a real user out
@@ -871,11 +1349,11 @@ class Change_Login_URL {
      * @return bool
      */
     public function should_hide_custom_login_slug() {
-        $request_uri_raw = ( isset( $_SERVER['REQUEST_URI'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REQUEST_URI'] ) ) : '' );
+        $request_uri_raw = $this->get_raw_request_uri();
         $url_input = $this->normalize_request_path( $request_uri_raw );
-        $request_path = (string) wp_parse_url( $url_input, PHP_URL_PATH );
-        $is_login_screen = $this->is_wp_login_script_request() || false !== strpos( $request_path, 'wp-login.php' );
-        $is_admin_screen = is_admin() && !wp_doing_ajax() && !$this->is_request_script( 'admin-post.php' ) && false === strpos( $request_path, 'admin-post.php' );
+        $request_path_lower = $this->get_decoded_request_path_lower( $url_input );
+        $is_login_screen = $this->is_wp_login_script_request() || false !== strpos( $request_path_lower, 'wp-login.php' );
+        $is_admin_screen = is_admin() && !wp_doing_ajax() && !$this->is_request_script( 'admin-post.php' );
         if ( !$is_login_screen && !$is_admin_screen ) {
             return false;
         }
@@ -915,8 +1393,9 @@ class Change_Login_URL {
         if ( defined( 'DOING_CRON' ) && DOING_CRON ) {
             return;
         }
-        $request_uri_raw = ( isset( $_SERVER['REQUEST_URI'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REQUEST_URI'] ) ) : '' );
+        $request_uri_raw = $this->get_raw_request_uri();
         $url_input = $this->normalize_request_path( $request_uri_raw );
+        $request_path_lower = $this->get_decoded_request_path_lower( $url_input );
         // Skip front-end REST API requests, e.g. /wp-json/storeengine/v1/auth/login.
         // Never skips wp-login.php, wp-signup.php or wp-admin requests.
         if ( $this->is_rest_api_request( $url_input ) ) {
@@ -929,10 +1408,7 @@ class Change_Login_URL {
             // When logging-in
             $http_referrer = ( isset( $_SERVER['HTTP_REFERER'] ) ? sanitize_url( wp_unslash( $_SERVER['HTTP_REFERER'] ) ) : '' );
             $http_user_agent = ( isset( $_SERVER['HTTP_USER_AGENT'] ) ? $_SERVER['HTTP_USER_AGENT'] : '' );
-            if ( in_array( 'paid-memberships-pro/paid-memberships-pro.php', get_option( 'active_plugins', array() ) ) && isset( $_POST['pmpro_login_form_used'] ) && '1' == $_POST['pmpro_login_form_used'] ) {
-                // Do nothing. i.e. do not redirect to /not_found/
-                // This is a login attempt from Paid Membership Pro login form, which may include a modal/pop-up form.
-            } elseif ( !empty( $http_referrer ) && !$this->is_same_site_referer( $http_referrer ) ) {
+            if ( !empty( $http_referrer ) && !$this->is_same_site_referer( $http_referrer ) ) {
                 // The referer host does not match this site. This is an attempt to do a login POST from an external URL / illegitimate method. Let's redirect that.
                 wp_safe_redirect( home_url( $redirect_slug . '/' ), 302 );
                 exit;
@@ -949,7 +1425,7 @@ class Change_Login_URL {
                 // The referrer URL does not contain the custom login slug. Could be an attempt to login via cURL POST.
                 if ( $this->is_allowed_frontend_login_form( $http_referrer ) ) {
                     // Do nothing. i.e. do not redirect to /not_found/. The form is on an "Allow login from" path
-                    // (or the homepage, entered as /), or carries the frontend login marker, e.g. the Elementor Pro Login widget.
+                    // (or the homepage, entered as /), or carries the signed frontend login marker (e.g. Elementor Pro Login widget or PMPro login form).
                 } else {
                     wp_safe_redirect( home_url( $redirect_slug . '/' ), 302 );
                     exit;
@@ -959,33 +1435,33 @@ class Change_Login_URL {
                 // upon successful login, redirection to logged-in view of /wp-admin/ happens.
                 // Without this condition, login attempt will redirect to /not_found/
             }
-        } elseif ( isset( $_POST['post_password'] ) && !empty( $_POST['post_password'] ) ) {
-            // When entering password for a password-protected post/page
+        } elseif ( $this->is_postpass_request( $request_path_lower ) ) {
+            // When entering password for a password-protected post/page via wp-login.php?action=postpass
             // Do nothing. i.e. do not redirect to /not_found/
         } elseif ( is_user_logged_in() ) {
             // Do nothing user is already logged-in
             // Redirect to /wp-admin/ (Dashboard) when accessing the plain login screen
             // without $_POST data. Skip logout, 2FA, interim-login, and other actions
             // that must run while the user is still authenticated.
-            if ( ($this->is_wp_login_script_request() || false !== strpos( $url_input, 'wp-login.php' )) && empty( $_POST ) && $this->is_plain_login_page_request() ) {
+            if ( ($this->is_wp_login_script_request() || false !== strpos( $request_path_lower, 'wp-login.php' )) && empty( $_POST ) && $this->is_plain_login_page_request() ) {
                 wp_safe_redirect( admin_url(), 302 );
                 exit;
             }
         } elseif ( !is_user_logged_in() ) {
             // Block default login/admin paths when any path segment matches (not only the first).
-            // Covers /wp-admin/, /prefix/wp-admin/, /wp-admin/network/, /admin/, /login/, etc.
+            // Covers /wp-admin/, /prefix/wp-admin/, /wp-admin/network/, /admin/, /login/, /login.php, etc.
+            // Decoded and lowercased so /%77p-admin/ and /WP-ADMIN/ cannot bypass.
             // Prevents auth_redirect() + login_url filter from exposing the custom login slug.
-            // wp-login.php / login.php are handled by the dedicated branch below (custom slug allow/deny).
             $blocked_login_path_segments = array(
                 'admin',
                 'wp-admin',
                 'login',
+                'login.php',
                 'wp-login'
             );
-            $request_path = wp_parse_url( $url_input, PHP_URL_PATH );
             $request_path_segments = array();
-            if ( is_string( $request_path ) && '' !== $request_path ) {
-                $request_path_segments = array_values( array_filter( explode( '/', trim( $request_path, '/' ) ), 'strlen' ) );
+            if ( '' !== $request_path_lower ) {
+                $request_path_segments = array_values( array_filter( explode( '/', trim( $request_path_lower, '/' ) ), 'strlen' ) );
             }
             $has_blocked_login_path_segment = false;
             foreach ( $request_path_segments as $path_segment ) {
@@ -994,40 +1470,46 @@ class Change_Login_URL {
                     break;
                 }
             }
-            // Login page CSS/JS loaders must remain reachable under /wp-admin/.
-            $last_path_segment = ( !empty( $request_path_segments ) ? end( $request_path_segments ) : '' );
-            $is_allowed_wp_admin_asset = in_array( $last_path_segment, array('load-styles.php', 'load-scripts.php'), true );
-            $is_wp_login_request = $this->is_wp_login_script_request() || false !== strpos( $url_input, 'wp-login.php' );
-            $is_wp_signup_request = $this->is_wp_signup_script_request() || false !== strpos( $url_input, 'wp-signup.php' );
-            // WHen trying to access /wp-signup.php without the ?custom_login_slug, redirect to the redriect_slug
+            // Login page CSS/JS loaders must remain reachable under /wp-admin/ (matched by script, never PATH_INFO).
+            $is_allowed_wp_admin_asset = $this->is_request_script( 'load-styles.php' ) || $this->is_request_script( 'load-scripts.php' );
+            $is_wp_login_request = $this->is_wp_login_script_request() || false !== strpos( $request_path_lower, 'wp-login.php' );
+            $is_wp_signup_request = $this->is_wp_signup_script_request() || false !== strpos( $request_path_lower, 'wp-signup.php' );
+            // When trying to access /wp-signup.php without the ?custom_login_slug, redirect to the redirect_slug
             if ( $is_wp_signup_request && false === strpos( $url_input, $custom_login_slug ) ) {
                 // Redirect to /not_found/
                 wp_safe_redirect( home_url( $redirect_slug . '/' ), 302 );
                 exit;
-            } elseif ( false !== strpos( $url_input, 'wp-admin/admin-post.php' ) ) {
+            } elseif ( $this->is_request_script( 'admin-post.php' ) ) {
                 // Do nothing. i.e. do not redirect to /not_found/
             } elseif ( $has_blocked_login_path_segment && !$is_allowed_wp_admin_asset ) {
                 // Redirect to /not_found/ or custom redirect slug
                 wp_safe_redirect( home_url( $redirect_slug . '/' ), 302 );
                 exit;
             } elseif ( $is_wp_login_request ) {
-                if ( isset( $_GET['action'] ) && ('logout' == $_GET['action'] || 'rp' == $_GET['action'] || 'resetpass' == $_GET['action']) || isset( $_GET['checkemail'] ) && ('confirm' == $_GET['checkemail'] || 'registered' == $_GET['checkemail']) || isset( $_GET['interim-login'] ) && '1' == $_GET['interim-login'] || 'success' == $interim_login ) {
-                    // When we're logging out, inside the reset password flow, inside the registration flow or within the interim login flow
+                // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only action detection
+                $login_action = ( isset( $_GET['action'] ) && is_string( $_GET['action'] ) ? sanitize_text_field( wp_unslash( $_GET['action'] ) ) : '' );
+                if ( in_array( $login_action, array('logout', 'rp', 'resetpass'), true ) || isset( $_GET['checkemail'] ) && ('confirm' == $_GET['checkemail'] || 'registered' == $_GET['checkemail']) || 'success' == $interim_login ) {
+                    // When we're logging out, inside the reset password flow, or landing on checkemail confirmation.
                     // e.g. https://www.example.com/wp-login.php?action=logout&_wpnonce=49bb818269
                     // e.g. https://www.example.com/wp-login.php?action=rp --> reset password
                     // e.g. https://www.example.com/wp-login.php?action=resetpass --> reset password
-                    // e.g. https://www.example.com/wp-login.php?checkmail=confirm --> reset password
-                    // e.g. https://www.example.com/wp-login.php?checkmail=registered --> register account
-                    // e.g. https://www.example.com/wp-login.php?interim-login=1&wp_lang=en_US
-                    // Comment moderation links (wp-login.php?redirect_to=...comment.php...&reauth=1) are no longer
-                    // allowed without the slug (since 9.3.4). Logged-out visits to /wp-admin/ are redirected
-                    // before auth_redirect() builds that URL, so it only exposed the default login form.
+                    // e.g. https://www.example.com/wp-login.php?checkemail=confirm --> reset password
+                    // e.g. https://www.example.com/wp-login.php?checkemail=registered --> register account
+                    // Note: interim-login=1 without the custom login slug is no longer allowed; core's auth-check
+                    // popup builds its iframe src from wp_login_url(), which already carries the custom login slug.
                     // Do nothing.. proceed...
-                } elseif ( isset( $_GET['action'] ) && ('lostpassword' == $_GET['action'] || 'register' == $_GET['action']) ) {
+                } elseif ( in_array( $login_action, array('lostpassword', 'retrievepassword', 'register'), true ) ) {
                     // When resetting password or registering an account
                     if ( isset( $_POST['user_login'] ) ) {
-                        // Sending the form to reset password or register an account...
-                        // Do nothing.. proceed with password reset or account registration
+                        // phpcs:ignore WordPress.Security.NonceVerification.Missing
+                        $http_referrer = ( isset( $_SERVER['HTTP_REFERER'] ) ? sanitize_url( wp_unslash( $_SERVER['HTTP_REFERER'] ) ) : '' );
+                        $has_slug_in_url = '' !== $custom_login_slug && false !== strpos( $url_input, $custom_login_slug );
+                        $has_slug_in_ref = '' !== $custom_login_slug && '' !== $http_referrer && $this->is_same_site_referer( $http_referrer ) && false !== strpos( $http_referrer, $custom_login_slug );
+                        $is_allowed_origin = '' !== $http_referrer && $this->is_same_site_referer( $http_referrer ) && $this->is_allowed_frontend_login_form( $http_referrer );
+                        if ( !$has_slug_in_url && !$has_slug_in_ref && !$this->has_valid_login_action_nonce() && !$is_allowed_origin ) {
+                            wp_safe_redirect( home_url( $redirect_slug . '/' ), 302 );
+                            exit;
+                        }
                     } else {
                         // When landing on the password reset or registration form
                         // ...and custom login slug is not in the URL
@@ -1041,8 +1523,8 @@ class Change_Login_URL {
                         // e.g. https://www.example.com/wp-login.php?action=register&customloginslug
                         // Do nothing... allow reset password or registration
                     }
-                } elseif ( isset( $_GET['action'] ) && 'validate_2fa' == $_GET['action'] ) {
-                    // When performing two-factor authentication
+                } elseif ( 'validate_2fa' === $login_action && has_action( 'login_form_validate_2fa' ) && (false !== strpos( $url_input, $custom_login_slug ) || !empty( $_REQUEST['wp-auth-id'] ) && !empty( $_REQUEST['wp-auth-nonce'] )) ) {
+                    // When performing two-factor authentication with an active 2FA handler and challenge token.
                     // Do nothing. Do not redirect. Allow login.
                 } elseif ( false === strpos( $url_input, $custom_login_slug ) ) {
                     // When landing on the login form /wp-login.php

@@ -27,6 +27,14 @@ class Limit_Login_Attempts {
     const INFO_MULTIPLE_USERNAMES = 'multiple_usernames';
 
     /**
+     * Lockout error recorded when a REST Application Password attempt is blocked.
+     *
+     * @since 9.5.2
+     * @var WP_Error|null
+     */
+    private $application_password_lockout_error = null;
+
+    /**
      * Ensure failed logins log table schema is up to date.
      *
      * @since 9.0.2
@@ -72,17 +80,19 @@ class Limit_Login_Attempts {
      * Mark the current request as inside a lockout window.
      *
      * @since 9.1.2
+     * @since 9.5.2 Accepts explicit $lockout_until timestamp.
      * @param int $lockout_count Number of lockouts recorded for this IP.
      * @param int $last_fail_on  Unix timestamp of the last failed attempt.
+     * @param int $lockout_until Optional Unix timestamp when the lockout ends.
      */
-    private function mark_within_lockout_period( $lockout_count, $last_fail_on ) {
+    private function mark_within_lockout_period( $lockout_count, $last_fail_on, $lockout_until = 0 ) {
         global $asenha_limit_login;
 
         if ( ! is_array( $asenha_limit_login ) ) {
             $asenha_limit_login = array();
         }
 
-        $login_lockout_maxcount  = isset( $asenha_limit_login['login_lockout_maxcount'] ) ? (int) $asenha_limit_login['login_lockout_maxcount'] : 3;
+        $login_lockout_maxcount  = isset( $asenha_limit_login['login_lockout_maxcount'] ) ? max( 1, (int) $asenha_limit_login['login_lockout_maxcount'] ) : 3;
         $default_lockout_period  = isset( $asenha_limit_login['default_lockout_period'] ) ? (int) $asenha_limit_login['default_lockout_period'] : 60 * 15;
         $extended_lockout_period = isset( $asenha_limit_login['extended_lockout_period'] ) ? (int) $asenha_limit_login['extended_lockout_period'] : 24 * 60 * 60;
 
@@ -96,7 +106,11 @@ class Limit_Login_Attempts {
             $lockout_period = $default_lockout_period;
         }
 
-        $remaining = $lockout_period - ( time() - (int) $last_fail_on );
+        if ( (int) $lockout_until > 0 ) {
+            $remaining = (int) $lockout_until - time();
+        } else {
+            $remaining = $lockout_period - ( time() - (int) $last_fail_on );
+        }
         if ( $remaining < 0 ) {
             $remaining = 0;
         }
@@ -199,26 +213,29 @@ class Limit_Login_Attempts {
             $result_count = count( $result );
 
             if ( $result_count > 0 ) { // IP address has been recorded in the database.
-                $fail_count = $result[0]['fail_count'];
-                $lockout_count = $result[0]['lockout_count'];
-                $last_fail_on = $result[0]['unixtime'];
+                $fail_count    = (int) $result[0]['fail_count'];
+                $lockout_count = (int) $result[0]['lockout_count'];
+                $last_fail_on  = (int) $result[0]['unixtime'];
+                $lockout_until = isset( $result[0]['lockout_until'] ) ? (int) $result[0]['lockout_until'] : 0;
             } else {
-                $fail_count = 0;
+                $fail_count    = 0;
                 $lockout_count = 0;
-                $last_fail_on = '';
+                $last_fail_on  = 0;
+                $lockout_until = 0;
             }
         } else { // IP is whitelisted
-            $result = array();
-            $result_count = 0;
-            $fail_count = 0;
+            $result        = array();
+            $result_count  = 0;
+            $fail_count    = 0;
             $lockout_count = 0;
-            $last_fail_on = '';
+            $last_fail_on  = 0;
+            $lockout_until = 0;
         }
         
         // Initialize the global variable
         $asenha_limit_login = array (
             'ip_address'                => $ip_address,
-            'request_uri'               => sanitize_text_field( $_SERVER['REQUEST_URI'] ),
+            'request_uri'               => isset( $_SERVER['REQUEST_URI'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REQUEST_URI'] ) ) : '',
             'ip_address_log'            => $result,
             'fail_count'                => $fail_count,
             'lockout_count'             => $lockout_count,
@@ -242,9 +259,21 @@ class Limit_Login_Attempts {
 
             if ( $result_count > 0 ) { // IP address has been recorded in the database.
 
-                // Failed attempts have been recorded and fulfills lockout condition
-                $login_fails_allowed = max( 1, (int) $login_fails_allowed ); // Guard against division by zero.
-                if ( ! empty( $fail_count ) && ( ( $fail_count ) % $login_fails_allowed == 0 ) ) {
+                $login_fails_allowed    = max( 1, (int) $login_fails_allowed ); // Guard against division by zero.
+                $login_lockout_maxcount = max( 1, (int) $login_lockout_maxcount );
+
+                // Backward compatibility for rows written before the lockout_until column existed.
+                if ( $lockout_until <= 0 && $fail_count > 0 && ( 0 === $fail_count % $login_fails_allowed ) ) {
+                    $legacy_period = ( $lockout_count >= $login_lockout_maxcount )
+                        ? $asenha_limit_login['extended_lockout_period']
+                        : $asenha_limit_login['default_lockout_period'];
+                    $lockout_until = $last_fail_on + $legacy_period;
+                }
+
+                // Enforce the persisted lockout_until timestamp directly instead of checking
+                // fail_count % login_fails_allowed == 0, so parallel failed attempts that push
+                // fail_count past a threshold multiple cannot defeat the lockout window.
+                if ( $lockout_until > 0 ) {
 
                     $asenha_limit_login['maybe_lockout'] = true;
 
@@ -259,11 +288,13 @@ class Limit_Login_Attempts {
 
                     $asenha_limit_login['lockout_period'] = $lockout_period;
 
+                    $now = time();
+
                     // User/visitor is still within the lockout period
-                    if ( ( time() - $last_fail_on ) <= $asenha_limit_login['lockout_period'] ) {
+                    if ( $now < $lockout_until ) {
 
                         $asenha_limit_login['within_lockout_period'] = true;
-                        $asenha_limit_login['lockout_period_remaining'] = $asenha_limit_login['lockout_period'] - ( time() - $last_fail_on );
+                        $asenha_limit_login['lockout_period_remaining'] = $lockout_until - $now;
 
                         return new WP_Error( 'ip_address_blocked', $this->get_lockout_error_message() );
 
@@ -426,9 +457,8 @@ class Limit_Login_Attempts {
         global $wpdb, $asenha_limit_login;
 
         // wp_signon() fires wp_login_failed for every authenticate WP_Error,
-        // including our own lockout. Do not count blocked retries: the gate
-        // uses fail_count % login_fails_allowed == 0, so an extra increment
-        // would both over-count and disable the lockout window.
+        // including our own lockout. Do not count blocked retries so locked-out
+        // requests do not inflate fail_count or extend the window prematurely.
         if ( ! empty( $asenha_limit_login['within_lockout_period'] ) ) {
             return;
         }
@@ -437,14 +467,17 @@ class Limit_Login_Attempts {
 
         $this->maybe_upgrade_failed_logins_log_table();
 
-        $ip_address = isset( $asenha_limit_login['ip_address'] ) ? $asenha_limit_login['ip_address'] : '';
-        $request_uri = isset( $asenha_limit_login['request_uri'] ) ? $asenha_limit_login['request_uri'] : '';
-        $login_fails_allowed = isset( $asenha_limit_login['login_fails_allowed'] ) ? $asenha_limit_login['login_fails_allowed'] : 3;
-        $login_lockout_maxcount = isset( $asenha_limit_login['login_lockout_maxcount'] ) ? $asenha_limit_login['login_lockout_maxcount'] : 3;
+        $ip_address              = isset( $asenha_limit_login['ip_address'] ) ? $asenha_limit_login['ip_address'] : '';
+        $request_uri             = isset( $asenha_limit_login['request_uri'] ) ? $asenha_limit_login['request_uri'] : '';
+        $login_fails_allowed     = isset( $asenha_limit_login['login_fails_allowed'] ) ? $asenha_limit_login['login_fails_allowed'] : 3;
+        $login_lockout_maxcount  = isset( $asenha_limit_login['login_lockout_maxcount'] ) ? $asenha_limit_login['login_lockout_maxcount'] : 3;
+        $default_lockout_period  = isset( $asenha_limit_login['default_lockout_period'] ) ? (int) $asenha_limit_login['default_lockout_period'] : 60 * 15;
+        $extended_lockout_period = isset( $asenha_limit_login['extended_lockout_period'] ) ? (int) $asenha_limit_login['extended_lockout_period'] : 24 * 60 * 60;
 
-        $login_fails_allowed = max( 1, (int) $login_fails_allowed ); // Defensive: never divide by zero.
+        $login_fails_allowed    = max( 1, (int) $login_fails_allowed ); // Defensive: never divide by zero.
+        $login_lockout_maxcount = max( 1, (int) $login_lockout_maxcount );
 
-        $username = $this->truncate_failed_login_db_string( $username );
+        $username    = $this->truncate_failed_login_db_string( $username );
         $request_uri = $this->truncate_failed_login_db_string( $request_uri );
 
         // Time stamps
@@ -455,33 +488,59 @@ class Limit_Login_Attempts {
             $datetime_wp = date_i18n( 'Y-m-d H:i:s', $unixtime );
         }
 
-        // Atomically insert a fresh row for this IP, or increment the existing one, in a
-        // single statement. The UNIQUE (ip_address) index serializes concurrent requests
-        // on a row lock, so each failed attempt increments the counter exactly once.
-        // This closes the read-modify-write race that let parallel requests bypass lockout.
-        // The info assignment marks the row when this failure is for a different username
-        // than the previous one, so clear_failed_login_log() can tell that the IP also
-        // tried other accounts. It must come before the username assignment: MySQL
-        // evaluates the assignments left to right, using values already updated.
+        $default_lockout_until  = $unixtime + $default_lockout_period;
+        $extended_lockout_until = $unixtime + $extended_lockout_period;
+
+        $initial_lockout_count = ( 1 >= $login_fails_allowed ) ? 1 : 0;
+        $initial_lockout_until = 0;
+        if ( $initial_lockout_count > 0 ) {
+            $initial_lockout_until = ( $initial_lockout_count >= $login_lockout_maxcount ) ? $extended_lockout_until : $default_lockout_until;
+        }
+
+        // Atomically insert a fresh row for this IP, or update fail_count, lockout_count,
+        // and lockout_until in a single statement serialized by the UNIQUE (ip_address)
+        // row lock. Column update order matters across MySQL (left-to-right new values)
+        // and SQLite (pre-update values): lockout_until and lockout_count are evaluated
+        // BEFORE fail_count is incremented, and info BEFORE username is overwritten, so
+        // both drivers read identical pre-update values.
         // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
         $db_result = $wpdb->query(
             $wpdb->prepare(
                 "INSERT INTO `{$table_name}`
-                    ( ip_address, username, fail_count, lockout_count, request_uri, unixtime, datetime_wp, info )
-                VALUES ( %s, %s, 1, 0, %s, %d, %s, '' )
+                    ( ip_address, username, fail_count, lockout_count, request_uri, unixtime, lockout_until, datetime_wp, info )
+                VALUES ( %s, %s, 1, %d, %s, %d, %d, %s, '' )
                 ON DUPLICATE KEY UPDATE
-                    info        = CASE WHEN username = VALUES( username ) THEN info ELSE %s END,
-                    username    = VALUES( username ),
-                    fail_count  = fail_count + 1,
-                    request_uri = VALUES( request_uri ),
-                    unixtime    = VALUES( unixtime ),
-                    datetime_wp = VALUES( datetime_wp )",
+                    info          = CASE WHEN username = VALUES( username ) THEN info ELSE %s END,
+                    username      = VALUES( username ),
+                    lockout_until = CASE
+                        WHEN ( fail_count + 1 ) >= ( ( lockout_count + 1 ) * %d ) THEN
+                            CASE
+                                WHEN ( lockout_count + 1 ) >= %d THEN %d
+                                ELSE %d
+                            END
+                        ELSE lockout_until
+                    END,
+                    lockout_count = CASE
+                        WHEN ( fail_count + 1 ) >= ( ( lockout_count + 1 ) * %d ) THEN lockout_count + 1
+                        ELSE lockout_count
+                    END,
+                    fail_count    = fail_count + 1,
+                    request_uri   = VALUES( request_uri ),
+                    unixtime      = VALUES( unixtime ),
+                    datetime_wp   = VALUES( datetime_wp )",
                 $ip_address,
                 $username,
+                $initial_lockout_count,
                 $request_uri,
                 $unixtime,
+                $initial_lockout_until,
                 $datetime_wp,
-                self::INFO_MULTIPLE_USERNAMES
+                self::INFO_MULTIPLE_USERNAMES,
+                $login_fails_allowed,
+                $login_lockout_maxcount,
+                $extended_lockout_until,
+                $default_lockout_until,
+                $login_fails_allowed
             )
         );
 
@@ -489,37 +548,267 @@ class Limit_Login_Attempts {
             $this->maybe_log_failed_login_db_error( 'upsert' );
         }
 
-        // Read back the authoritative, post-increment count. The increment above already
-        // committed under the row lock, so this value is race-free for the lockout decision.
+        // Read back the authoritative, post-increment state committed under the row lock.
         // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-        $new_fail_count = (int) $wpdb->get_var(
-            $wpdb->prepare( "SELECT fail_count FROM `{$table_name}` WHERE `ip_address` = %s", $ip_address )
+        $row = $wpdb->get_row(
+            $wpdb->prepare( "SELECT fail_count, lockout_count, lockout_until FROM `{$table_name}` WHERE `ip_address` = %s", $ip_address ),
+            ARRAY_A
         );
 
-        // Derive lockout state from the atomic count.
-        $new_lockout_count = (int) floor( $new_fail_count / $login_fails_allowed );
+        $new_fail_count    = isset( $row['fail_count'] ) ? (int) $row['fail_count'] : 0;
+        $new_lockout_count = isset( $row['lockout_count'] ) ? (int) $row['lockout_count'] : 0;
+        $new_lockout_until = isset( $row['lockout_until'] ) ? (int) $row['lockout_until'] : 0;
 
-        // Persist lockout_count when it advances. This is a small derived write; the
-        // authoritative gate in maybe_allow_login() reads fail_count, not lockout_count.
-        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-        $wpdb->update(
-            $table_name,
-            array( 'lockout_count' => $new_lockout_count ),
-            array( 'ip_address'    => $ip_address ),
-            array( '%d' ),
-            array( '%s' )
-        );
-
-        // Update the global so the login-page UI reflects the fresh count.
+        // Update the global so the login-page UI reflects the fresh state.
         $asenha_limit_login['fail_count']    = $new_fail_count;
         $asenha_limit_login['lockout_count'] = $new_lockout_count;
 
         // The authenticate gate ran before this increment, so within_lockout_period is
-        // still false on the request that hits the threshold. Mark it now so the lockout
-        // screen renders on this same POST instead of waiting for a later GET.
-        if ( $new_fail_count > 0 && ( 0 === $new_fail_count % $login_fails_allowed ) ) {
-            $this->mark_within_lockout_period( $new_lockout_count, $unixtime );
+        // still false on the request(s) that hit or race past the threshold. Mark it now
+        // whenever lockout_until is in the future so the lockout screen renders immediately.
+        if ( $new_lockout_until > $unixtime ) {
+            $this->mark_within_lockout_period( $new_lockout_count, $unixtime, $new_lockout_until );
         }
+    }
+
+    /**
+     * Block Application Password authentication before credentials are checked
+     * when the current IP is already locked out.
+     *
+     * WordPress authenticates REST API Basic Auth via wp_validate_application_password()
+     * on determine_current_user, bypassing wp_authenticate() and wp_login_failed.
+     * Returning false here stops wp_authenticate_application_password() before user
+     * lookup and password hashing, while recording a 429 WP_Error for rest_authentication_errors.
+     *
+     * Hooked to application_password_is_api_request.
+     *
+     * @since 9.5.2
+     * @param bool $is_api_request Whether WordPress considers this an API request.
+     * @return bool
+     */
+    public function maybe_block_locked_out_application_password( $is_api_request ) {
+        $this->application_password_lockout_error = null;
+
+        if ( ! $is_api_request ) {
+            return $is_api_request;
+        }
+
+        if ( ! isset( $_SERVER['PHP_AUTH_USER'], $_SERVER['PHP_AUTH_PW'] ) ) {
+            return $is_api_request;
+        }
+
+        // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Sanitized below; never output raw.
+        $username = is_string( $_SERVER['PHP_AUTH_USER'] ) ? sanitize_text_field( wp_unslash( $_SERVER['PHP_AUTH_USER'] ) ) : '';
+        $result   = $this->maybe_allow_login( null, $username, '' );
+
+        if ( is_wp_error( $result ) && 'ip_address_blocked' === $result->get_error_code() ) {
+            $this->application_password_lockout_error = new WP_Error(
+                'ip_address_blocked',
+                wp_strip_all_tags( $result->get_error_message() ),
+                array( 'status' => 429 )
+            );
+
+            return false;
+        }
+
+        return $is_api_request;
+    }
+
+    /**
+     * Defense-in-depth Application Password lockout check in case another filter
+     * re-enables application_password_is_api_request after priority 999.
+     *
+     * Hooked to wp_authenticate_application_password_errors.
+     *
+     * @since 9.5.2
+     * @param WP_Error     $error Validation error bag.
+     * @param \WP_User|null $user  Authenticating user.
+     */
+    public function block_locked_out_application_password_errors( $error, $user = null ) {
+        if ( ! is_wp_error( $error ) ) {
+            return;
+        }
+
+        $username = ( $user instanceof \WP_User ) ? $user->user_login : '';
+        $result   = $this->maybe_allow_login( null, $username, '' );
+
+        if ( is_wp_error( $result ) && 'ip_address_blocked' === $result->get_error_code() ) {
+            $error->add(
+                'ip_address_blocked',
+                wp_strip_all_tags( $result->get_error_message() ),
+                array( 'status' => 429 )
+            );
+            $this->application_password_lockout_error = new WP_Error(
+                'ip_address_blocked',
+                wp_strip_all_tags( $result->get_error_message() ),
+                array( 'status' => 429 )
+            );
+        }
+    }
+
+    /**
+     * Record a failed REST API Application Password authentication attempt.
+     *
+     * Hooked to application_password_failed_authentication.
+     * Skips when running inside the authenticate filter (e.g. XML-RPC / wp_authenticate()),
+     * which already fires wp_login_failed and calls log_failed_login().
+     *
+     * @since 9.5.2
+     * @param WP_Error $error Authentication failure.
+     */
+    public function log_failed_application_password( $error ) {
+        global $asenha_limit_login;
+
+        if ( doing_filter( 'authenticate' ) ) {
+            return;
+        }
+
+        // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Sanitized below; never output raw.
+        $username = ( isset( $_SERVER['PHP_AUTH_USER'] ) && is_string( $_SERVER['PHP_AUTH_USER'] ) )
+            ? sanitize_text_field( wp_unslash( $_SERVER['PHP_AUTH_USER'] ) )
+            : '';
+
+        if ( ! $this->is_countable_application_password_failure( $error, $username ) ) {
+            return;
+        }
+
+        if ( ! is_array( $asenha_limit_login ) || empty( $asenha_limit_login['ip_address'] ) ) {
+            $precheck = $this->maybe_allow_login( null, $username, '' );
+            if ( is_wp_error( $precheck ) && 'ip_address_blocked' === $precheck->get_error_code() ) {
+                return;
+            }
+        }
+
+        $this->log_failed_login( $username );
+
+        if ( ! empty( $asenha_limit_login['within_lockout_period'] ) ) {
+            $this->application_password_lockout_error = new WP_Error(
+                'ip_address_blocked',
+                wp_strip_all_tags( $this->get_lockout_error_message() ),
+                array( 'status' => 429 )
+            );
+        }
+    }
+
+    /**
+     * Whether a failed Application Password authentication should count as a failed login.
+     *
+     * WordPress tries Application Password authentication on every REST / XML-RPC request
+     * that carries HTTP Basic credentials and has no logged-in user. On a site behind
+     * server-level HTTP Basic Auth (e.g. a staging site with htpasswd), or one receiving
+     * API calls with another service's Basic credentials, those are not WordPress logins
+     * at all. Counting them would lock ordinary visitors out of the login page.
+     *
+     * Only failures that could be a guess at a real Application Password are counted:
+     * the username or email resolves to a user, Application Passwords are available for
+     * that user, and the user has at least one Application Password.
+     *
+     * @since 9.5.2
+     * @param WP_Error|mixed $error    Authentication failure.
+     * @param string         $username Sanitized Basic Auth username.
+     * @return bool
+     */
+    private function is_countable_application_password_failure( $error, $username ) {
+        if ( is_wp_error( $error ) ) {
+            $not_countable = array(
+                'ip_address_blocked',
+                'application_passwords_disabled',
+                'application_passwords_disabled_for_user',
+                'invalid_username',
+                'invalid_email',
+            );
+
+            if ( in_array( $error->get_error_code(), $not_countable, true ) ) {
+                return false;
+            }
+        }
+
+        if ( '' === $username || ! class_exists( '\WP_Application_Passwords' ) ) {
+            return false;
+        }
+
+        // Same lookup order as wp_authenticate_application_password().
+        $user = get_user_by( 'login', $username );
+
+        if ( ! $user && is_email( $username ) ) {
+            $user = get_user_by( 'email', $username );
+        }
+
+        if ( ! $user instanceof \WP_User ) {
+            return false;
+        }
+
+        $application_passwords = \WP_Application_Passwords::get_user_application_passwords( $user->ID );
+
+        return ! empty( $application_passwords );
+    }
+
+    /**
+     * Clear the IP's failed-login log after a successful Application Password authentication,
+     * applying the same single-account restriction as clear_failed_login_log().
+     *
+     * Hooked to application_password_did_authenticate.
+     *
+     * @since 9.5.2
+     * @param \WP_User $user Authenticated user.
+     */
+    public function clear_failed_login_log_on_application_password( $user ) {
+        global $asenha_limit_login;
+
+        if ( ! $user instanceof \WP_User ) {
+            return;
+        }
+
+        if ( ! is_array( $asenha_limit_login ) || empty( $asenha_limit_login['ip_address'] ) ) {
+            $this->maybe_allow_login( $user, $user->user_login, '' );
+        }
+
+        $this->clear_failed_login_log( $user->user_login, $user );
+    }
+
+    /**
+     * Surface the 429 lockout WP_Error to REST API callers when Application Password
+     * authentication was blocked or triggered a lockout on this request.
+     *
+     * Hooked to rest_authentication_errors at priority 85 (ahead of core's
+     * rest_application_password_check_errors at priority 90).
+     *
+     * @since 9.5.2
+     * @param WP_Error|null|true $result Existing REST authentication result.
+     * @return WP_Error|null|true
+     */
+    public function maybe_return_application_password_lockout_error( $result ) {
+        global $asenha_limit_login;
+
+        if ( ! empty( $result ) ) {
+            return $result;
+        }
+
+        if ( $this->application_password_lockout_error instanceof WP_Error ) {
+            return $this->application_password_lockout_error;
+        }
+
+        if ( isset( $_SERVER['PHP_AUTH_USER'], $_SERVER['PHP_AUTH_PW'] )
+            && is_array( $asenha_limit_login )
+            && ! empty( $asenha_limit_login['within_lockout_period'] )
+        ) {
+            return new WP_Error(
+                'ip_address_blocked',
+                wp_strip_all_tags( $this->get_lockout_error_message() ),
+                array( 'status' => 429 )
+            );
+        }
+
+        return $result;
+    }
+
+    /**
+     * Clear cached Application Password lockout error state (used in tests).
+     *
+     * @since 9.5.2
+     */
+    public function reset_application_password_lockout_state() {
+        $this->application_password_lockout_error = null;
     }
 
     /**

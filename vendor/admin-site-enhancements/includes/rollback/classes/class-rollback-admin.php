@@ -111,7 +111,7 @@ class ASENHA_Rollback_Admin {
         $plugin_data,
         $context
     ) {
-        if ( 'all' !== $context || !current_user_can( 'manage_options' ) ) {
+        if ( 'all' !== $context || !$this->helper->can_rollback_plugins() ) {
             return $actions;
         }
         $allow_rollback = $this->versions->is_plugin_hosted_on_wordpress_org( $plugin_file, $plugin_data );
@@ -148,7 +148,7 @@ class ASENHA_Rollback_Admin {
      * @return void
      */
     public function enqueue_theme_browser_assets( $hook ) {
-        if ( 'themes.php' !== $hook || !current_user_can( 'manage_options' ) ) {
+        if ( 'themes.php' !== $hook || !$this->helper->can_rollback_themes() ) {
             return;
         }
         wp_enqueue_style(
@@ -193,7 +193,7 @@ class ASENHA_Rollback_Admin {
      * @return void
      */
     public function ajax_load_versions() {
-        if ( !current_user_can( 'manage_options' ) ) {
+        if ( !$this->helper->can_access_rollback() ) {
             wp_send_json_error( array(
                 'message' => __( 'Sorry, you are not allowed to perform this action.', 'admin-site-enhancements' ),
             ), 403 );
@@ -204,6 +204,11 @@ class ASENHA_Rollback_Admin {
             wp_send_json_error( array(
                 'message' => __( 'The selected plugin or theme could not be found.', 'admin-site-enhancements' ),
             ), 400 );
+        }
+        if ( !$this->helper->can_rollback_asset_type( $asset_type ) ) {
+            wp_send_json_error( array(
+                'message' => __( 'Sorry, you are not allowed to perform this action.', 'admin-site-enhancements' ),
+            ), 403 );
         }
         $asset_keys = array();
         if ( isset( $_POST['asset_keys'] ) && is_array( $_POST['asset_keys'] ) ) {
@@ -233,18 +238,41 @@ class ASENHA_Rollback_Admin {
      * @return void
      */
     public function handle_run_rollback() {
-        if ( !current_user_can( 'manage_options' ) ) {
-            wp_die( esc_html__( 'Sorry, you are not allowed to perform this action.', 'admin-site-enhancements' ) );
+        if ( !$this->helper->can_access_rollback() ) {
+            wp_die( esc_html__( 'Sorry, you are not allowed to perform this action.', 'admin-site-enhancements' ), '', array(
+                'response' => 403,
+            ) );
         }
         check_admin_referer( 'asenha_run_rollback', 'asenha_rollback_nonce' );
-        $asset_type = ( isset( $_POST['asset_type'] ) ? sanitize_key( $_POST['asset_type'] ) : 'plugin' );
+        $asset_type = ( isset( $_POST['asset_type'] ) ? sanitize_key( wp_unslash( $_POST['asset_type'] ) ) : '' );
         // phpcs:ignore WordPress.Security.NonceVerification.Missing
+        if ( !in_array( $asset_type, array('plugin', 'theme'), true ) ) {
+            wp_die( esc_html__( 'The selected plugin or theme could not be found.', 'admin-site-enhancements' ), '', array(
+                'response' => 400,
+            ) );
+        }
+        if ( !$this->helper->can_rollback_asset_type( $asset_type ) ) {
+            wp_die( esc_html__( 'Sorry, you are not allowed to perform this action.', 'admin-site-enhancements' ), '', array(
+                'response' => 403,
+            ) );
+        }
         $asset_key = ( isset( $_POST['asset_key'] ) ? sanitize_text_field( wp_unslash( $_POST['asset_key'] ) ) : '' );
         // phpcs:ignore WordPress.Security.NonceVerification.Missing
         $target_version = ( isset( $_POST['target_version'] ) ? sanitize_text_field( wp_unslash( $_POST['target_version'] ) ) : '' );
         // phpcs:ignore WordPress.Security.NonceVerification.Missing
-        $return_tab = ( isset( $_POST['return_tab'] ) ? sanitize_key( $_POST['return_tab'] ) : 'plugins' );
+        $default_tab = ( 'theme' === $asset_type ? 'themes' : 'plugins' );
+        $return_tab = ( isset( $_POST['return_tab'] ) ? sanitize_key( wp_unslash( $_POST['return_tab'] ) ) : $default_tab );
         // phpcs:ignore WordPress.Security.NonceVerification.Missing
+        $allowed_tabs = array('logs');
+        if ( $this->helper->can_rollback_plugins() ) {
+            $allowed_tabs[] = 'plugins';
+        }
+        if ( $this->helper->can_rollback_themes() ) {
+            $allowed_tabs[] = 'themes';
+        }
+        if ( !in_array( $return_tab, $allowed_tabs, true ) ) {
+            $return_tab = $default_tab;
+        }
         $note_html = ( isset( $_POST['rollback_note'] ) ? wp_kses_post( wp_unslash( $_POST['rollback_note'] ) ) : '' );
         // phpcs:ignore WordPress.Security.NonceVerification.Missing
         if ( '' === $asset_key || '' === $target_version ) {
@@ -283,16 +311,32 @@ class ASENHA_Rollback_Admin {
      * @return void
      */
     public function handle_update_rollback_log_note() {
-        if ( !current_user_can( 'manage_options' ) ) {
-            wp_die( esc_html__( 'Sorry, you are not allowed to perform this action.', 'admin-site-enhancements' ) );
+        if ( !$this->helper->can_access_rollback() ) {
+            wp_die( esc_html__( 'Sorry, you are not allowed to perform this action.', 'admin-site-enhancements' ), '', array(
+                'response' => 403,
+            ) );
         }
         check_admin_referer( 'asenha_update_rollback_log_note', 'asenha_log_note_nonce' );
         $post_id = ( isset( $_POST['post_id'] ) ? absint( $_POST['post_id'] ) : 0 );
         // phpcs:ignore WordPress.Security.NonceVerification.Missing
         $note_html = ( isset( $_POST['log_note'] ) ? wp_kses_post( wp_unslash( $_POST['log_note'] ) ) : '' );
         // phpcs:ignore WordPress.Security.NonceVerification.Missing
-        if ( $post_id > 0 ) {
-            $this->logger->update_log_note( $post_id, $note_html );
+        if ( $post_id <= 0 ) {
+            $this->redirect_with_notice( 'error', __( 'The selected rollback log entry could not be found.', 'admin-site-enhancements' ), 'logs' );
+        }
+        $log_post = get_post( $post_id );
+        if ( !$log_post instanceof WP_Post || ASENHA_Rollback_Logger::POST_TYPE !== $log_post->post_type ) {
+            $this->redirect_with_notice( 'error', __( 'The selected rollback log entry could not be found.', 'admin-site-enhancements' ), 'logs' );
+        }
+        $log_asset_type = sanitize_key( (string) get_post_meta( $post_id, '_asenha_rollback_asset_type', true ) );
+        if ( in_array( $log_asset_type, array('plugin', 'theme'), true ) && !$this->helper->can_rollback_asset_type( $log_asset_type ) ) {
+            wp_die( esc_html__( 'Sorry, you are not allowed to perform this action.', 'admin-site-enhancements' ), '', array(
+                'response' => 403,
+            ) );
+        }
+        $result = $this->logger->update_log_note( $post_id, $note_html );
+        if ( is_wp_error( $result ) ) {
+            $this->redirect_with_notice( 'error', $result->get_error_message(), 'logs' );
         }
         $this->redirect_with_notice( 'success', __( 'The rollback note was updated.', 'admin-site-enhancements' ), 'logs' );
     }

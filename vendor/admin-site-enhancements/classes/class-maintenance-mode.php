@@ -172,12 +172,20 @@ class Maintenance_Mode {
      * rest_pre_dispatch at PHP_INT_MAX (defense in depth so a later callback
      * such as ACF_Rest_Api::initialize cannot replace a 503 with null).
      *
+     * When "Allow all REST API requests" (maintenance_mode_allow_rest_api) is checked, every REST
+     * request is let through.
+     *
      * @since 9.1.2
      * @param mixed $result Prior filter value; passed through when allowed or already a WP_Error.
      * @return mixed Original $result when allowed, WP_Error otherwise.
      */
     public function rest_gate( $result ) {
         if ( is_wp_error( $result ) ) {
+            return $result;
+        }
+        // "Allow all REST API requests" is checked: the REST API is not gated.
+        $options = get_option( ASENHA_SLUG_U, array() );
+        if ( !empty( $options['maintenance_mode_allow_rest_api'] ) ) {
             return $result;
         }
         $common_methods = new Common_Methods();
