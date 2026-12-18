@@ -10,6 +10,17 @@ see the README's Versioning section. Every release needs a section here.
 
 ## [Unreleased]
 
+## [1.59.1] — 2026-12-18
+
+### Changed
+
+- **MCP Adapter 0.7.3 → 0.7.4**, a maintenance release:
+  - When an ability crashes, the AI client now gets a fixed message ("The callback threw an exception.") instead of the internal error text. The details go to the server's error log, so look there when a tool fails with that message.
+  - A malformed connection request gets a clear error saying what was expected and what was received.
+  - Two helpers for the `MCP-Protocol-Version` header are deprecated. The theme uses neither.
+
+  No settings change, and no action is needed on upgrade. On dev-blueprint, an MCP session connected through the new copy and listed all 74 abilities. Closes issue #24.
+
 ## [1.59.0] — 2026-12-18
 
 Only shop sites are affected: their installed copy of WooCommerce updates itself after this release, the next time someone opens wp-admin.
