@@ -10,6 +10,13 @@ see the README's Versioning section. Every release needs a section here.
 
 ## [Unreleased]
 
+## [1.60.0] — 2026-12-19
+
+### Security
+
+- **Visitors can no longer read user names through the REST API** (`/wp-json/wp/v2/users`). WordPress shows the display name of everyone who has published something. Administrators, editors, authors and contributors still can, and so do apps that log in as them; any logged-in user can still read their own account. A site that needs them public (a headless front end, say) returns `true` from `devbase/public_exposure/users`.
+- **XML-RPC pingbacks are off**: anyone could use them to make the site send requests elsewhere. XML-RPC itself stays on for Jetpack and the WooCommerce mobile app. `devbase/public_exposure/pingbacks` brings them back.
+
 ## [1.59.1] — 2026-12-18
 
 ### Changed
