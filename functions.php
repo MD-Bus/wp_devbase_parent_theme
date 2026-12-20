@@ -60,6 +60,9 @@ require_once __DIR__ . '/inc/media/image-optimization.php';
 
 require_once __DIR__ . '/inc/hide-admin-menu-items.php';
 
+// Visitors cannot read users through the REST API, and XML-RPC has no pingbacks.
+require_once __DIR__ . '/inc/public-exposure.php';
+
 // The vendored dependencies only change in a theme release (Dependabot and a
 // release workflow notify, a release ships). This reports the bundled
 // versions and clears the retired daily update checks from older sites.
