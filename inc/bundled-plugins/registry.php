@@ -53,7 +53,7 @@ function devbase_bundled_plugins() {
 			'name'        => 'WPvivid Backup',
 			'file'        => 'wpvivid-backuprestore/wpvivid-backuprestore.php',
 			'zip'         => $dir . 'wpvivid-backuprestore.zip',
-			'version'     => '0.9.140', // bundled:wpvivid-backuprestore (bin/bundle-plugins.sh keeps this equal to bundled-plugins/composer.lock)
+			'version'     => '0.9.141', // bundled:wpvivid-backuprestore (bin/bundle-plugins.sh keeps this equal to bundled-plugins/composer.lock)
 			'service'     => 'backup',
 			'text_domain' => 'wpvivid-backuprestore',
 			'conflicts'   => array( 'wpvivid-backup-pro/wpvivid-backup-pro.php' ),
