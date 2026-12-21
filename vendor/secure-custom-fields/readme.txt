@@ -4,7 +4,7 @@ Tags: fields, custom fields, meta, scf
 Requires at least: 6.2
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 6.9.11
+Stable tag: 6.9.12
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -51,6 +51,13 @@ This plugin builds upon and is a fork of the previous work done by the contribut
 
 
 == Changelog ==
+= 6.9.12.1 =
+*Release Date 18th December 2026*
+
+*Security*
+
+- Hardened the WYSIWYG field's editor.
+
 = 6.9.12 =
 *Release Date 16th December 2026*
 
@@ -644,6 +651,9 @@ Revert from 6.5.2.
 * Security - SCF defined Post Type and Taxonomy metabox callbacks no longer have access to $_POST data. (Thanks to the Automattic Security Team for the disclosure)
 
 == Upgrade Notice ==
+
+= 6.9.12.1 =
+Security: hardens the WYSIWYG field's editor.
 
 = 6.9.12 =
 Security: the `[acf]` shortcode, Block Bindings, AJAX validation and the Gallery field's AJAX requests check more carefully what the current user can see and change.

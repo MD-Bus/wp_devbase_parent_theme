@@ -3,7 +3,7 @@
         'name' => 'wordpress/secure-custom-fields',
         'pretty_version' => 'dev-trunk',
         'version' => 'dev-trunk',
-        'reference' => '1dfce70150a2c7251614ca819d0ebcb505eac70e',
+        'reference' => '61744021a2df3ab279c365542dd3ded84c0b1f96',
         'type' => 'wordpress-plugin',
         'install_path' => __DIR__ . '/../../',
         'aliases' => array(),
@@ -22,7 +22,7 @@
         'wordpress/secure-custom-fields' => array(
             'pretty_version' => 'dev-trunk',
             'version' => 'dev-trunk',
-            'reference' => '1dfce70150a2c7251614ca819d0ebcb505eac70e',
+            'reference' => '61744021a2df3ab279c365542dd3ded84c0b1f96',
             'type' => 'wordpress-plugin',
             'install_path' => __DIR__ . '/../../',
             'aliases' => array(),
