@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "0225fc33b325e5c7dd2dce7180931f5d",
+    "content-hash": "09843134730ddfcca72c641c23c8f296",
     "packages": [
         {
             "name": "composer/installers",
@@ -590,15 +590,15 @@
         },
         {
             "name": "wp-plugin/admin-site-enhancements",
-            "version": "9.5.2",
+            "version": "9.5.3",
             "source": {
                 "type": "svn",
                 "url": "https://plugins.svn.wordpress.org/admin-site-enhancements/",
-                "reference": "tags/9.5.2"
+                "reference": "tags/9.5.3"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://downloads.wordpress.org/plugin/admin-site-enhancements.9.5.2.zip"
+                "url": "https://downloads.wordpress.org/plugin/admin-site-enhancements.9.5.3.zip"
             },
             "require": {
                 "composer/installers": "~1.0|~2.0"
@@ -617,7 +617,7 @@
                 "issues": "https://wordpress.org/support/plugin/admin-site-enhancements",
                 "source": "https://plugins.svn.wordpress.org/admin-site-enhancements"
             },
-            "time": "2026-12-13T23:40:34+00:00"
+            "time": "2026-12-21T00:10:45+00:00"
         },
         {
             "name": "wp-plugin/autodescription",
@@ -683,15 +683,15 @@
         },
         {
             "name": "wp-plugin/secure-custom-fields",
-            "version": "6.9.12",
+            "version": "6.9.12.1",
             "source": {
                 "type": "svn",
                 "url": "https://plugins.svn.wordpress.org/secure-custom-fields/",
-                "reference": "tags/6.9.12"
+                "reference": "tags/6.9.12.1"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://downloads.wordpress.org/plugin/secure-custom-fields.6.9.12.zip"
+                "url": "https://downloads.wordpress.org/plugin/secure-custom-fields.6.9.12.1.zip"
             },
             "require": {
                 "composer/installers": "~1.0|~2.0"
@@ -710,7 +710,7 @@
                 "issues": "https://wordpress.org/support/plugin/secure-custom-fields",
                 "source": "https://plugins.svn.wordpress.org/secure-custom-fields"
             },
-            "time": "2026-12-16T14:30:27+00:00"
+            "time": "2026-12-18T12:00:31+00:00"
         }
     ],
     "packages-dev": [],

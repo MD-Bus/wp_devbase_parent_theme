@@ -4,8 +4,8 @@
     ],
     "require": {
         "timber/timber": "^2.5",
-        "wp-plugin/secure-custom-fields": "6.9.12",
-        "wp-plugin/admin-site-enhancements": "9.5.2",
+        "wp-plugin/secure-custom-fields": "6.9.12.1",
+        "wp-plugin/admin-site-enhancements": "9.5.3",
         "wp-plugin/autodescription": "5.2.3",
         "wp-plugin/filebird": "6.6.0"
     },
