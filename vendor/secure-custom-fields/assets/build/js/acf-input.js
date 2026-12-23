@@ -6025,6 +6025,7 @@ __webpack_require__.r(__webpack_exports__);
   var tabsManager = new acf.Model({
     priority: 50,
     actions: {
+      refresh: 'render',
       prepare: 'render',
       append: 'render',
       unload: 'onUnload',
@@ -6707,6 +6708,12 @@ __webpack_require__.r(__webpack_exports__);
         field: this
       };
 
+      // Only start the editor SCF rendered for this field. Markup in values and posts can imitate a field, but kses strips this attribute.
+      // A field left open can also hold a real editor further down the page, so the editor must be the field's only one, and its own.
+      if ($wrap.length !== 1 || !$wrap.is('[scf-editor]') || !$wrap.closest('.acf-field').is(this.$el)) {
+        return;
+      }
+
       // generate new id
       var oldId = $textarea.attr('id');
 
@@ -7303,8 +7310,8 @@ __webpack_require__.r(__webpack_exports__);
    */
 
   acf.findFields = function (args) {
-    // vars
-    var selector = '.acf-field';
+    // Only wrappers SCF rendered have scf-field. kses strips it from posts and values.
+    var selector = '.acf-field[scf-field]';
     var $fields = false;
 
     // args
@@ -7423,6 +7430,7 @@ __webpack_require__.r(__webpack_exports__);
     } else {
       $field = acf.findField($field);
     }
+    $field = $field.filter('[scf-field]');
 
     // instantiate
     var field = $field.data('acf');
@@ -7449,7 +7457,7 @@ __webpack_require__.r(__webpack_exports__);
   acf.getFields = function ($fields) {
     // allow jQuery
     if ($fields instanceof jQuery) {
-      // find fields
+      $fields = $fields.filter('[scf-field]');
     } else {
       $fields = acf.findFields($fields);
     }

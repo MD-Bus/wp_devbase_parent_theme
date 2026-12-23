@@ -111,7 +111,7 @@ function acf_cache_key( $key = '' ) {
  */
 function acf_request_args( $args = array() ) {
 	foreach ( $args as $k => $v ) {
-		$args[ $k ] = isset( $_REQUEST[ $k ] ) ? acf_sanitize_request_args( $_REQUEST[ $k ] ) : $args[ $k ]; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Verified elsewhere.
+		$args[ $k ] = isset( $_REQUEST[ $k ] ) ? acf_sanitize_request_args( wp_unslash( $_REQUEST[ $k ] ) ) : $args[ $k ]; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Verified elsewhere.
 	}
 	return $args;
 }
@@ -127,7 +127,7 @@ function acf_request_args( $args = array() ) {
  * @return  mixed
  */
 function acf_request_arg( $name = '', $default = null ) {
-	return isset( $_REQUEST[ $name ] ) ? acf_sanitize_request_args( $_REQUEST[ $name ] ) : $default; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+	return isset( $_REQUEST[ $name ] ) ? acf_sanitize_request_args( wp_unslash( $_REQUEST[ $name ] ) ) : $default; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 }
 
 // Register store.
@@ -484,9 +484,45 @@ function acf_doing_action( $action ) {
 function acf_get_current_url() {
 	// Ensure props exist to avoid PHP Notice during CLI commands.
 	if ( isset( $_SERVER['HTTP_HOST'], $_SERVER['REQUEST_URI'] ) ) {
-		return ( is_ssl() ? 'https' : 'http' ) . '://' . filter_var( $_SERVER['HTTP_HOST'] . $_SERVER['REQUEST_URI'], FILTER_SANITIZE_URL );
+		return ( is_ssl() ? 'https' : 'http' ) . '://' . filter_var( wp_unslash( $_SERVER['HTTP_HOST'] ) . wp_unslash( $_SERVER['REQUEST_URI'] ), FILTER_SANITIZE_URL );
 	}
 	return '';
+}
+
+/**
+ * Encodes bare ampersands before a value goes through kses.
+ *
+ * Since WordPress 7.2, kses reads "&section=" in text as the "&sect" entity and saves "&sect;ion=".
+ * Encoding bare ampersands first gives the same result as older WordPress versions.
+ *
+ * @since 6.9.13
+ *
+ * @param mixed $value The value. Non-strings are returned unchanged.
+ * @return mixed
+ */
+function acf_normalize_kses_ampersands( $value ) {
+	if ( ! is_string( $value ) || strpos( $value, '&' ) === false ) {
+		return $value;
+	}
+
+	return wp_kses_normalize_entities( $value );
+}
+
+/**
+ * Runs wp_kses_post() over a value recursively, keeping bare ampersands.
+ *
+ * @since 6.9.13
+ *
+ * @param mixed $data The data to sanitize.
+ * @return mixed
+ */
+function acf_kses_post_deep( $data ) {
+	return map_deep(
+		$data,
+		static function ( $value ) {
+			return wp_kses_post( acf_normalize_kses_ampersands( $value ) );
+		}
+	);
 }
 
 /**
@@ -512,10 +548,10 @@ function acf_sanitize_request_args( $args = array() ) {
 			}
 			return $sanitized;
 		case 'object':
-			return wp_kses_post_deep( $args );
+			return acf_kses_post_deep( $args );
 		case 'string':
 		default:
-			return wp_kses( $args, 'acf' );
+			return wp_kses( acf_normalize_kses_ampersands( $args ), 'acf' );
 	}
 }
 

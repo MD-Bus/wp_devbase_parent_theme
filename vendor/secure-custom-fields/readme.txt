@@ -4,7 +4,7 @@ Tags: fields, custom fields, meta, scf
 Requires at least: 6.2
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 6.9.11
+Stable tag: 6.9.12.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -51,6 +51,34 @@ This plugin builds upon and is a fork of the previous work done by the contribut
 
 
 == Changelog ==
+= 6.9.13 =
+*Release Date 22nd December 2026*
+
+*Security*
+
+- Schema.org JSON-LD output leaves out media and posts the visitor can't read in Image, File, Gallery, Link, Post Object, Relationship and Page Link fields. In REST API responses, Page Link fields, and Link fields that still hold a post ID from their old format, return only post IDs when the user can't read a linked post. The `[acf]` shortcode and block bindings output nothing for those fields in that case.
+- Saving a post with many block comments that never close no longer takes seconds. Before, a very long one could also be saved with empty content.
+- Taxonomy fields with Save Terms on only assign terms to a comment or user when the taxonomy isn't registered for any other object type. Posts, comments and users can have the same ID, so a front-end form for a comment could change the terms of the post with that ID. If a taxonomy is shared, for example by posts and users, the field still saves its value, but the terms assigned to comments and users are no longer updated, so lists of users by term can become outdated. Register a separate taxonomy for them instead.
+- Taxonomy fields with Load Terms on only read the assigned terms of objects that Save Terms can assign them to. Other objects, such as terms, options pages and blocks, load the field's stored value.
+- Hardened how field scripts find fields.
+- Hardened renaming Flexible Content layouts.
+
+*Fixes*
+
+- Tabs in version 3 blocks open with the first tab selected, instead of showing the fields of every tab.
+- Site Health counts the field groups registered with PHP. Before, it always showed 0.
+- An HTML tag left open in a field's instructions no longer breaks the fields after it. Before, the tabs of a Flexible Content layout could split into separate groups, and collapsing a layout could fail.
+- On WordPress 7.2, field values, field instructions and block data keep their ampersands. Before, a URL like `?page=x&section=y` became `?page=x§ion=y` when it was saved by a user who can't save unfiltered HTML.
+- On WordPress 6.9 and later, the field and field group abilities no longer log PHP warnings about settings without a type. The field group abilities now also reject field settings of the wrong type, as the field abilities already do.
+- Renaming a Flexible Content layout again no longer turns characters like `&` in its name into `&amp;`.
+
+= 6.9.12.1 =
+*Release Date 18th December 2026*
+
+*Security*
+
+- Hardened the WYSIWYG field's editor.
+
 = 6.9.12 =
 *Release Date 16th December 2026*
 
@@ -644,6 +672,12 @@ Revert from 6.5.2.
 * Security - SCF defined Post Type and Taxonomy metabox callbacks no longer have access to $_POST data. (Thanks to the Automattic Security Team for the disclosure)
 
 == Upgrade Notice ==
+
+= 6.9.13 =
+Security: Schema.org JSON-LD output leaves out media and posts the visitor can't read, and Taxonomy fields only update the terms of comments and users in taxonomies not shared with other object types.
+
+= 6.9.12.1 =
+Security: hardens the WYSIWYG field's editor.
 
 = 6.9.12 =
 Security: the `[acf]` shortcode, Block Bindings, AJAX validation and the Gallery field's AJAX requests check more carefully what the current user can see and change.
