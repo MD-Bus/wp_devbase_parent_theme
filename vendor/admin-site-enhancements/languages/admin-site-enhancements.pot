@@ -2,14 +2,14 @@
 # This file is distributed under the GPL-2.0+.
 msgid ""
 msgstr ""
-"Project-Id-Version: Admin and Site Enhancements (ASE) 9.5.1\n"
+"Project-Id-Version: Admin and Site Enhancements (ASE) 9.5.3\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/admin-site-enhancements\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-04T14:23:59+00:00\n"
+"POT-Creation-Date: 2026-12-18T07:21:35+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: admin-site-enhancements\n"
@@ -77,7 +77,7 @@ msgstr ""
 
 #: classes/class-admin-menu-organizer.php:480
 #: includes/user-role-manager/data/core-capabilities.php:372
-#: settings.php:1183
+#: settings.php:1182
 msgid "Edit"
 msgstr ""
 
@@ -118,20 +118,20 @@ msgstr ""
 msgid "You do not have permission to perform this action."
 msgstr ""
 
-#: classes/class-change-login-url.php:1139
-#: classes/class-change-login-url.php:1144
-#: classes/class-limit-login-attempts.php:345
-#: classes/class-limit-login-attempts.php:411
+#: classes/class-change-login-url.php:1621
+#: classes/class-change-login-url.php:1626
+#: classes/class-limit-login-attempts.php:376
+#: classes/class-limit-login-attempts.php:442
 msgid "Error:"
 msgstr ""
 
-#: classes/class-change-login-url.php:1139
+#: classes/class-change-login-url.php:1621
 msgid "Your account has been disabled."
 msgstr ""
 
-#: classes/class-change-login-url.php:1144
-#: classes/class-limit-login-attempts.php:345
-#: classes/class-limit-login-attempts.php:411
+#: classes/class-change-login-url.php:1626
+#: classes/class-limit-login-attempts.php:376
+#: classes/class-limit-login-attempts.php:442
 msgid "Invalid username/email or incorrect password."
 msgstr ""
 
@@ -158,26 +158,43 @@ msgstr ""
 msgid "Skipping import of Elementor placeholder image."
 msgstr ""
 
-#: classes/class-content-order.php:87
-#: classes/class-content-order.php:97
-#: classes/class-content-order.php:103
-#: classes/class-content-order.php:130
-#: classes/class-content-order.php:419
+#: classes/class-content-order.php:193
+#: classes/class-content-order.php:203
+#: classes/class-content-order.php:209
+#: classes/class-content-order.php:236
+#: classes/class-content-order.php:519
 msgid "Order"
 msgstr ""
 
 #. translators: %s: plural post type label, e.g. Field Groups.
-#: classes/class-content-order.php:149
-#: classes/class-content-order.php:291
+#: classes/class-content-order.php:255
+#: classes/class-content-order.php:398
 #, php-format
 msgid "Order %s"
+msgstr ""
+
+#: classes/class-content-order.php:577
+msgid "Sorry, you are not allowed to order items of this post type."
+msgstr ""
+
+#: classes/class-content-order.php:577
+#: classes/class-settings-sections-fields.php:211
+msgid "Content Order"
+msgstr ""
+
+#: classes/class-content-order.php:790
+#: classes/class-content-order.php:796
+#: classes/class-content-order.php:805
+#: classes/class-content-order.php:811
+#: classes/class-content-order.php:822
+msgid "Something went wrong."
 msgstr ""
 
 #: classes/class-disable-comments.php:261
 msgid "Comments are disabled for this content type."
 msgstr ""
 
-#: classes/class-disable-rest-api.php:49
+#: classes/class-disable-rest-api.php:51
 msgid "The REST API has been restricted to authenticated users."
 msgstr ""
 
@@ -223,9 +240,9 @@ msgstr ""
 #. translators: verb: disable user login
 #: classes/class-disable-user-account.php:247
 #: classes/class-disable-user-account.php:291
-#: classes/class-settings-sections-fields.php:3202
-#: classes/class-settings-sections-fields.php:3254
-#: classes/class-settings-sections-fields.php:3305
+#: classes/class-settings-sections-fields.php:3218
+#: classes/class-settings-sections-fields.php:3270
+#: classes/class-settings-sections-fields.php:3321
 msgid "Disable"
 msgstr ""
 
@@ -246,69 +263,69 @@ msgstr ""
 msgid "Disable login for this account."
 msgstr ""
 
-#: classes/class-email-delivery.php:537
+#: classes/class-email-delivery.php:540
 msgid "Saved"
 msgstr ""
 
-#: classes/class-email-delivery.php:539
+#: classes/class-email-delivery.php:542
 msgid "Re-entry required"
 msgstr ""
 
-#: classes/class-email-delivery.php:541
+#: classes/class-email-delivery.php:544
 msgid "Not set"
 msgstr ""
 
-#: classes/class-email-delivery.php:584
+#: classes/class-email-delivery.php:587
 msgid "Leave blank to keep the current fallback SMTP password."
 msgstr ""
 
-#: classes/class-email-delivery.php:586
+#: classes/class-email-delivery.php:589
 #: classes/class-settings-fields-render.php:491
 msgid "Leave blank to keep the current password."
 msgstr ""
 
 #. translators: %s: password storage status label
-#: classes/class-email-delivery.php:591
-#: classes/class-email-delivery.php:606
+#: classes/class-email-delivery.php:594
+#: classes/class-email-delivery.php:609
 #, php-format
 msgid "Status: %s."
 msgstr ""
 
-#: classes/class-email-delivery.php:599
+#: classes/class-email-delivery.php:602
 msgid "Enter and save a new fallback SMTP password to restore authentication."
 msgstr ""
 
-#: classes/class-email-delivery.php:601
+#: classes/class-email-delivery.php:604
 msgid "Enter and save a new password to restore SMTP authentication."
 msgstr ""
 
-#: classes/class-email-delivery.php:612
+#: classes/class-email-delivery.php:615
 msgid "The stored fallback SMTP password can no longer be decrypted. Please enter it again above and save changes."
 msgstr ""
 
-#: classes/class-email-delivery.php:614
+#: classes/class-email-delivery.php:617
 msgid "The stored SMTP password can no longer be decrypted. Please enter it again above and save changes."
 msgstr ""
 
-#: classes/class-email-delivery.php:748
+#: classes/class-email-delivery.php:751
 msgid "SMTP password could not be decrypted after restore. Re-enter it under ASE → Email Delivery."
 msgstr ""
 
-#: classes/class-email-delivery.php:827
+#: classes/class-email-delivery.php:830
 msgid "Open Email Delivery settings"
 msgstr ""
 
-#: classes/class-email-delivery.php:844
-#: classes/class-view-admin-as-role.php:1879
-#: settings.php:2047
+#: classes/class-email-delivery.php:847
+#: classes/class-view-admin-as-role.php:2019
+#: settings.php:2054
 msgid "Insufficient permissions."
 msgstr ""
 
-#: classes/class-email-delivery.php:926
+#: classes/class-email-delivery.php:929
 msgid "The stored SMTP password can no longer be decrypted. Please enter it again and save changes."
 msgstr ""
 
-#: classes/class-email-delivery.php:1141
+#: classes/class-email-delivery.php:1144
 msgid "SMTP password unavailable (decryption failed or not configured)."
 msgstr ""
 
@@ -361,7 +378,7 @@ msgid "Never"
 msgstr ""
 
 #. translators: %s: remaining lockout duration, e.g. "14 minutes and 59 seconds".
-#: classes/class-limit-login-attempts.php:145
+#: classes/class-limit-login-attempts.php:159
 #, php-format
 msgid "<b>WARNING:</b> You've been locked out. You can login again in %s."
 msgstr ""
@@ -376,9 +393,9 @@ msgid "<strong>Error:</strong> Invalid email or incorrect password."
 msgstr ""
 
 #: classes/class-login-id-type.php:87
-#: classes/class-settings-sanitization.php:905
-#: classes/class-settings-sections-fields.php:3981
-#: classes/class-settings-sections-fields.php:3982
+#: classes/class-settings-sanitization.php:888
+#: classes/class-settings-sections-fields.php:3997
+#: classes/class-settings-sections-fields.php:3998
 #: includes/contact-form/classes/class-contact-form-admin.php:85
 #: includes/contact-form/classes/class-contact-form-admin.php:181
 #: includes/contact-form/classes/class-contact-form-email.php:66
@@ -406,11 +423,11 @@ msgstr ""
 msgid "Add to Menu"
 msgstr ""
 
-#: classes/class-maintenance-mode.php:192
+#: classes/class-maintenance-mode.php:200
 msgid "This site is currently under maintenance."
 msgstr ""
 
-#: classes/class-maintenance-mode.php:352
+#: classes/class-maintenance-mode.php:360
 msgid "Maintenance mode is currently enabled for this site."
 msgstr ""
 
@@ -427,11 +444,11 @@ msgid "Replace Media"
 msgstr ""
 
 #: classes/class-media-replacement.php:77
-#: settings.php:1167
+#: settings.php:1166
 msgid "Select New Media File"
 msgstr ""
 
-#: classes/class-multiple-user-roles.php:48
+#: classes/class-multiple-user-roles.php:135
 #: includes/user-role-manager/class-role-manager-admin.php:59
 #: includes/user-role-manager/class-role-manager-admin.php:85
 #: includes/user-role-manager/class-role-manager-admin.php:96
@@ -450,7 +467,7 @@ msgid "(Copy)"
 msgstr ""
 
 #. translators: %d: maximum password length
-#: classes/class-password-policy.php:113
+#: classes/class-password-policy.php:115
 #, php-format
 msgid "The password must not be longer than %d character."
 msgid_plural "The password must not be longer than %d characters."
@@ -458,31 +475,31 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: minimum password length
-#: classes/class-password-policy.php:130
+#: classes/class-password-policy.php:132
 #, php-format
 msgid "The password must be at least %d character long."
 msgid_plural "The password must be at least %d characters long."
 msgstr[0] ""
 msgstr[1] ""
 
-#: classes/class-password-policy.php:144
+#: classes/class-password-policy.php:146
 msgid "The password must include an uppercase letter."
 msgstr ""
 
-#: classes/class-password-policy.php:151
+#: classes/class-password-policy.php:153
 msgid "The password must include a lowercase letter."
 msgstr ""
 
-#: classes/class-password-policy.php:158
+#: classes/class-password-policy.php:160
 msgid "The password must include a digit."
 msgstr ""
 
-#: classes/class-password-policy.php:165
+#: classes/class-password-policy.php:167
 msgid "The password must include a special character."
 msgstr ""
 
 #. translators: %d: minimum unique character count
-#: classes/class-password-policy.php:175
+#: classes/class-password-policy.php:177
 #, php-format
 msgid "The password must contain at least %d unique character."
 msgid_plural "The password must contain at least %d unique characters."
@@ -490,47 +507,95 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: joined list of password requirements, e.g. "be at least 8 characters long and include an uppercase letter"
-#: classes/class-password-policy.php:253
+#: classes/class-password-policy.php:281
 #, php-format
 msgid "The password must %s."
 msgstr ""
 
-#: classes/class-password-policy.php:582
+#. translators: %d: minimum password length
+#: classes/class-password-policy.php:325
+#, php-format
+msgid "At least %d character"
+msgid_plural "At least %d characters"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %d: maximum password length
+#: classes/class-password-policy.php:344
+#, php-format
+msgid "At most %d character"
+msgid_plural "At most %d characters"
+msgstr[0] ""
+msgstr[1] ""
+
+#: classes/class-password-policy.php:360
+msgid "An uppercase letter"
+msgstr ""
+
+#: classes/class-password-policy.php:369
+msgid "A lowercase letter"
+msgstr ""
+
+#: classes/class-password-policy.php:378
+msgid "A digit"
+msgstr ""
+
+#: classes/class-password-policy.php:387
+msgid "A special character"
+msgstr ""
+
+#. translators: %d: minimum unique character count
+#: classes/class-password-policy.php:399
+#, php-format
+msgid "At least %d unique character"
+msgid_plural "At least %d unique characters"
+msgstr[0] ""
+msgstr[1] ""
+
+#: classes/class-password-policy.php:1163
 msgid "Admin and Site Enhancements: Password Policy is active alongside another password-policy plugin. Please deactivate one of them to avoid conflicting validation."
 msgstr ""
 
 #. translators: %d: minimum password length
-#: classes/class-password-policy.php:684
+#: classes/class-password-policy.php:1423
 #, php-format
 msgid "be at least %d character long"
 msgid_plural "be at least %d characters long"
 msgstr[0] ""
 msgstr[1] ""
 
-#: classes/class-password-policy.php:697
+#. translators: %d: maximum password length
+#: classes/class-password-policy.php:1437
+#, php-format
+msgid "not be longer than %d character"
+msgid_plural "not be longer than %d characters"
+msgstr[0] ""
+msgstr[1] ""
+
+#: classes/class-password-policy.php:1450
 msgid "an uppercase letter"
 msgstr ""
 
-#: classes/class-password-policy.php:701
+#: classes/class-password-policy.php:1454
 msgid "a lowercase letter"
 msgstr ""
 
-#: classes/class-password-policy.php:705
+#: classes/class-password-policy.php:1458
 msgid "a digit"
 msgstr ""
 
-#: classes/class-password-policy.php:709
+#: classes/class-password-policy.php:1462
 msgid "a special character"
 msgstr ""
 
 #. translators: %s: joined list of character-class requirements
-#: classes/class-password-policy.php:715
+#: classes/class-password-policy.php:1468
 #, php-format
 msgid "include %s"
 msgstr ""
 
 #. translators: %d: minimum unique character count
-#: classes/class-password-policy.php:724
+#: classes/class-password-policy.php:1477
 #, php-format
 msgid "contain at least %d unique character"
 msgid_plural "contain at least %d unique characters"
@@ -538,13 +603,13 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: 1: first item, 2: second item
-#: classes/class-password-policy.php:759
+#: classes/class-password-policy.php:1560
 #, php-format
 msgid "%1$s and %2$s"
 msgstr ""
 
 #. translators: 1: comma-separated items, 2: last item
-#: classes/class-password-policy.php:769
+#: classes/class-password-policy.php:1570
 #, php-format
 msgid "%1$s, and %2$s"
 msgstr ""
@@ -553,19 +618,19 @@ msgstr ""
 msgid "Password protection is currently enabled for this site."
 msgstr ""
 
-#: classes/class-password-protection.php:348
+#: classes/class-password-protection.php:356
 msgid "This site is password protected."
 msgstr ""
 
-#: classes/class-password-protection.php:444
+#: classes/class-password-protection.php:504
 msgid "Too many attempts. Please try again in 10 minutes."
 msgstr ""
 
-#: classes/class-password-protection.php:462
+#: classes/class-password-protection.php:522
 msgid "Incorrect password."
 msgstr ""
 
-#: classes/class-password-protection.php:467
+#: classes/class-password-protection.php:527
 msgid "Password can not be empty."
 msgstr ""
 
@@ -582,11 +647,12 @@ msgid "Search engines are discouraged from indexing this site. Click to change t
 msgstr ""
 
 #: classes/class-settings-fields-render.php:34
-#: settings.php:1107
+#: settings.php:1106
 msgid "Expand"
 msgstr ""
 
 #: classes/class-settings-fields-render.php:134
+#: classes/class-settings-fields-render.php:589
 msgid "More information"
 msgstr ""
 
@@ -608,67 +674,67 @@ msgstr ""
 msgid "Please also <strong>create at least one backup admin user</strong> as a last resort if your primary admin user cannot log in as an administrator. With this second admin user, you can restore the administrator role for your primary admin user."
 msgstr ""
 
-#: classes/class-settings-fields-render.php:785
+#: classes/class-settings-fields-render.php:813
 #: settings.php:1102
 msgid "Select an Image"
 msgstr ""
 
-#: classes/class-settings-fields-render.php:999
-#: classes/class-settings-fields-render.php:1122
-#: classes/class-settings-fields-render.php:1236
+#: classes/class-settings-fields-render.php:1027
+#: classes/class-settings-fields-render.php:1150
+#: classes/class-settings-fields-render.php:1264
 msgid "Hide until toggled"
 msgstr ""
 
-#: classes/class-settings-fields-render.php:1295
+#: classes/class-settings-fields-render.php:1323
 msgid "Reset Menu"
 msgstr ""
 
-#: classes/class-settings-fields-render.php:1410
+#: classes/class-settings-fields-render.php:1438
 msgid "IP Address<br />Last Username"
 msgstr ""
 
-#: classes/class-settings-fields-render.php:1413
+#: classes/class-settings-fields-render.php:1441
 msgid "Attempts<br />Lockouts"
 msgstr ""
 
-#: classes/class-settings-fields-render.php:1416
+#: classes/class-settings-fields-render.php:1444
 msgid "Last Attempt On"
 msgstr ""
 
-#: classes/class-settings-fields-render.php:1419
-#: includes/rollback/classes/class-rollback-admin-page.php:276
+#: classes/class-settings-fields-render.php:1447
+#: includes/rollback/classes/class-rollback-admin-page.php:304
 msgid "Actions"
 msgstr ""
 
-#: classes/class-settings-fields-render.php:1471
+#: classes/class-settings-fields-render.php:1504
 msgid "Release Lock"
 msgstr ""
 
-#: classes/class-settings-fields-render.php:1504
+#: classes/class-settings-fields-render.php:1537
 msgid "with AVIF support"
 msgstr ""
 
-#: classes/class-settings-fields-render.php:1506
+#: classes/class-settings-fields-render.php:1539
 msgid "without AVIF support"
 msgstr ""
 
-#: classes/class-settings-fields-render.php:1511
-#: classes/class-settings-fields-render.php:1532
-#: includes/rollback/classes/class-rollback-admin-page.php:355
+#: classes/class-settings-fields-render.php:1544
+#: classes/class-settings-fields-render.php:1565
+#: includes/rollback/classes/class-rollback-admin-page.php:383
 msgid "Not available"
 msgstr ""
 
-#: classes/class-settings-fields-render.php:1535
+#: classes/class-settings-fields-render.php:1568
 msgid "AVIF Support Status"
 msgstr ""
 
-#: classes/class-settings-fields-render.php:1541
+#: classes/class-settings-fields-render.php:1574
 msgid "Full AVIF support requires that your server / hosting has <a href=\"https://php.watch/versions/8.1/gd-avif\" target=\"_blank\">GD extension</a> compiled with AVIF support in PHP 8.1 or greater, or, <a href=\"https://web.archive.org/web/20240104012918/https://avif.io/blog/tutorials/imagemagick/\" target=\"_blank\">ImageMagick 7.0.25 or greater</a> installed. Without either, you can still upload AVIF files but without auto-generation of the smaller thumbnail sizes. A majority of <a href=\"https://web.archive.org/web/20231207174740/https://avif.io/blog/articles/avif-browser-support/\" target=\"_blank\">modern desktop and mobile browsers</a> support the display of AVIF files."
 msgstr ""
 
-#: classes/class-settings-sanitization.php:902
-#: classes/class-settings-sections-fields.php:3966
-#: classes/class-settings-sections-fields.php:3967
+#: classes/class-settings-sanitization.php:885
+#: classes/class-settings-sections-fields.php:3982
+#: classes/class-settings-sections-fields.php:3983
 #: includes/contact-form/classes/class-contact-form-admin.php:82
 #: includes/contact-form/classes/class-contact-form-admin.php:175
 #: includes/contact-form/classes/class-contact-form-email.php:63
@@ -677,9 +743,9 @@ msgstr ""
 msgid "Subject"
 msgstr ""
 
-#: classes/class-settings-sanitization.php:903
-#: classes/class-settings-sections-fields.php:3971
-#: classes/class-settings-sections-fields.php:3972
+#: classes/class-settings-sanitization.php:886
+#: classes/class-settings-sections-fields.php:3987
+#: classes/class-settings-sections-fields.php:3988
 #: includes/contact-form/classes/class-contact-form-admin.php:83
 #: includes/contact-form/classes/class-contact-form-admin.php:177
 #: includes/contact-form/classes/class-contact-form-email.php:64
@@ -688,32 +754,32 @@ msgstr ""
 msgid "Message"
 msgstr ""
 
-#: classes/class-settings-sanitization.php:904
-#: classes/class-settings-sections-fields.php:3976
-#: classes/class-settings-sections-fields.php:3977
+#: classes/class-settings-sanitization.php:887
+#: classes/class-settings-sections-fields.php:3992
+#: classes/class-settings-sections-fields.php:3993
 #: includes/contact-form/classes/class-contact-form-admin.php:84
 #: includes/contact-form/classes/class-contact-form-admin.php:179
 #: includes/contact-form/classes/class-contact-form-email.php:65
 #: includes/contact-form/classes/class-contact-form-submissions-table.php:53
 #: includes/contact-form/classes/class-contact-form.php:195
-#: includes/rollback/classes/class-rollback-admin-page.php:255
+#: includes/rollback/classes/class-rollback-admin-page.php:283
 msgid "Name"
 msgstr ""
 
-#: classes/class-settings-sanitization.php:921
-#: classes/class-settings-sections-fields.php:3987
+#: classes/class-settings-sanitization.php:904
+#: classes/class-settings-sections-fields.php:4003
 #: includes/contact-form/classes/class-contact-form.php:211
 msgid "Send Message"
 msgstr ""
 
-#: classes/class-settings-sanitization.php:924
-#: classes/class-settings-sections-fields.php:3992
+#: classes/class-settings-sanitization.php:907
+#: classes/class-settings-sections-fields.php:4008
 #: includes/contact-form/classes/class-contact-form.php:216
 msgid "Thank you. Your message has been sent."
 msgstr ""
 
-#: classes/class-settings-sanitization.php:925
-#: classes/class-settings-sections-fields.php:3997
+#: classes/class-settings-sanitization.php:908
+#: classes/class-settings-sections-fields.php:4013
 #: includes/contact-form/classes/class-contact-form.php:221
 msgid "Unable to send your message. Please try again later."
 msgstr ""
@@ -736,10 +802,6 @@ msgstr ""
 
 #: classes/class-settings-sections-fields.php:202
 msgid "List view"
-msgstr ""
-
-#: classes/class-settings-sections-fields.php:211
-msgid "Content Order"
 msgstr ""
 
 #: classes/class-settings-sections-fields.php:224
@@ -1063,7 +1125,7 @@ msgid "Allow login from:"
 msgstr ""
 
 #: classes/class-settings-sections-fields.php:1384
-msgid "Enter one path per line. Use / for the homepage."
+msgid "Enter one path per line. Use / for the homepage. Whitelisted pages must render their login form using standard WordPress login form hooks (such as wp_login_form() or the login_form action) so a signed token can be included."
 msgstr ""
 
 #: classes/class-settings-sections-fields.php:1385
@@ -1375,146 +1437,154 @@ msgid "Disable <strong>jQuery Migrate</strong> script on the frontend, which sho
 msgstr ""
 
 #: classes/class-settings-sections-fields.php:2499
-msgid "Disable <strong>block-based widgets settings screen</strong>. Restores the classic widgets settings screen when using a classic (non-block) theme. This has no effect on block themes."
+msgid "Disable loading of the <strong>password strength meter</strong> (zxcvbn.min.js) on the frontend, except on WordPress login and password reset screens, and WooCommerce cart, checkout and account pages. This may affect custom registration and password reset forms. Make sure to check those forms after disabling."
 msgstr ""
 
 #: classes/class-settings-sections-fields.php:2515
-msgid "Disable <strong>lazy loading of images</strong> that was natively added since WordPress v5.5."
+msgid "Disable <strong>block-based widgets settings screen</strong>. Restores the classic widgets settings screen when using a classic (non-block) theme. This has no effect on block themes."
 msgstr ""
 
 #: classes/class-settings-sections-fields.php:2531
-msgid "Disable <strong>application passwords</strong> that was added since WordPress v5.6."
+msgid "Disable <strong>lazy loading of images</strong> that was natively added since WordPress v5.5."
 msgstr ""
 
 #: classes/class-settings-sections-fields.php:2547
-msgid "Disable <strong>site admin email verification screen</strong> that was added since WordPress v5.3."
+msgid "Disable <strong>application passwords</strong> that was added since WordPress v5.6."
 msgstr ""
 
 #: classes/class-settings-sections-fields.php:2563
-msgid "Disable <strong>user email notification</strong> after password change."
+msgid "Disable <strong>site admin email verification screen</strong> that was added since WordPress v5.3."
 msgstr ""
 
 #: classes/class-settings-sections-fields.php:2579
-msgid "Disable <strong>admin email notification</strong> after password change by a user."
+msgid "Disable <strong>user email notification</strong> after password change."
 msgstr ""
 
 #: classes/class-settings-sections-fields.php:2595
+msgid "Disable <strong>admin email notification</strong> after password change by a user."
+msgstr ""
+
+#: classes/class-settings-sections-fields.php:2611
 msgid "Disable the <strong>random content redirect</strong>, i.e. the <code>/random/</code> URL that redirects to a random post, which was added since WordPress v7.2. Make sure no menus or links point to it."
 msgstr ""
 
-#: classes/class-settings-sections-fields.php:2616
+#: classes/class-settings-sections-fields.php:2632
 msgid "Disable the <strong>plugin and theme editor</strong>. <span class=\"warning-text\">Note that <code>DISALLOW_FILE_MODS</code> is set to <code>true</code> in wp-config.php, which already blocks plugin and theme file editing. This setting is unavailable until that is changed.</span>"
 msgstr ""
 
-#: classes/class-settings-sections-fields.php:2620
+#: classes/class-settings-sections-fields.php:2636
 msgid "Disable the <strong>plugin and theme editor</strong>. <span class=\"warning-text\">Note that ASE set <code>DISALLOW_FILE_EDIT</code> to <code>true</code> in wp-config.php. Unchecking this setting will set it to <code>false</code>.</span>"
 msgstr ""
 
-#: classes/class-settings-sections-fields.php:2622
+#: classes/class-settings-sections-fields.php:2638
 msgid "Disable the <strong>plugin and theme editor</strong>. <span class=\"warning-text\">Note that ASE set <code>DISALLOW_FILE_EDIT</code> to <code>true</code> in wp-config.php, but the file is not writeable. This setting is locked until wp-config.php is writeable.</span>"
 msgstr ""
 
-#: classes/class-settings-sections-fields.php:2626
+#: classes/class-settings-sections-fields.php:2642
 msgid "Disable the <strong>plugin and theme editor</strong>. <span class=\"warning-text\">Note that <code>DISALLOW_FILE_EDIT</code> is already set to <code>true</code> in wp-config.php (not by ASE). This setting is unavailable; manage that value manually there.</span>"
 msgstr ""
 
-#: classes/class-settings-sections-fields.php:2628
+#: classes/class-settings-sections-fields.php:2644
 msgid "Disable the <strong>plugin and theme editor</strong>. <span class=\"warning-text\">Note that wp-config.php is not writeable and <code>DISALLOW_FILE_EDIT</code> is already set to <code>true</code> there (not by ASE). This setting is unavailable; manage that value manually.</span>"
 msgstr ""
 
-#: classes/class-settings-sections-fields.php:2632
+#: classes/class-settings-sections-fields.php:2648
 msgid "Disable the <strong>plugin and theme editor</strong>. <span class=\"warning-text\">Note that wp-config.php in this site is not writeable. This setting is unavailable until the file is writeable.</span>"
 msgstr ""
 
-#: classes/class-settings-sections-fields.php:2634
+#: classes/class-settings-sections-fields.php:2650
 msgid "Disable the <strong>plugin and theme editor</strong>."
 msgstr ""
 
-#: classes/class-settings-sections-fields.php:2657
+#: classes/class-settings-sections-fields.php:2673
 msgid "Limit Login Attempts"
 msgstr ""
 
-#: classes/class-settings-sections-fields.php:2670
+#: classes/class-settings-sections-fields.php:2686
 msgid "Prevent brute force attacks by limiting the number of failed login attempts allowed per IP address."
 msgstr ""
 
-#: classes/class-settings-sections-fields.php:2690
+#: classes/class-settings-sections-fields.php:2706
 msgid "failed login attempts allowed before 15 minutes lockout"
 msgstr ""
 
-#: classes/class-settings-sections-fields.php:2713
+#: classes/class-settings-sections-fields.php:2729
 msgid "lockout(s) will block further login attempts for 24 hours"
 msgstr ""
 
-#: classes/class-settings-sections-fields.php:2726
+#: classes/class-settings-sections-fields.php:2742
 msgid "<span class=\"field-sublabel sublabel-wide\">Detect IP address from the following header first:</span>"
 msgstr ""
 
-#: classes/class-settings-sections-fields.php:2759
+#: classes/class-settings-sections-fields.php:2767
+msgid "For example, if your site is behind a trusted proxy, you can use <code>HTTP_X_FORWARDED_FOR</code>, <code>HTTP_CF_CONNECTING_IP</code>, or <code>HTTP_X_REAL_IP</code>. Multi-IP headers are read right-to-left (ignoring spoofed leftmost entries), skipping private addresses of internal proxies. If your site is behind a CDN and another proxy, or to restrict header trust to specific proxy IPs or CIDRs, define <code>ASENHA_TRUSTED_PROXIES</code> or filter <code>asenha_trusted_proxy_ips</code>. Leave empty to use <code>REMOTE_ADDR</code>."
+msgstr ""
+
+#: classes/class-settings-sections-fields.php:2775
 msgid "Failed login attempts:"
 msgstr ""
 
-#: classes/class-settings-sections-fields.php:2769
+#: classes/class-settings-sections-fields.php:2785
 msgid "Only the latest 1,000 entries are kept in the database."
 msgstr ""
 
-#: classes/class-settings-sections-fields.php:2771
+#: classes/class-settings-sections-fields.php:2787
 msgid "Failed Login Attempts Log"
 msgstr ""
 
-#: classes/class-settings-sections-fields.php:2778
+#: classes/class-settings-sections-fields.php:2794
 msgid "Password Policy"
 msgstr ""
 
-#: classes/class-settings-sections-fields.php:2791
+#: classes/class-settings-sections-fields.php:2807
 msgid "Define and enforce password rules when users register, reset, or update their password."
 msgstr ""
 
-#: classes/class-settings-sections-fields.php:2811
+#: classes/class-settings-sections-fields.php:2827
 msgid "characters minimum"
 msgstr ""
 
-#: classes/class-settings-sections-fields.php:2823
-msgid "Uppercase letters (A–Z)"
-msgstr ""
-
-#: classes/class-settings-sections-fields.php:2824
-msgid "Lowercase letters (a–z)"
-msgstr ""
-
-#: classes/class-settings-sections-fields.php:2825
-msgid "Digits (0–9)"
-msgstr ""
-
-#: classes/class-settings-sections-fields.php:2826
-msgid "Special characters (&, @, #, etc.)"
-msgstr ""
-
-#: classes/class-settings-sections-fields.php:2830
-msgid "Require:"
-msgstr ""
-
-#: classes/class-settings-sections-fields.php:2857
+#: classes/class-settings-sections-fields.php:2850
 msgid "unique characters required"
 msgstr ""
 
+#: classes/class-settings-sections-fields.php:2862
+msgid "Uppercase letters (A–Z)"
+msgstr ""
+
+#: classes/class-settings-sections-fields.php:2863
+msgid "Lowercase letters (a–z)"
+msgstr ""
+
+#: classes/class-settings-sections-fields.php:2864
+msgid "Digits (0–9)"
+msgstr ""
+
+#: classes/class-settings-sections-fields.php:2865
+msgid "Special characters (&, @, #, etc.)"
+msgstr ""
+
 #: classes/class-settings-sections-fields.php:2869
+msgid "Require:"
+msgstr ""
+
+#: classes/class-settings-sections-fields.php:2885
 msgid "Obfuscate Author Slugs"
 msgstr ""
 
-#: classes/class-settings-sections-fields.php:2882
+#: classes/class-settings-sections-fields.php:2898
 msgid "Obfuscate publicly exposed author page URLs that shows the user slugs / usernames, e.g. <em>sitename.com/author/username1/</em> into <em>sitename.com/author/a6r5b8ytu9gp34bv/</em>, and output 404 errors for the original URLs. Also obfuscates in /wp-json/wp/v2/users/ REST API endpoint."
 msgstr ""
 
-#: classes/class-settings-sections-fields.php:2890
+#: classes/class-settings-sections-fields.php:2906
 msgid "Email Address Obfuscator"
 msgstr ""
 
-#: classes/class-settings-sections-fields.php:2903
+#: classes/class-settings-sections-fields.php:2919
 msgid "Obfuscate email address to prevent spam bots from harvesting them, but make it readable like a regular email address for human visitors."
 msgstr ""
 
-#: classes/class-settings-sections-fields.php:2911
+#: classes/class-settings-sections-fields.php:2927
 msgid ""
 "Use a shortcode like the following examples to display an email address on the frontend of your site: \n"
 "        \t\t<ul>\n"
@@ -1523,697 +1593,705 @@ msgid ""
 "        \t\t</ul>"
 msgstr ""
 
-#: classes/class-settings-sections-fields.php:2941
+#: classes/class-settings-sections-fields.php:2957
 msgid "Use high-compatibility mode to fix rendering issues."
 msgstr ""
 
-#: classes/class-settings-sections-fields.php:2948
+#: classes/class-settings-sections-fields.php:2964
 msgid "Disable XML-RPC"
 msgstr ""
 
-#: classes/class-settings-sections-fields.php:2961
+#: classes/class-settings-sections-fields.php:2977
 msgid "Protect your site from brute force, DOS and DDOS attacks via <a href=\"https://kinsta.com/blog/xmlrpc-php/#what-is-xmlrpcphp\" target=\"_blank\">XML-RPC</a>. Also disables trackbacks and pingbacks."
 msgstr ""
 
-#: classes/class-settings-sections-fields.php:2972
+#: classes/class-settings-sections-fields.php:2988
 msgid "Image Upload Control"
 msgstr ""
 
-#: classes/class-settings-sections-fields.php:2985
+#: classes/class-settings-sections-fields.php:3001
 msgid "Resize newly uploaded, large images to a smaller dimension and delete originally uploaded files. BMPs and non-transparent PNGs will be converted to JPGs and resized."
 msgstr ""
 
-#: classes/class-settings-sections-fields.php:3004
+#: classes/class-settings-sections-fields.php:3020
 msgid "Max width:"
 msgstr ""
 
-#: classes/class-settings-sections-fields.php:3005
+#: classes/class-settings-sections-fields.php:3021
 msgid "pixels. <span class=\"faded\">(Default is 1920 pixels)</span>"
 msgstr ""
 
-#: classes/class-settings-sections-fields.php:3027
+#: classes/class-settings-sections-fields.php:3043
 msgid "Max height:"
 msgstr ""
 
-#: classes/class-settings-sections-fields.php:3028
+#: classes/class-settings-sections-fields.php:3044
 msgid "pixels <span class=\"faded\">(Default is 1920 pixels)</span>"
 msgstr ""
 
 #. translators: %s is the URL of the WordPress 7.1 client-side media processing dev note.
-#: classes/class-settings-sections-fields.php:3051
+#: classes/class-settings-sections-fields.php:3067
 #, php-format
 msgid "In block editor uploads, use <a href=\"%s\" target=\"_blank\" rel=\"noopener noreferrer\">client-side media processing</a> in WordPress 7.1+."
 msgstr ""
 
-#: classes/class-settings-sections-fields.php:3060
+#: classes/class-settings-sections-fields.php:3076
 msgid "To exclude an image from conversion and resizing, append '-nr' suffix to the file name, e.g. bird-photo-4k-nr.jpg"
 msgstr ""
 
-#: classes/class-settings-sections-fields.php:3076
+#: classes/class-settings-sections-fields.php:3092
 msgid "Clean Media Filenames"
 msgstr ""
 
-#: classes/class-settings-sections-fields.php:3089
+#: classes/class-settings-sections-fields.php:3105
 msgid "On upload, convert filenames to a safe, consistent form: remove accents, strip problematic characters, use lowercase, and replace spaces, dots, pluses and punctuation in the name with hyphens. Applies to all file types, including media library and sideloaded uploads."
 msgstr ""
 
-#: classes/class-settings-sections-fields.php:3097
+#: classes/class-settings-sections-fields.php:3113
 msgid "Revisions Control"
 msgstr ""
 
-#: classes/class-settings-sections-fields.php:3110
+#: classes/class-settings-sections-fields.php:3126
 msgid "Prevent bloating the database by limiting the number of revisions to keep for some or all post types supporting revisions."
 msgstr ""
 
-#: classes/class-settings-sections-fields.php:3118
+#: classes/class-settings-sections-fields.php:3134
 msgid "revisions for:"
 msgstr ""
 
-#: classes/class-settings-sections-fields.php:3130
+#: classes/class-settings-sections-fields.php:3146
 msgid "Limit to"
 msgstr ""
 
-#: classes/class-settings-sections-fields.php:3168
+#: classes/class-settings-sections-fields.php:3184
 msgid "Heartbeat Control"
 msgstr ""
 
-#: classes/class-settings-sections-fields.php:3181
+#: classes/class-settings-sections-fields.php:3197
 msgid "Modify the interval of the WordPress heartbeat API or disable it on admin pages, post creation/edit screens and/or the frontend. This will help reduce CPU load on the server."
 msgstr ""
 
-#: classes/class-settings-sections-fields.php:3191
+#: classes/class-settings-sections-fields.php:3207
 msgid "On admin pages"
 msgstr ""
 
-#: classes/class-settings-sections-fields.php:3200
-#: classes/class-settings-sections-fields.php:3252
-#: classes/class-settings-sections-fields.php:3303
+#: classes/class-settings-sections-fields.php:3216
+#: classes/class-settings-sections-fields.php:3268
+#: classes/class-settings-sections-fields.php:3319
 msgid "Keep as is"
 msgstr ""
 
-#: classes/class-settings-sections-fields.php:3201
-#: classes/class-settings-sections-fields.php:3253
-#: classes/class-settings-sections-fields.php:3304
+#: classes/class-settings-sections-fields.php:3217
+#: classes/class-settings-sections-fields.php:3269
+#: classes/class-settings-sections-fields.php:3320
 msgid "Modify"
 msgstr ""
 
-#: classes/class-settings-sections-fields.php:3221
-#: classes/class-settings-sections-fields.php:3273
-#: classes/class-settings-sections-fields.php:3324
+#: classes/class-settings-sections-fields.php:3237
+#: classes/class-settings-sections-fields.php:3289
+#: classes/class-settings-sections-fields.php:3340
 msgid "Set interval to once every"
 msgstr ""
 
-#: classes/class-settings-sections-fields.php:3222
+#: classes/class-settings-sections-fields.php:3238
 msgid "<span class=\"faded\">(Default is 1 minute)</span>"
 msgstr ""
 
-#: classes/class-settings-sections-fields.php:3224
-#: classes/class-settings-sections-fields.php:3276
-#: classes/class-settings-sections-fields.php:3327
+#: classes/class-settings-sections-fields.php:3240
+#: classes/class-settings-sections-fields.php:3292
+#: classes/class-settings-sections-fields.php:3343
 msgid "15 seconds"
 msgstr ""
 
-#: classes/class-settings-sections-fields.php:3225
-#: classes/class-settings-sections-fields.php:3277
-#: classes/class-settings-sections-fields.php:3328
+#: classes/class-settings-sections-fields.php:3241
+#: classes/class-settings-sections-fields.php:3293
+#: classes/class-settings-sections-fields.php:3344
 msgid "30 seconds"
 msgstr ""
 
-#: classes/class-settings-sections-fields.php:3226
-#: classes/class-settings-sections-fields.php:3329
+#: classes/class-settings-sections-fields.php:3242
+#: classes/class-settings-sections-fields.php:3345
 msgid "1 minute"
 msgstr ""
 
-#: classes/class-settings-sections-fields.php:3227
-#: classes/class-settings-sections-fields.php:3330
+#: classes/class-settings-sections-fields.php:3243
+#: classes/class-settings-sections-fields.php:3346
 msgid "2 minutes"
 msgstr ""
 
-#: classes/class-settings-sections-fields.php:3228
-#: classes/class-settings-sections-fields.php:3331
+#: classes/class-settings-sections-fields.php:3244
+#: classes/class-settings-sections-fields.php:3347
 msgid "3 minutes"
 msgstr ""
 
-#: classes/class-settings-sections-fields.php:3229
-#: classes/class-settings-sections-fields.php:3332
+#: classes/class-settings-sections-fields.php:3245
+#: classes/class-settings-sections-fields.php:3348
 msgid "5 minutes"
 msgstr ""
 
-#: classes/class-settings-sections-fields.php:3230
-#: classes/class-settings-sections-fields.php:3333
+#: classes/class-settings-sections-fields.php:3246
+#: classes/class-settings-sections-fields.php:3349
 msgid "10 minutes"
 msgstr ""
 
-#: classes/class-settings-sections-fields.php:3243
+#: classes/class-settings-sections-fields.php:3259
 msgid "On post creation and edit screens"
 msgstr ""
 
-#: classes/class-settings-sections-fields.php:3274
+#: classes/class-settings-sections-fields.php:3290
 msgid "<span class=\"faded\">(Default is 15 seconds)</span>"
 msgstr ""
 
-#: classes/class-settings-sections-fields.php:3278
+#: classes/class-settings-sections-fields.php:3294
 msgid "45 seconds"
 msgstr ""
 
-#: classes/class-settings-sections-fields.php:3279
+#: classes/class-settings-sections-fields.php:3295
 msgid "60 seconds"
 msgstr ""
 
-#: classes/class-settings-sections-fields.php:3280
+#: classes/class-settings-sections-fields.php:3296
 msgid "90 seconds"
 msgstr ""
 
-#: classes/class-settings-sections-fields.php:3281
+#: classes/class-settings-sections-fields.php:3297
 msgid "120 seconds"
 msgstr ""
 
-#: classes/class-settings-sections-fields.php:3294
+#: classes/class-settings-sections-fields.php:3310
 msgid "On the frontend"
 msgstr ""
 
-#: classes/class-settings-sections-fields.php:3345
-#: includes/rollback/classes/class-rollback-admin-page.php:89
-#: includes/rollback/classes/class-rollback-admin-page.php:189
+#: classes/class-settings-sections-fields.php:3361
+#: includes/rollback/classes/class-rollback-admin-page.php:93
+#: includes/rollback/classes/class-rollback-admin-page.php:199
 msgid "Plugins and Themes Rollback"
 msgstr ""
 
 #. translators: %s is the URL to the Rollback page
-#: classes/class-settings-sections-fields.php:3348
+#: classes/class-settings-sections-fields.php:3364
 #, php-format
 msgid "Once enabled, you can find the <a href=\"%s\">Rollback</a> page under the Tools menu."
 msgstr ""
 
-#: classes/class-settings-sections-fields.php:3351
+#: classes/class-settings-sections-fields.php:3367
 msgid "Roll back plugins and themes hosted on WordPress.org to an earlier or newer version."
 msgstr ""
 
-#: classes/class-settings-sections-fields.php:3374
+#: classes/class-settings-sections-fields.php:3390
 msgid "Email Delivery"
 msgstr ""
 
-#: classes/class-settings-sections-fields.php:3387
+#: classes/class-settings-sections-fields.php:3403
 msgid "Set custom sender name and email. Optionally use external SMTP service to ensure notification and transactional emails from your site are being delivered to inboxes."
 msgstr ""
 
-#: classes/class-settings-sections-fields.php:3403
+#: classes/class-settings-sections-fields.php:3419
 msgid "If set, the following sender name/email overrides WordPress core defaults but can still be overridden by other plugins that enables custom sender name/email, e.g. form plugins."
 msgstr ""
 
-#: classes/class-settings-sections-fields.php:3411
+#: classes/class-settings-sections-fields.php:3427
 msgid "<span class=\"field-sublabel sublabel-wide\">Sender name</span>"
 msgstr ""
 
-#: classes/class-settings-sections-fields.php:3430
+#: classes/class-settings-sections-fields.php:3446
 msgid "<span class=\"field-sublabel sublabel-wide\">Sender email</span>"
 msgstr ""
 
-#: classes/class-settings-sections-fields.php:3457
+#: classes/class-settings-sections-fields.php:3473
 msgid "Force the usage of the sender name/email defined above. It will override those set by other plugins."
 msgstr ""
 
-#: classes/class-settings-sections-fields.php:3471
+#: classes/class-settings-sections-fields.php:3487
 msgid "If set, the following SMTP service/account wil be used to deliver your emails."
 msgstr ""
 
-#: classes/class-settings-sections-fields.php:3479
+#: classes/class-settings-sections-fields.php:3495
 msgid "<span class=\"field-sublabel sublabel-wide\">Host</span>"
 msgstr ""
 
-#: classes/class-settings-sections-fields.php:3498
+#: classes/class-settings-sections-fields.php:3514
 msgid "<span class=\"field-sublabel sublabel-wide\">Port</span>"
 msgstr ""
 
-#: classes/class-settings-sections-fields.php:3520
+#: classes/class-settings-sections-fields.php:3536
 msgid "<span class=\"field-sublabel sublabel-wide\">Security</span>"
 msgstr ""
 
-#: classes/class-settings-sections-fields.php:3529
+#: classes/class-settings-sections-fields.php:3545
 msgid "None"
 msgstr ""
 
-#: classes/class-settings-sections-fields.php:3530
+#: classes/class-settings-sections-fields.php:3546
 msgid "SSL"
 msgstr ""
 
-#: classes/class-settings-sections-fields.php:3531
+#: classes/class-settings-sections-fields.php:3547
 msgid "TLS"
 msgstr ""
 
-#: classes/class-settings-sections-fields.php:3541
+#: classes/class-settings-sections-fields.php:3557
 msgid "<span class=\"field-sublabel sublabel-wide\">Username</span>"
 msgstr ""
 
-#: classes/class-settings-sections-fields.php:3560
+#: classes/class-settings-sections-fields.php:3576
 msgid "<span class=\"field-sublabel sublabel-wide\">Password</span>"
 msgstr ""
 
-#: classes/class-settings-sections-fields.php:3584
+#: classes/class-settings-sections-fields.php:3600
 msgid "Bypass verification of SSL certificate. This would be insecure if mail is delivered across the internet but could help in certain local and/or containerized WordPress scenarios."
 msgstr ""
 
-#: classes/class-settings-sections-fields.php:3600
+#: classes/class-settings-sections-fields.php:3616
 msgid "Force IPv4 connection. Use this when the SMTP host can't be reached over IPv6 from this server, e.g. connection or SSL handshake timeouts."
 msgstr ""
 
-#: classes/class-settings-sections-fields.php:3616
+#: classes/class-settings-sections-fields.php:3632
 msgid "Enable debug mode and output the debug info into WordPress debug.log file."
 msgstr ""
 
-#: classes/class-settings-sections-fields.php:3630
+#: classes/class-settings-sections-fields.php:3646
 msgid "After saving the settings above, check if everything is configured properly below."
 msgstr ""
 
-#: classes/class-settings-sections-fields.php:3638
+#: classes/class-settings-sections-fields.php:3654
 msgid "<span class=\"field-sublabel sublabel-wide\">Send a test email to</span>"
 msgstr ""
 
-#: classes/class-settings-sections-fields.php:3643
+#: classes/class-settings-sections-fields.php:3659
 msgid "Send Now"
 msgstr ""
 
-#: classes/class-settings-sections-fields.php:3658
+#: classes/class-settings-sections-fields.php:3674
 msgid "Sending test email..."
 msgstr ""
 
-#: classes/class-settings-sections-fields.php:3659
+#: classes/class-settings-sections-fields.php:3675
 msgid "Test email was successfully processed</span>.<br />Please check the destination email's inbox to verify successful delivery."
 msgstr ""
 
-#: classes/class-settings-sections-fields.php:3660
+#: classes/class-settings-sections-fields.php:3676
 msgid "Oops, something went wrong. Please double check your settings and the destination email address."
 msgstr ""
 
-#: classes/class-settings-sections-fields.php:3667
+#: classes/class-settings-sections-fields.php:3683
 #: includes/contact-form/classes/class-contact-form-block.php:56
 #: includes/contact-form/classes/class-contact-form-block.php:100
 msgid "Contact Form"
 msgstr ""
 
 #. translators: %s: link to the Contact Form Submissions admin page
-#: classes/class-settings-sections-fields.php:3670
+#: classes/class-settings-sections-fields.php:3686
 #, php-format
 msgid "Add a lightweight contact form via shortcode or block, with built-in anti-spam to block bots and junk submissions. Submissions are stored in the database and can be managed from the %s page under the Dashboard menu."
 msgstr ""
 
-#: classes/class-settings-sections-fields.php:3671
+#: classes/class-settings-sections-fields.php:3687
 #: includes/contact-form/classes/class-contact-form-admin.php:35
 #: includes/contact-form/classes/class-contact-form-admin.php:36
 msgid "Contact Form Submissions"
 msgstr ""
 
-#: classes/class-settings-sections-fields.php:3696
+#: classes/class-settings-sections-fields.php:3712
 msgid "Copy shortcode"
 msgstr ""
 
-#: classes/class-settings-sections-fields.php:3699
-#: settings.php:1109
+#: classes/class-settings-sections-fields.php:3715
+#: settings.php:1108
 msgid "Shortcode copied!"
 msgstr ""
 
-#: classes/class-settings-sections-fields.php:3701
+#: classes/class-settings-sections-fields.php:3717
 msgid "Also available as the \"Contact Form\" block in the block editor."
 msgstr ""
 
-#: classes/class-settings-sections-fields.php:3704
+#: classes/class-settings-sections-fields.php:3720
 msgid "<span class=\"field-sublabel sublabel-wide\">Shortcode</span>"
 msgstr ""
 
-#: classes/class-settings-sections-fields.php:3717
+#: classes/class-settings-sections-fields.php:3733
 msgid "<span class=\"field-sublabel sublabel-wide\">Notification email</span>"
 msgstr ""
 
-#: classes/class-settings-sections-fields.php:3729
+#: classes/class-settings-sections-fields.php:3745
 msgid "Separate with comma for multiple emails"
 msgstr ""
 
-#: classes/class-settings-sections-fields.php:3743
+#: classes/class-settings-sections-fields.php:3759
 msgid "Form style"
 msgstr ""
 
-#: classes/class-settings-sections-fields.php:3751
+#: classes/class-settings-sections-fields.php:3767
 msgid "<span class=\"field-sublabel sublabel-wide\">Layout</span>"
 msgstr ""
 
-#: classes/class-settings-sections-fields.php:3760
+#: classes/class-settings-sections-fields.php:3776
 msgid "Default"
 msgstr ""
 
-#: classes/class-settings-sections-fields.php:3761
+#: classes/class-settings-sections-fields.php:3777
 msgid "Stacked"
 msgstr ""
 
-#: classes/class-settings-sections-fields.php:3771
+#: classes/class-settings-sections-fields.php:3787
 msgid "<span class=\"field-sublabel sublabel-wide\">Label position</span>"
 msgstr ""
 
-#: classes/class-settings-sections-fields.php:3780
-#: classes/class-settings-sections-fields.php:3800
+#: classes/class-settings-sections-fields.php:3796
+#: classes/class-settings-sections-fields.php:3816
 msgid "Left"
 msgstr ""
 
-#: classes/class-settings-sections-fields.php:3781
-#: classes/class-settings-sections-fields.php:3801
+#: classes/class-settings-sections-fields.php:3797
+#: classes/class-settings-sections-fields.php:3817
 msgid "Right"
 msgstr ""
 
-#: classes/class-settings-sections-fields.php:3791
+#: classes/class-settings-sections-fields.php:3807
 msgid "<span class=\"field-sublabel sublabel-wide\">Button position</span>"
 msgstr ""
 
-#: classes/class-settings-sections-fields.php:3811
+#: classes/class-settings-sections-fields.php:3827
 msgid "<span class=\"field-sublabel sublabel-wide\">Field style</span>"
 msgstr ""
 
-#: classes/class-settings-sections-fields.php:3820
+#: classes/class-settings-sections-fields.php:3836
 msgid "Box"
 msgstr ""
 
-#: classes/class-settings-sections-fields.php:3821
+#: classes/class-settings-sections-fields.php:3837
 msgid "Underline"
 msgstr ""
 
-#: classes/class-settings-sections-fields.php:3831
+#: classes/class-settings-sections-fields.php:3847
 msgid "<span class=\"field-sublabel sublabel-wide\">Corner style</span>"
 msgstr ""
 
-#: classes/class-settings-sections-fields.php:3840
+#: classes/class-settings-sections-fields.php:3856
 msgid "Rounded"
 msgstr ""
 
-#: classes/class-settings-sections-fields.php:3841
+#: classes/class-settings-sections-fields.php:3857
 msgid "Sharp"
 msgstr ""
 
-#: classes/class-settings-sections-fields.php:3851
+#: classes/class-settings-sections-fields.php:3867
 msgid "<span class=\"field-sublabel sublabel-wide\">Color scheme</span>"
 msgstr ""
 
-#: classes/class-settings-sections-fields.php:3860
+#: classes/class-settings-sections-fields.php:3876
 msgid "Dark"
 msgstr ""
 
-#: classes/class-settings-sections-fields.php:3861
+#: classes/class-settings-sections-fields.php:3877
 msgid "Light"
 msgstr ""
 
-#: classes/class-settings-sections-fields.php:3871
+#: classes/class-settings-sections-fields.php:3887
 msgid "<span class=\"field-sublabel sublabel-wide\">Button style</span>"
 msgstr ""
 
-#: classes/class-settings-sections-fields.php:3880
+#: classes/class-settings-sections-fields.php:3896
 msgid "Solid"
 msgstr ""
 
-#: classes/class-settings-sections-fields.php:3881
+#: classes/class-settings-sections-fields.php:3897
 msgid "Outline"
 msgstr ""
 
-#: classes/class-settings-sections-fields.php:3891
+#: classes/class-settings-sections-fields.php:3907
 msgid "<span class=\"field-sublabel sublabel-wide\">Button color</span>"
 msgstr ""
 
-#: classes/class-settings-sections-fields.php:3918
+#: classes/class-settings-sections-fields.php:3934
 msgid "Use styling from the active theme or page builder"
 msgstr ""
 
-#: classes/class-settings-sections-fields.php:3918
+#: classes/class-settings-sections-fields.php:3934
 msgid "Disables ASE built-in form styles."
 msgstr ""
 
-#: classes/class-settings-sections-fields.php:3933
-#: classes/class-settings-sections-fields.php:3934
+#: classes/class-settings-sections-fields.php:3949
+#: classes/class-settings-sections-fields.php:3950
 msgid "Advanced Options"
 msgstr ""
 
-#: classes/class-settings-sections-fields.php:3959
+#: classes/class-settings-sections-fields.php:3975
 msgid "Form labels"
 msgstr ""
 
-#: classes/class-settings-sections-fields.php:3986
+#: classes/class-settings-sections-fields.php:4002
 msgid "Submit button"
 msgstr ""
 
-#: classes/class-settings-sections-fields.php:3991
+#: classes/class-settings-sections-fields.php:4007
 msgid "Success message"
 msgstr ""
 
-#: classes/class-settings-sections-fields.php:3996
+#: classes/class-settings-sections-fields.php:4012
 msgid "Error message"
 msgstr ""
 
 #. translators: %s: default label text
-#: classes/class-settings-sections-fields.php:4017
+#: classes/class-settings-sections-fields.php:4033
 #, php-format
 msgid "Default: %s"
 msgstr ""
 
-#: classes/class-settings-sections-fields.php:4033
+#: classes/class-settings-sections-fields.php:4049
 msgid "Retention"
 msgstr ""
 
-#: classes/class-settings-sections-fields.php:4050
+#: classes/class-settings-sections-fields.php:4066
 msgid "Keep submissions for"
 msgstr ""
 
-#: classes/class-settings-sections-fields.php:4053
+#: classes/class-settings-sections-fields.php:4069
 msgid "Do not store"
 msgstr ""
 
-#: classes/class-settings-sections-fields.php:4054
+#: classes/class-settings-sections-fields.php:4070
 msgid "1 day"
 msgstr ""
 
-#: classes/class-settings-sections-fields.php:4055
+#: classes/class-settings-sections-fields.php:4071
 msgid "3 days"
 msgstr ""
 
-#: classes/class-settings-sections-fields.php:4056
+#: classes/class-settings-sections-fields.php:4072
 msgid "1 week"
 msgstr ""
 
-#: classes/class-settings-sections-fields.php:4057
+#: classes/class-settings-sections-fields.php:4073
 msgid "2 weeks"
 msgstr ""
 
-#: classes/class-settings-sections-fields.php:4058
+#: classes/class-settings-sections-fields.php:4074
 msgid "1 month"
 msgstr ""
 
-#: classes/class-settings-sections-fields.php:4059
+#: classes/class-settings-sections-fields.php:4075
 msgid "3 months"
 msgstr ""
 
-#: classes/class-settings-sections-fields.php:4060
+#: classes/class-settings-sections-fields.php:4076
 msgid "6 months"
 msgstr ""
 
-#: classes/class-settings-sections-fields.php:4061
+#: classes/class-settings-sections-fields.php:4077
 msgid "1 year"
 msgstr ""
 
-#: classes/class-settings-sections-fields.php:4062
+#: classes/class-settings-sections-fields.php:4078
 msgid "2 years"
 msgstr ""
 
-#: classes/class-settings-sections-fields.php:4063
+#: classes/class-settings-sections-fields.php:4079
 msgid "3 years"
 msgstr ""
 
-#: classes/class-settings-sections-fields.php:4064
+#: classes/class-settings-sections-fields.php:4080
 msgid "5 years"
 msgstr ""
 
-#: classes/class-settings-sections-fields.php:4065
+#: classes/class-settings-sections-fields.php:4081
 msgid "Forever"
 msgstr ""
 
-#: classes/class-settings-sections-fields.php:4069
+#: classes/class-settings-sections-fields.php:4085
 msgid "Older submissions are permanently deleted once a day. \"Forever\" keeps all submissions. \"Do not store\" skips saving new submissions; notification emails are still sent and existing submissions are left in place."
 msgstr ""
 
-#: classes/class-settings-sections-fields.php:4082
+#: classes/class-settings-sections-fields.php:4098
 msgid "Test Mode"
 msgstr ""
 
-#: classes/class-settings-sections-fields.php:4098
+#: classes/class-settings-sections-fields.php:4114
 msgid "Disable anti-spam measures to perform submission tests"
 msgstr ""
 
-#: classes/class-settings-sections-fields.php:4111
+#: classes/class-settings-sections-fields.php:4127
 msgid "Only enable this while testing. Disable it on production sites to restore spam protection."
 msgstr ""
 
-#: classes/class-settings-sections-fields.php:4118
+#: classes/class-settings-sections-fields.php:4134
 #: includes/user-role-manager/class-role-manager-admin.php:58
 #: includes/user-role-manager/class-role-manager-admin.php:134
 msgid "User Role Manager"
 msgstr ""
 
-#: classes/class-settings-sections-fields.php:4119
+#: classes/class-settings-sections-fields.php:4135
 msgid "Create, edit, clone and delete user roles, and manage their capabilities with a simple-to-detailed editor that supports batch selection and deselection."
 msgstr ""
 
 #. translators: %s is URL to the User Role Manager page
-#: classes/class-settings-sections-fields.php:4121
+#: classes/class-settings-sections-fields.php:4137
 #, php-format
 msgid "Once enabled, you can find the <a href=\"%s\">Roles</a> item under the Users menu."
 msgstr ""
 
-#: classes/class-settings-sections-fields.php:4144
+#: classes/class-settings-sections-fields.php:4160
 msgid "Multiple User Roles"
 msgstr ""
 
-#: classes/class-settings-sections-fields.php:4157
+#: classes/class-settings-sections-fields.php:4173
 msgid "Enable assignment of multiple roles during user account creation and editing. This maybe useful for working with roles not defined in WordPress core, e.g. from e-commerce or LMS plugins."
 msgstr ""
 
-#: classes/class-settings-sections-fields.php:4165
+#: classes/class-settings-sections-fields.php:4181
 msgid "Image Sizes Panel"
 msgstr ""
 
-#: classes/class-settings-sections-fields.php:4178
+#: classes/class-settings-sections-fields.php:4194
 msgid "Display a panel showing and linking to all available sizes when viewing an image in the media library. Especially useful to quickly get the URL of a particular image size."
 msgstr ""
 
-#: classes/class-settings-sections-fields.php:4186
+#: classes/class-settings-sections-fields.php:4202
 msgid "View Admin as Role"
 msgstr ""
 
-#: classes/class-settings-sections-fields.php:4199
+#: classes/class-settings-sections-fields.php:4215
 msgid "View admin pages and the site (logged-in) as one of the non-administrator user roles."
 msgstr ""
 
-#: classes/class-settings-sections-fields.php:4221
+#: classes/class-settings-sections-fields.php:4237
 msgid "Password Protection"
 msgstr ""
 
-#: classes/class-settings-sections-fields.php:4234
+#: classes/class-settings-sections-fields.php:4250
 msgid "Password-protect the entire site to hide the content from public view and search engine bots / crawlers. Logged-in administrators can still access the site as usual. Logged-in users retain REST API access. Users who can edit content also retain admin-ajax access so the block editor continues to work."
 msgstr ""
 
-#: classes/class-settings-sections-fields.php:4244
+#: classes/class-settings-sections-fields.php:4260
 msgid "Set the password:"
 msgstr ""
 
-#: classes/class-settings-sections-fields.php:4254
+#: classes/class-settings-sections-fields.php:4270
 msgid "(Default is 'secret')"
 msgstr ""
 
+#: classes/class-settings-sections-fields.php:4288
+msgid "Allow all REST API requests. Visitors who haven't entered the password can still use the REST API, e.g. for a headless frontend or an app."
+msgstr ""
+
 #. translators: %s is URL to the documentation for nocache_headers()
-#: classes/class-settings-sections-fields.php:4271
+#: classes/class-settings-sections-fields.php:4304
 #, php-format
 msgid "<div class=\"asenha-warning\">When password protection is enabled and the password input form is displayed, caching is disabled using <a href=\"%s\"><code>nocache_headers()</code></a>. Caching remains disabled after submitting the valid password and seeing the actual page content.</div>"
 msgstr ""
 
-#: classes/class-settings-sections-fields.php:4280
+#: classes/class-settings-sections-fields.php:4313
 msgid "Maintenance Mode"
 msgstr ""
 
-#: classes/class-settings-sections-fields.php:4293
+#: classes/class-settings-sections-fields.php:4326
 msgid "Show a customizable maintenance page on the frontend while performing a brief maintenance to your site. Logged-in administrators can still view the site as usual."
 msgstr ""
 
-#: classes/class-settings-sections-fields.php:4315
+#: classes/class-settings-sections-fields.php:4357
+msgid "Allow all REST API requests while maintenance mode is on, e.g. for a headless frontend or an app."
+msgstr ""
+
+#: classes/class-settings-sections-fields.php:4365
 msgid "Heading"
 msgstr ""
 
-#: classes/class-settings-sections-fields.php:4327
+#: classes/class-settings-sections-fields.php:4377
 msgid "We'll be back soon."
 msgstr ""
 
-#: classes/class-settings-sections-fields.php:4335
+#: classes/class-settings-sections-fields.php:4385
 #: includes/user-role-manager/class-role-manager-admin.php:308
 msgid "Description"
 msgstr ""
 
-#: classes/class-settings-sections-fields.php:4348
+#: classes/class-settings-sections-fields.php:4398
 msgid "This site is undergoing maintenance for an extended period today. Thanks for your patience."
 msgstr ""
 
-#: classes/class-settings-sections-fields.php:4355
+#: classes/class-settings-sections-fields.php:4405
 msgid "Stripes"
 msgstr ""
 
-#: classes/class-settings-sections-fields.php:4356
+#: classes/class-settings-sections-fields.php:4406
 msgid "Curves"
 msgstr ""
 
-#: classes/class-settings-sections-fields.php:4357
+#: classes/class-settings-sections-fields.php:4407
 msgid "Lines"
 msgstr ""
 
-#: classes/class-settings-sections-fields.php:4361
+#: classes/class-settings-sections-fields.php:4411
 msgid "Background"
 msgstr ""
 
-#: classes/class-settings-sections-fields.php:4384
+#: classes/class-settings-sections-fields.php:4434
 msgid "Please clear your cache</strong> after enabling or disabling maintenance mode. This ensures site visitors see either the maintenance page or the actual content of each page."
 msgstr ""
 
-#: classes/class-settings-sections-fields.php:4391
+#: classes/class-settings-sections-fields.php:4441
 msgid "Redirect 404 to Homepage"
 msgstr ""
 
-#: classes/class-settings-sections-fields.php:4392
+#: classes/class-settings-sections-fields.php:4442
 msgid "Perform 301 (permanent) redirect to the homepage for all 404 (not found) pages."
 msgstr ""
 
-#: classes/class-settings-sections-fields.php:4417
+#: classes/class-settings-sections-fields.php:4467
 msgid "Display System Summary"
 msgstr ""
 
-#: classes/class-settings-sections-fields.php:4418
+#: classes/class-settings-sections-fields.php:4468
 msgid "Show quick summary of the system the site is running on to admins, in the \"At a Glance\" dashboard widget. This includes the web server software, the PHP version, the database software and server IP address."
 msgstr ""
 
-#: classes/class-settings-sections-fields.php:4439
+#: classes/class-settings-sections-fields.php:4489
 msgid "Search Engines Visibility Status"
 msgstr ""
 
-#: classes/class-settings-sections-fields.php:4454
+#: classes/class-settings-sections-fields.php:4504
 msgid "Show admin bar status when search engines are set to be discouraged from indexing the site. This is set through a \"Search engine visibility\" checkbox in Settings >> Reading."
 msgstr ""
 
-#: classes/class-view-admin-as-role.php:448
+#: classes/class-view-admin-as-role.php:568
 msgid "Enable this module to generate your secret recovery URL."
 msgstr ""
 
-#: classes/class-view-admin-as-role.php:1382
+#: classes/class-view-admin-as-role.php:1522
 msgid "Your administrator role was restored. Please log in with your usual password."
 msgstr ""
 
-#: classes/class-view-admin-as-role.php:1462
+#: classes/class-view-admin-as-role.php:1602
 msgid "This account is viewing the admin as another role and cannot open this screen."
 msgstr ""
 
-#: classes/class-view-admin-as-role.php:1463
-#: classes/class-view-admin-as-role.php:1470
-#: classes/class-view-admin-as-role.php:1832
+#: classes/class-view-admin-as-role.php:1603
+#: classes/class-view-admin-as-role.php:1610
+#: classes/class-view-admin-as-role.php:1972
 msgid "Switch back to Administrator"
 msgstr ""
 
-#: classes/class-view-admin-as-role.php:1607
+#: classes/class-view-admin-as-role.php:1747
 msgid "The secret recovery URL was copied to your clipboard. Opening it will restore your Administrator role."
 msgstr ""
 
-#: classes/class-view-admin-as-role.php:1608
+#: classes/class-view-admin-as-role.php:1748
 msgid "The browser blocked copying the secret recovery URL. Copy it from here before continuing."
 msgstr ""
 
-#: classes/class-view-admin-as-role.php:1609
+#: classes/class-view-admin-as-role.php:1749
 msgid "Copy"
 msgstr ""
 
-#: classes/class-view-admin-as-role.php:1610
+#: classes/class-view-admin-as-role.php:1750
 msgid "Copied"
 msgstr ""
 
-#: classes/class-view-admin-as-role.php:1611
+#: classes/class-view-admin-as-role.php:1751
 msgid "Dismiss this notice."
 msgstr ""
 
-#: classes/class-view-admin-as-role.php:1858
+#: classes/class-view-admin-as-role.php:1998
 msgid "You switched back to the administrator role. Your secret recovery URL has been refreshed. Bookmark the new URL below before testing again."
 msgstr ""
 
@@ -2249,7 +2327,7 @@ msgstr ""
 #: includes/contact-form/classes/class-contact-form-admin.php:183
 #: includes/contact-form/classes/class-contact-form-email.php:67
 #: includes/contact-form/classes/class-contact-form-submissions-table.php:55
-#: includes/rollback/classes/class-rollback-admin-page.php:479
+#: includes/rollback/classes/class-rollback-admin-page.php:507
 msgid "Date"
 msgstr ""
 
@@ -2280,7 +2358,7 @@ msgid "Submission not found."
 msgstr ""
 
 #: includes/contact-form/classes/class-contact-form-admin.php:208
-#: settings.php:2058
+#: settings.php:2065
 msgid "Invalid security token."
 msgstr ""
 
@@ -2382,210 +2460,224 @@ msgstr ""
 msgid "View Content"
 msgstr ""
 
-#: includes/rollback/classes/class-rollback-admin-page.php:90
-#: includes/rollback/classes/class-rollback-admin-page.php:170
-#: includes/rollback/classes/class-rollback-admin-page.php:431
-#: includes/rollback/classes/class-rollback-admin-page.php:593
+#: includes/rollback/classes/class-rollback-admin-page.php:94
+#: includes/rollback/classes/class-rollback-admin-page.php:174
+#: includes/rollback/classes/class-rollback-admin-page.php:459
+#: includes/rollback/classes/class-rollback-admin-page.php:621
 #: includes/rollback/classes/class-rollback-admin.php:128
 #: includes/rollback/classes/class-rollback-admin.php:177
 msgid "Rollback"
 msgstr ""
 
-#: includes/rollback/classes/class-rollback-admin-page.php:164
-#: includes/rollback/classes/class-rollback-admin-page.php:613
+#: includes/rollback/classes/class-rollback-admin-page.php:168
+#: includes/rollback/classes/class-rollback-admin-page.php:641
 msgid "Loading versions…"
 msgstr ""
 
-#: includes/rollback/classes/class-rollback-admin-page.php:165
+#: includes/rollback/classes/class-rollback-admin-page.php:169
 msgid "Versions could not be loaded. Please try again."
 msgstr ""
 
 #. translators: Explains why the Rollback button is disabled when no rollback targets exist.
-#: includes/rollback/classes/class-rollback-admin-page.php:168
-#: includes/rollback/classes/class-rollback-admin-page.php:417
+#: includes/rollback/classes/class-rollback-admin-page.php:172
+#: includes/rollback/classes/class-rollback-admin-page.php:445
 #: includes/rollback/classes/class-rollback-admin.php:178
 msgid "No rollback versions are currently available for this item."
 msgstr ""
 
-#: includes/rollback/classes/class-rollback-admin-page.php:169
-#: includes/rollback/classes/class-rollback-admin-page.php:386
+#: includes/rollback/classes/class-rollback-admin-page.php:173
+#: includes/rollback/classes/class-rollback-admin-page.php:414
 #: includes/rollback/classes/class-rollback-admin.php:179
 msgid "Select version"
 msgstr ""
 
-#: includes/rollback/classes/class-rollback-admin-page.php:171
+#: includes/rollback/classes/class-rollback-admin-page.php:175
 #: includes/rollback/classes/class-rollback-admin.php:180
 msgid "Installed version:"
 msgstr ""
 
-#: includes/rollback/classes/class-rollback-admin-page.php:172
+#: includes/rollback/classes/class-rollback-admin-page.php:176
 #: includes/rollback/classes/class-rollback-admin.php:181
 #: includes/rollback/classes/class-rollback-versions.php:504
 msgid "WordPress.org"
 msgstr ""
 
-#: includes/rollback/classes/class-rollback-admin-page.php:173
+#: includes/rollback/classes/class-rollback-admin-page.php:177
 #: includes/rollback/classes/class-rollback-admin.php:182
 #: includes/rollback/classes/class-rollback-versions.php:504
 msgid "Local archive"
 msgstr ""
 
-#: includes/rollback/classes/class-rollback-admin-page.php:200
+#: includes/rollback/classes/class-rollback-admin-page.php:190
+msgid "Sorry, you are not allowed to access this page."
+msgstr ""
+
+#: includes/rollback/classes/class-rollback-admin-page.php:213
 #: includes/user-role-manager/data/core-capabilities.php:65
 #: includes/user-role-manager/data/core-capabilities.php:259
 msgid "Plugins"
 msgstr ""
 
-#: includes/rollback/classes/class-rollback-admin-page.php:207
+#: includes/rollback/classes/class-rollback-admin-page.php:226
 msgid "Themes"
 msgstr ""
 
-#: includes/rollback/classes/class-rollback-admin-page.php:214
+#: includes/rollback/classes/class-rollback-admin-page.php:239
 msgid "Logs"
 msgstr ""
 
-#: includes/rollback/classes/class-rollback-admin-page.php:249
+#: includes/rollback/classes/class-rollback-admin-page.php:277
 msgid "No installed themes were found."
 msgstr ""
 
-#: includes/rollback/classes/class-rollback-admin-page.php:249
+#: includes/rollback/classes/class-rollback-admin-page.php:277
 msgid "No installed plugins were found."
 msgstr ""
 
-#: includes/rollback/classes/class-rollback-admin-page.php:258
-#: includes/rollback/classes/class-rollback-admin-page.php:467
+#: includes/rollback/classes/class-rollback-admin-page.php:286
+#: includes/rollback/classes/class-rollback-admin-page.php:495
 msgid "Slug"
 msgstr ""
 
-#: includes/rollback/classes/class-rollback-admin-page.php:261
+#: includes/rollback/classes/class-rollback-admin-page.php:289
 msgid "Author"
 msgstr ""
 
-#: includes/rollback/classes/class-rollback-admin-page.php:264
+#: includes/rollback/classes/class-rollback-admin-page.php:292
 msgid "Installed Version"
 msgstr ""
 
-#: includes/rollback/classes/class-rollback-admin-page.php:267
+#: includes/rollback/classes/class-rollback-admin-page.php:295
 msgid "Latest Version"
 msgstr ""
 
-#: includes/rollback/classes/class-rollback-admin-page.php:270
+#: includes/rollback/classes/class-rollback-admin-page.php:298
 msgid "Source"
 msgstr ""
 
-#: includes/rollback/classes/class-rollback-admin-page.php:349
+#: includes/rollback/classes/class-rollback-admin-page.php:377
 msgid "Loading latest version"
 msgstr ""
 
-#: includes/rollback/classes/class-rollback-admin-page.php:366
+#: includes/rollback/classes/class-rollback-admin-page.php:394
 msgid "WordPress.org versions"
 msgstr ""
 
-#: includes/rollback/classes/class-rollback-admin-page.php:372
+#: includes/rollback/classes/class-rollback-admin-page.php:400
 msgid "Local archives only"
 msgstr ""
 
-#: includes/rollback/classes/class-rollback-admin-page.php:464
+#: includes/rollback/classes/class-rollback-admin-page.php:492
 msgid "Asset"
 msgstr ""
 
-#: includes/rollback/classes/class-rollback-admin-page.php:470
+#: includes/rollback/classes/class-rollback-admin-page.php:498
 msgid "Change"
 msgstr ""
 
-#: includes/rollback/classes/class-rollback-admin-page.php:473
+#: includes/rollback/classes/class-rollback-admin-page.php:501
 msgid "Performed By"
 msgstr ""
 
-#: includes/rollback/classes/class-rollback-admin-page.php:476
+#: includes/rollback/classes/class-rollback-admin-page.php:504
 msgid "Note"
 msgstr ""
 
-#: includes/rollback/classes/class-rollback-admin-page.php:489
+#: includes/rollback/classes/class-rollback-admin-page.php:517
 msgid "No rollback activity has been logged yet."
 msgstr ""
 
-#: includes/rollback/classes/class-rollback-admin-page.php:530
+#: includes/rollback/classes/class-rollback-admin-page.php:558
 msgid "No note added."
 msgstr ""
 
-#: includes/rollback/classes/class-rollback-admin-page.php:542
+#: includes/rollback/classes/class-rollback-admin-page.php:570
 msgid "View or edit note"
 msgstr ""
 
-#: includes/rollback/classes/class-rollback-admin-page.php:596
-#: includes/rollback/classes/class-rollback-admin-page.php:667
+#: includes/rollback/classes/class-rollback-admin-page.php:624
+#: includes/rollback/classes/class-rollback-admin-page.php:695
 msgid "Close modal"
 msgstr ""
 
-#: includes/rollback/classes/class-rollback-admin-page.php:609
+#: includes/rollback/classes/class-rollback-admin-page.php:637
 msgid "Rollback to"
 msgstr ""
 
-#: includes/rollback/classes/class-rollback-admin-page.php:620
+#: includes/rollback/classes/class-rollback-admin-page.php:648
 msgid "Rollback notes"
 msgstr ""
 
-#: includes/rollback/classes/class-rollback-admin-page.php:640
-#: includes/rollback/classes/class-rollback-admin-page.php:689
+#: includes/rollback/classes/class-rollback-admin-page.php:668
+#: includes/rollback/classes/class-rollback-admin-page.php:717
 #: includes/user-role-manager/class-role-manager-admin.php:282
-#: settings.php:1184
+#: settings.php:1183
 msgid "Cancel"
 msgstr ""
 
-#: includes/rollback/classes/class-rollback-admin-page.php:643
+#: includes/rollback/classes/class-rollback-admin-page.php:671
 msgid "Rollback Now"
 msgstr ""
 
-#: includes/rollback/classes/class-rollback-admin-page.php:664
+#: includes/rollback/classes/class-rollback-admin-page.php:692
 msgid "Rollback Note"
 msgstr ""
 
-#: includes/rollback/classes/class-rollback-admin-page.php:692
+#: includes/rollback/classes/class-rollback-admin-page.php:720
 msgid "Save note"
 msgstr ""
 
 #: includes/rollback/classes/class-rollback-admin.php:198
-#: includes/rollback/classes/class-rollback-admin.php:237
-#: includes/rollback/classes/class-rollback-admin.php:287
+#: includes/rollback/classes/class-rollback-admin.php:210
+#: includes/rollback/classes/class-rollback-admin.php:242
+#: includes/rollback/classes/class-rollback-admin.php:255
+#: includes/rollback/classes/class-rollback-admin.php:315
+#: includes/rollback/classes/class-rollback-admin.php:333
 msgid "Sorry, you are not allowed to perform this action."
 msgstr ""
 
 #: includes/rollback/classes/class-rollback-admin.php:205
-#: includes/rollback/classes/class-rollback-admin.php:220
-#: includes/rollback/classes/class-rollback-admin.php:255
+#: includes/rollback/classes/class-rollback-admin.php:225
+#: includes/rollback/classes/class-rollback-admin.php:250
+#: includes/rollback/classes/class-rollback-admin.php:283
 #: includes/rollback/classes/class-rollback-versions.php:282
 msgid "The selected plugin or theme could not be found."
 msgstr ""
 
-#: includes/rollback/classes/class-rollback-admin.php:251
+#: includes/rollback/classes/class-rollback-admin.php:279
 msgid "Please choose a rollback version first."
 msgstr ""
 
-#: includes/rollback/classes/class-rollback-admin.php:259
+#: includes/rollback/classes/class-rollback-admin.php:287
 #: includes/rollback/classes/class-rollback-versions.php:297
 msgid "The selected rollback version is no longer available."
 msgstr ""
 
 #. translators: 1: asset name, 2: version number
-#: includes/rollback/classes/class-rollback-admin.php:273
+#: includes/rollback/classes/class-rollback-admin.php:301
 #, php-format
 msgid "%1$s was rolled back to version %2$s."
 msgstr ""
 
-#: includes/rollback/classes/class-rollback-admin.php:297
+#: includes/rollback/classes/class-rollback-admin.php:325
+#: includes/rollback/classes/class-rollback-admin.php:329
+#: includes/rollback/classes/class-rollback-logger.php:140
+msgid "The selected rollback log entry could not be found."
+msgstr ""
+
+#: includes/rollback/classes/class-rollback-admin.php:341
 msgid "The rollback note was updated."
 msgstr ""
 
-#: includes/rollback/classes/class-rollback-admin.php:362
+#: includes/rollback/classes/class-rollback-admin.php:406
 msgid "The rollback could not be completed."
 msgstr ""
 
-#: includes/rollback/classes/class-rollback-helper.php:249
+#: includes/rollback/classes/class-rollback-helper.php:318
 msgid "The rollback storage directory could not be created."
 msgstr ""
 
-#: includes/rollback/classes/class-rollback-helper.php:259
+#: includes/rollback/classes/class-rollback-helper.php:328
 msgid "One of the rollback storage directories could not be created."
 msgstr ""
 
@@ -2611,7 +2703,7 @@ msgstr ""
 msgid "%1$s rollback: %2$s to %3$s"
 msgstr ""
 
-#: includes/rollback/classes/class-rollback-logger.php:175
+#: includes/rollback/classes/class-rollback-logger.php:185
 msgid "Unknown user"
 msgstr ""
 
@@ -3114,45 +3206,61 @@ msgstr ""
 msgid "Deprecated capabilities from very old WordPress versions. Only change these if you know you need them."
 msgstr ""
 
+#. translators: %s is a role slug that matches a capability name
+#: includes/user-role-manager/class-role-manager-guard.php:428
+#, php-format
+msgid "The role slug \"%s\" matches a WordPress capability name and cannot be used for a role."
+msgstr ""
+
 #. translators: %s is a capability slug, e.g. manage_options
-#: includes/user-role-manager/class-role-manager-guard.php:169
+#: includes/user-role-manager/class-role-manager-guard.php:527
 #, php-format
 msgid "The Administrator role must keep the \"%s\" capability."
 msgstr ""
 
 #. translators: %s is a capability slug, e.g. install_plugins
-#: includes/user-role-manager/class-role-manager-guard.php:190
+#: includes/user-role-manager/class-role-manager-guard.php:549
 #, php-format
 msgid "You cannot grant the \"%s\" capability because your own account does not have it."
 msgstr ""
 
-#: includes/user-role-manager/class-role-manager-guard.php:213
+#: includes/user-role-manager/class-role-manager-guard.php:572
 msgid "You must be logged in."
 msgstr ""
 
-#: includes/user-role-manager/class-role-manager-guard.php:220
+#: includes/user-role-manager/class-role-manager-guard.php:579
 msgid "This change would remove your own access to the User Role Manager, so it was not saved."
 msgstr ""
 
-#: includes/user-role-manager/class-role-manager-guard.php:236
+#: includes/user-role-manager/class-role-manager-guard.php:642
 msgid "WordPress core roles cannot be deleted. You can reset them to their defaults instead."
 msgstr ""
 
-#: includes/user-role-manager/class-role-manager-guard.php:242
+#: includes/user-role-manager/class-role-manager-guard.php:648
 #: includes/user-role-manager/class-role-manager-role-service.php:146
-#: includes/user-role-manager/class-role-manager-role-service.php:462
-#: includes/user-role-manager/class-role-manager-role-service.php:611
-#: includes/user-role-manager/class-role-manager-role-service.php:637
-#: includes/user-role-manager/class-role-manager-role-service.php:694
+#: includes/user-role-manager/class-role-manager-role-service.php:474
+#: includes/user-role-manager/class-role-manager-role-service.php:655
+#: includes/user-role-manager/class-role-manager-role-service.php:681
+#: includes/user-role-manager/class-role-manager-role-service.php:739
 msgid "That role does not exist."
 msgstr ""
 
-#: includes/user-role-manager/class-role-manager-guard.php:251
+#: includes/user-role-manager/class-role-manager-guard.php:657
 msgid "Only roles created with User Role Manager can be deleted."
 msgstr ""
 
-#: includes/user-role-manager/class-role-manager-guard.php:257
+#: includes/user-role-manager/class-role-manager-guard.php:663
 msgid "Choose another existing role to move the users of this role to."
+msgstr ""
+
+#: includes/user-role-manager/class-role-manager-guard.php:672
+msgid "You do not have permission to reassign users to another role."
+msgstr ""
+
+#. translators: %s is a capability slug, e.g. activate_plugins
+#: includes/user-role-manager/class-role-manager-guard.php:684
+#, php-format
+msgid "You cannot move users to that role because it grants the \"%s\" capability, which your own account does not have."
 msgstr ""
 
 #: includes/user-role-manager/class-role-manager-rest-api.php:57
@@ -3187,50 +3295,50 @@ msgstr ""
 msgid "One of the capability names is not valid."
 msgstr ""
 
-#: includes/user-role-manager/class-role-manager-role-service.php:320
+#: includes/user-role-manager/class-role-manager-role-service.php:328
 msgid "The Administrator role cannot be removed."
 msgstr ""
 
-#: includes/user-role-manager/class-role-manager-role-service.php:403
+#: includes/user-role-manager/class-role-manager-role-service.php:411
 msgid "Enter a name for the role."
 msgstr ""
 
-#: includes/user-role-manager/class-role-manager-role-service.php:408
+#: includes/user-role-manager/class-role-manager-role-service.php:416
 msgid "The role slug must start with a letter and can only contain lowercase letters, numbers, hyphens and underscores (2 to 40 characters)."
 msgstr ""
 
-#: includes/user-role-manager/class-role-manager-role-service.php:413
+#: includes/user-role-manager/class-role-manager-role-service.php:421
 msgid "A role with that slug already exists."
 msgstr ""
 
-#: includes/user-role-manager/class-role-manager-role-service.php:467
+#: includes/user-role-manager/class-role-manager-role-service.php:479
 msgid "A capability cannot be in more than one list."
 msgstr ""
 
 #. translators: %s is a capability name
-#: includes/user-role-manager/class-role-manager-role-service.php:481
+#: includes/user-role-manager/class-role-manager-role-service.php:493
 #, php-format
 msgid "\"%s\" is not a valid capability name."
 msgstr ""
 
-#: includes/user-role-manager/class-role-manager-role-service.php:604
+#: includes/user-role-manager/class-role-manager-role-service.php:648
 msgid "Only WordPress core roles can be reset to their defaults."
 msgstr ""
 
-#: includes/user-role-manager/class-role-manager-role-service.php:642
+#: includes/user-role-manager/class-role-manager-role-service.php:686
 msgid "For security, the Administrator role cannot be the default role for new users."
 msgstr ""
 
-#: includes/user-role-manager/class-role-manager-role-service.php:666
+#: includes/user-role-manager/class-role-manager-role-service.php:710
 msgid "The capability slug must start with a letter and can only contain lowercase letters, numbers, hyphens and underscores (2 to 60 characters)."
 msgstr ""
 
-#: includes/user-role-manager/class-role-manager-role-service.php:687
+#: includes/user-role-manager/class-role-manager-role-service.php:731
 msgid "That capability already exists."
 msgstr ""
 
 #. translators: %s is a capability name
-#: includes/user-role-manager/class-role-manager-role-service.php:744
+#: includes/user-role-manager/class-role-manager-role-service.php:799
 #, php-format
 msgid "The \"%s\" capability cannot be removed because it is defined by WordPress core or a content type."
 msgstr ""
@@ -3732,159 +3840,167 @@ msgstr ""
 msgid "Use Selected Image"
 msgstr ""
 
-#: settings.php:1108
+#: settings.php:1107
 msgid "Collapse"
 msgstr ""
 
-#: settings.php:1111
+#: settings.php:1110
 msgid "No data available in table"
 msgstr ""
 
-#: settings.php:1112
+#: settings.php:1111
 msgid "Showing _START_ to _END_ of _TOTAL_ entries"
 msgstr ""
 
-#: settings.php:1113
+#: settings.php:1112
 msgid "Showing 0 to 0 of 0 entries"
 msgstr ""
 
-#: settings.php:1114
+#: settings.php:1113
 msgid "(filtered from _MAX_ total entries)"
 msgstr ""
 
-#: settings.php:1115
+#: settings.php:1114
 msgid "Show _MENU_ entries"
 msgstr ""
 
-#: settings.php:1116
+#: settings.php:1115
 msgid "Search:"
 msgstr ""
 
-#: settings.php:1117
+#: settings.php:1116
 msgid "No matching records found"
 msgstr ""
 
-#: settings.php:1119
+#: settings.php:1118
 msgid "First"
 msgstr ""
 
-#: settings.php:1120
+#: settings.php:1119
 msgid "Last"
 msgstr ""
 
-#: settings.php:1121
+#: settings.php:1120
 msgid "Next"
 msgstr ""
 
-#: settings.php:1122
+#: settings.php:1121
 msgid "Previous"
 msgstr ""
 
-#: settings.php:1126
+#: settings.php:1125
 #, php-format
 msgid "Lock released for %s."
 msgstr ""
 
-#: settings.php:1127
+#: settings.php:1126
 msgid "Could not release lock. Please try again."
 msgstr ""
 
-#: settings.php:1168
+#: settings.php:1167
 msgid "Perform Replacement"
 msgstr ""
 
-#: settings.php:1170
+#: settings.php:1169
 msgid "Confirm Media Replacement"
 msgstr ""
 
-#: settings.php:1171
+#: settings.php:1170
 msgid "The selected image is of a different type than the image to replace. Please choose an image with the same type."
 msgstr ""
 
-#: settings.php:1172
+#: settings.php:1171
 msgid "Analyzing replacement..."
 msgstr ""
 
-#: settings.php:1173
+#: settings.php:1172
 msgid "Error analyzing replacement."
 msgstr ""
 
-#: settings.php:1174
+#: settings.php:1173
 msgid "Error communicating with server."
 msgstr ""
 
-#: settings.php:1175
+#: settings.php:1174
 msgid "Warning"
 msgstr ""
 
-#: settings.php:1176
+#: settings.php:1175
 msgid "Current:"
 msgstr ""
 
-#: settings.php:1177
+#: settings.php:1176
 msgid "Replacement:"
 msgstr ""
 
-#: settings.php:1178
+#: settings.php:1177
 msgid "Special Usage Detected"
 msgstr ""
 
-#: settings.php:1179
+#: settings.php:1178
 msgid "Files to be replaced"
 msgstr ""
 
-#: settings.php:1180
+#: settings.php:1179
 msgid "Replacement files"
 msgstr ""
 
-#: settings.php:1181
+#: settings.php:1180
 msgid "Used in:"
 msgstr ""
 
-#: settings.php:1182
+#: settings.php:1181
 msgid "No posts currently use this media file."
 msgstr ""
 
-#: settings.php:1185
+#: settings.php:1184
 msgid "Confirm Replacement"
 msgstr ""
 
-#: settings.php:1186
+#: settings.php:1185
 msgid "Preserve the current filename(s). Just change the media content."
 msgstr ""
 
-#: settings.php:1187
+#: settings.php:1186
 msgid "Update post_title and post_name"
 msgstr ""
 
-#: settings.php:1188
+#: settings.php:1187
 msgid "After replacement:"
 msgstr ""
 
-#: settings.php:1189
+#: settings.php:1188
 msgid "Title (post_title):"
 msgstr ""
 
-#: settings.php:1190
+#: settings.php:1189
 msgid "Permalink slug (post_name):"
 msgstr ""
 
-#: settings.php:1288
+#: settings.php:1287
 msgid "Unable to save changes. Please reload the page and try again."
 msgstr ""
 
-#: settings.php:1871
+#: settings.php:1373
+msgid "Select one or more email delivery log entries on this page."
+msgstr ""
+
+#: settings.php:1374
+msgid "Permanently delete the selected email delivery log entries? This cannot be undone."
+msgstr ""
+
+#: settings.php:1878
 msgid "Configure"
 msgstr ""
 
-#: settings.php:2052
+#: settings.php:2059
 msgid "Missing required data."
 msgstr ""
 
-#: settings.php:2065
+#: settings.php:2072
 msgid "Invalid IP address."
 msgstr ""
 
-#: settings.php:2075
+#: settings.php:2082
 msgid "Could not release lock."
 msgstr ""

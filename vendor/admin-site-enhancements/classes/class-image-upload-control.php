@@ -58,6 +58,18 @@ class Image_Upload_Control {
     private $png_source_file;
 
     /**
+     * Last non-empty path seen by `image_editor_output_format` in this request.
+     *
+     * Core passes a null file name when it saves sub-sizes, so the '-nr'
+     * exclusion is checked against the image the sizes are made from.
+     *
+     * @since 9.5.3
+     *
+     * @var string
+     */
+    private $output_format_source;
+
+    /**
      * Array storing the file names that were processed, as keys.
      *
      * @since 7.5.0
@@ -90,6 +102,7 @@ class Image_Upload_Control {
         $this->png_is_transparent = false;
         $this->png_transparency_cache = array();
         $this->png_source_file = '';
+        $this->output_format_source = '';
         $this->orientation_fixed = array();
         $this->previous_meta = array();
     }
@@ -1171,12 +1184,25 @@ class Image_Upload_Control {
      * Map ASE max dimensions onto Core's longest-side threshold for wasm-vips.
      *
      * @since 9.2.0
+     * @since 9.5.3 Keeps Core's threshold for images with the '-nr' suffix.
      *
-     * @param int|bool $threshold Current big image size threshold.
+     * @param int|bool $threshold     Current big image size threshold.
+     * @param array    $imagesize     Image size data from Core.
+     * @param string   $file          Full path to the uploaded image, if known.
+     * @param int      $attachment_id Attachment ID, if known.
      * @return int|bool
      */
-    public function maybe_set_big_image_size_threshold( $threshold ) {
+    public function maybe_set_big_image_size_threshold(
+        $threshold,
+        $imagesize = array(),
+        $file = '',
+        $attachment_id = 0
+    ) {
         if ( !$this->is_client_side_processing_enabled() ) {
+            return $threshold;
+        }
+        // Images with the '-nr' suffix are not resized to ASE's max dimensions.
+        if ( $this->is_excluded_from_processing( $file ) ) {
             return $threshold;
         }
         if ( !$this->should_map_client_side_filters() ) {
@@ -1207,6 +1233,15 @@ class Image_Upload_Control {
     public function maybe_set_image_editor_output_format( $formats, $filename = '', $mime_type = '' ) {
         if ( !is_array( $formats ) ) {
             $formats = array();
+        }
+        // Core passes a null file name for sub-size saves: check the image they come from.
+        if ( is_string( $filename ) && '' !== $filename ) {
+            $this->output_format_source = $filename;
+        }
+        $source = ( is_string( $filename ) && '' !== $filename ? $filename : $this->output_format_source );
+        // Images with the '-nr' suffix keep their format, e.g. birds-nr.png.
+        if ( $this->is_excluded_from_processing( $source ) ) {
+            return $formats;
         }
         if ( !$this->is_client_side_processing_enabled() ) {
             return $formats;
@@ -1394,6 +1429,25 @@ class Image_Upload_Control {
      */
     private function is_plain_basename( $name ) {
         return wp_basename( $name ) === $name && '.' !== $name && '..' !== $name && false === strpos( $name, '/' ) && false === strpos( $name, '\\' );
+    }
+
+    /**
+     * Whether an image file name carries the '-nr' (no resize / no conversion) suffix.
+     *
+     * Also matches the names Core derives from such a file: -scaled, -rotated
+     * and -{width}x{height} sub-sizes, e.g. bird-nr-scaled.png or
+     * bird-nr-300x200.png. Case-sensitive, like the other '-nr.' checks.
+     *
+     * @since 9.5.3
+     *
+     * @param string $path File path or file name.
+     * @return bool
+     */
+    private function is_excluded_from_processing( $path ) {
+        if ( !is_string( $path ) || '' === $path ) {
+            return false;
+        }
+        return 1 === preg_match( '/-nr(?:-(?:scaled|rotated|\\d+x\\d+))*\\.[^.\\/\\\\]+$/', wp_basename( $path ) );
     }
 
     /**
