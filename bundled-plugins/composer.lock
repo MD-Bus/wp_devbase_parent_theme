@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "d921082d045ffabd3f2afc3a8b3db47f",
+    "content-hash": "7e6c4024bc591765ecee5813931f49e7",
     "packages": [
         {
             "name": "composer/installers",
@@ -180,15 +180,15 @@
         },
         {
             "name": "wp-plugin/wpvivid-backuprestore",
-            "version": "0.9.140",
+            "version": "0.9.141",
             "source": {
                 "type": "svn",
                 "url": "https://plugins.svn.wordpress.org/wpvivid-backuprestore/",
-                "reference": "tags/0.9.140"
+                "reference": "tags/0.9.141"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://downloads.wordpress.org/plugin/wpvivid-backuprestore.0.9.140.zip"
+                "url": "https://downloads.wordpress.org/plugin/wpvivid-backuprestore.0.9.141.zip"
             },
             "require": {
                 "composer/installers": "~1.0|~2.0"
@@ -206,7 +206,7 @@
                 "issues": "https://wordpress.org/support/plugin/wpvivid-backuprestore",
                 "source": "https://plugins.svn.wordpress.org/wpvivid-backuprestore"
             },
-            "time": "2026-11-09T00:31:45+00:00"
+            "time": "2026-12-21T00:20:37+00:00"
         }
     ],
     "packages-dev": [],

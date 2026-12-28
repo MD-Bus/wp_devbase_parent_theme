@@ -7,7 +7,7 @@
     ],
     "require": {
         "wp-plugin/woocommerce": "11.4.1",
-        "wp-plugin/wpvivid-backuprestore": "0.9.140"
+        "wp-plugin/wpvivid-backuprestore": "0.9.141"
     },
     "extra": {
         "installer-paths": {
