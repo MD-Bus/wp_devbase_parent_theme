@@ -10,6 +10,23 @@ see the README's Versioning section. Every release needs a section here.
 
 ## [Unreleased]
 
+## [1.60.1] — 2026-12-28
+
+### Security
+
+- **Secure Custom Fields 6.9.12 → 6.9.13** (includes 6.9.12.1):
+  - Schema.org, REST API, `[acf]` shortcode and block binding output no longer exposes media or posts the visitor can't read.
+  - Taxonomy fields only set the terms of comments and users in taxonomies not shared with other object types. A taxonomy shared between posts and users still saves the field value, but stops updating the users' terms: register a separate one for them.
+  - The WYSIWYG editor, field scripts and Flexible Content layout renaming are hardened.
+- **WPvivid Backup 0.9.140 → 0.9.141** (bundled zip): two security vulnerabilities fixed.
+
+### Changed
+
+- **Secure Custom Fields**: ampersands in values and URLs are kept on WordPress 7.2; tabs in version 3 blocks, unclosed HTML in field instructions and the Site Health field group count are fixed.
+- **Admin and Site Enhancements 9.5.2 → 9.5.3**: file names ending in `-nr` are no longer converted on WordPress 7.2; new optional setting (in Disable Smaller Components) to stop loading `zxcvbn.min.js` on the front end.
+- **FileBird 6.6.0 → 6.6.1**: on WordPress 7.2, uploads go to the chosen folder and in-browser image processing stays on; the startup folder is preselected.
+- **WPvivid Backup**: WordPress 7.2 compatibility, SQLite Object Cache files left out of backups, the Dropbox authorization is revoked when its storage is deleted, and non-administrators no longer see the Quick Snapshot toolbar shortcut.
+
 ## [1.60.0] — 2026-12-19
 
 ### Security
