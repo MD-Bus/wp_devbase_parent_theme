@@ -3,7 +3,7 @@
         'name' => 'ninjateam/filebird',
         'pretty_version' => 'dev-main',
         'version' => 'dev-main',
-        'reference' => '23ca9c56043b56d0593384aac6d353edde7ae5ad',
+        'reference' => 'e16434e4b10dff5d3bfaf4b56a630ca6f6f96636',
         'type' => 'library',
         'install_path' => __DIR__ . '/../../',
         'aliases' => array(),
@@ -22,7 +22,7 @@
         'ninjateam/filebird' => array(
             'pretty_version' => 'dev-main',
             'version' => 'dev-main',
-            'reference' => '23ca9c56043b56d0593384aac6d353edde7ae5ad',
+            'reference' => 'e16434e4b10dff5d3bfaf4b56a630ca6f6f96636',
             'type' => 'library',
             'install_path' => __DIR__ . '/../../',
             'aliases' => array(),

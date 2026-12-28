@@ -5,7 +5,7 @@ Tags: wordpress media library folders, organization, media, media folders, file 
 Requires at least: 3.0
 Requires PHP: 7.4
 Tested up to: 7.2
-Stable tag: 6.6.0
+Stable tag: 6.6.1
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -216,6 +216,14 @@ Happy Organizing! 😍
 8. FileBird gallery block settings
 
 == Changelog ==
+
+= Dec 23, 2026 - Version 6.6.1 =
+- Added: FileBird folders in the Bricks 2.4+ Media Browser and Builder Browser (Pro version)
+- Added: FileBird folders in the FluentCRM email editor media popup
+- Fixed: Files uploaded on the Add Media File screen going to Uncategorized instead of the chosen folder on WordPress 7.2
+- Fixed: WordPress 7.2 in-browser image processing turned off in the Media Library and the media popup
+- Fixed: Startup folder not selected in "Choose folder" on the Add Media File screen and in the media popup
+- Fixed: "Choose folder" dropdown in the media popup missing until the folders had loaded (Pro version)
 
 = Dec 9, 2026 - Version 6.6.0 =
 - Added: Translate folder names with WPML and Polylang

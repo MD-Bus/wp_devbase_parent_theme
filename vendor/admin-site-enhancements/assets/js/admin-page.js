@@ -507,6 +507,7 @@
       $('.disable-frontend-dashicons').appendTo('.fields-disable-components .disable-smaller-components .asenha-subfields');
       $('.disable-emoji-support').appendTo('.fields-disable-components .disable-smaller-components .asenha-subfields');
       $('.disable-jquery-migrate').appendTo('.fields-disable-components .disable-smaller-components .asenha-subfields');
+      $('.disable-password-strength-meter').appendTo('.fields-disable-components .disable-smaller-components .asenha-subfields');
       $('.disable-block-widgets').appendTo('.fields-disable-components .disable-smaller-components .asenha-subfields');
       $('.disable-lazy-load').appendTo('.fields-disable-components .disable-smaller-components .asenha-subfields');
       $('.disable-application-passwords').appendTo('.fields-disable-components .disable-smaller-components .asenha-subfields');

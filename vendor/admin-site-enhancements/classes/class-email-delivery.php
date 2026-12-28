@@ -28,6 +28,9 @@ class Email_Delivery {
 
     private $log_entry_id;
 
+    /** @var Email_Log_Table List table prepared before the admin header is sent. */
+    private $email_log_table;
+
     /**
      * Runtime Email_Delivery instance registered from bootstrap.php.
      *

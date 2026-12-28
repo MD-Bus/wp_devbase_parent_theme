@@ -5,7 +5,7 @@ Donate link: https://bowo.io/asenha-sp-rdm
 Tags: enhancements, tweaks, optimizations, tools  
 Requires at least: 4.6  
 Tested up to: 7.2  
-Stable tag: 9.5.2  
+Stable tag: 9.5.3  
 Requires PHP: 5.6  
 License: GPLv2 or later  
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
@@ -145,7 +145,7 @@ _"ASE is an amazing plugin! **Time and money saver**. Thank you!"_ ~[Iulian Baci
 * **Plugins and Themes Rollback**. Roll back or forward to any WordPress.org version. [ASE Pro](https://www.wpase.com/rdme-to-web) adds premium plugins and themes.
 * **Email Delivery**. Custom sender name and email, with optional external SMTP. [ASE Pro](https://www.wpase.com/rdme-to-web) adds reply-to, Bcc, fallback connection, connection monitoring and email logging.
 * **Contact Form**. A simple AJAX contact form (shortcode and block) with spam protection, entries and email notifications.
-* **[[ASE Pro](https://www.wpase.com/rdme-to-web)] Form Builder**. Drag-and-drop forms with 33 field types (incl. NPS, Likert, Matrix and CAPTCHA), custom styles, multi-column layouts, conditional logic, multi-step, notifications, entries and webhooks to Zapier, n8n, etc.
+* **[[ASE Pro](https://www.wpase.com/rdme-to-web)] Form Builder**. Drag-and-drop forms with 33 field types (incl. NPS, Likert, Matrix and CAPTCHA), custom styles, multi-column layouts, conditional logic, multi-step, notifications with routing, entries and webhooks to Zapier, n8n, etc.
 * **[[ASE Pro](https://www.wpase.com/rdme-to-web)] File Manager**. Browse, manage and edit files and folders.
 * **[[ASE Pro](https://www.wpase.com/rdme-to-web)] Local User Avatar**. Use any media library image as a user avatar.
 * **User Role Manager**. Create, edit, clone and delete roles and their capabilities, with lockout protection. [ASE Pro](https://www.wpase.com/rdme-to-web) adds custom capabilities, per-user overrides, undo history, audits and migration from other role plugins.
@@ -212,43 +212,37 @@ ASE does not officially support multisite. Please use at your own risk. That sai
 
 ## Changelog
 
-**Admin and Site Enhancements (ASE) v1.0.0** was released on October 17, 2022. Since then, there have been **95 _major_ releases** (e.g. 1.1.0 ) and **218 _minor_ releases** (e.g. 4.9.1), for a **total of 313 releases**.
+**Admin and Site Enhancements (ASE) v1.0.0** was released on October 17, 2022. Since then, there have been **95 _major_ releases** (e.g. 1.1.0 ) and **219 _minor_ releases** (e.g. 4.9.1), for a **total of 314 releases**.
 
 Each **_major release_** usually corresponds with the addition of one new module/feature. Each module/feature usually is the equivalent of one (or more) single-purpose plugin. Each **_minor release_** usually contain one or more bugfix or improvements to existing modules/features.
 
 [**Upgrade to ASE Pro**](https://www.wpase.com/chnlg-to-web). **Currently on YEAR END SALE, 20% discount on new license and license upgrade**. Lifetime Deal (LTD) available.
 
-### 9.5.2 (2026.12.14) - ASE Free and Pro
+### 9.5.3 (2026.12.21) - ASE Free and Pro
 
-* **[IMPROVED in Free and Pro] Security Hardening**: Hardened access controls, authentication/site gates, input validation, and resource limits across the following modules: Content Order, SVG Upload, Wider Admin Menu, Change Login URL, Manage robots.txt, Disable REST API, Limit Login Attempts, Obfuscate Author Slugs, Image Upload Control, Plugins and Themes Rollback, User Role Manager, Multiple User Roles, View Admin as Role, Password Protection, Maintenance Mode, and (in Pro) CAPTCHA Protection.
+* **[IMPROVED in Free and Pro] Disable Components >> Disable Smaller Components**: Added an optional setting to prevent unnecessary loading of zxcvbn.min.js on the front end. Login, password reset, cart, checkout and account pages keep their usual behavior. Props to Andreas B. for prompting this improvement.
 
-* **[IMPROVED in Free and Pro] Utilities >> Password Protection & Maintenance Mode**: 
-  * [Pro >> Maintenance Mode ] Added an option to allow access to REST API routes that contain certain strings while maintenance mode is on.
-  * [Pro] Added a toggleable list of REST API Routes for reference when excluding routes from being disabled.
-  * [Free and Pro] Added an option to allow all REST API requests while the module is on, e.g. for a headless frontend or an app that reads from the site. The site's pages stay protected. Props to [ErinGibsonCo](https://wordpress.org/support/users/erinfriction/) for [prompting](https://wordpress.org/support/topic/feature-request-option-to-exclude-rest-api-from-maintenance-mode/) this improvement.
+* **[FIXED in Free and Pro] Optimizations >> Image Upload Control**: Images whose file name ends in "-nr" (e.g. image-nr.png) are no longer converted to WebP or JPG in sites with WP 7.2. Props to Andreas B. for reporting the issue.
 
-* **[IMPROVED and FIXED in Pro] Content Management >> Media Categories**: 
-  * Long category names will now properly wrap into the next line instead of sliding under the term count. Props to Joe S. for prompting this improvement.
-  * "All Media" and "Uncategorized" now show a counter as well. Props to Joe S. for prompting this improvement.
-  * added an option to show "Expand all" and "Collapse all" links to the category tree. Alt-click (Option-click on Mac) a category's + / − icon to open or close all its sub-categories. Props to Joe S. for prompting this improvement.
-  * added a "Freely adjustable" as a width option for the side panel, adjustable via drag-release. Props to Joe S. for prompting this improvement.
-  * Fixed a PHP warning, "Undefined array key 'query'", that filled the error log while the media library was used in the Bricks builder. Props to Bryan F. for reporting this.
+* **[IMPROVED in Pro] Utilities >> Form Builder**: 
+  * Forms can now send several email notifications, each with its own recipients, subject and message. They can be sent only when the answers match rules you set, or routed to different emails based on a field's value. Props to Ashley and Jose C. for prompting this improvement.
+  * Security hardening: fixed unsafe handling of submitted data that could be abused through draft resume, webhooks, the Entries screens and notification emails. Added missing request checks on the forms list and form settings. Tightened Save and Resume emails, file uploads, ALTCHA verification, webhooks and CSV export.
 
-* **[IMPROVED in Pro] Security >> Password Policy**: 
-  * Prevent reuse of previous passwords, limit consecutive characters from the username, require a minimum number of character changes from the current password, and block restricted words or phrases.
-  * Added per-role policies and a configurable maximum length. 
-  * Added enforcement on WooCommerce registration, checkout account creation (classic and Store API), account details, and password reset.
+* **[IMPROVED in Pro] Utilities >> Email Delivery >> Email Log**: Added bulk delete. Props to A. Remut for suggesting this.
 
-* **[FIXED in Pro] Utilities >> Form Builder**: Dragging and dropping a field in the builder of a long form no longer freezes the page or triggers the browser's "Page Unresponsive" dialog. Props to Javier R. for reporting the issue and facilitating the troubleshooting process.
+* **[IMPROVED in Pro] Admin Interface >> Admin Columns Manager**: 
+  * For the Featured Image column, uou can now choose between Medium or Thumbnail size and optionally fit them to the column width. Props to Stijn V. for prompting this improvement.
+  * 'Yes' and 'No' values in Sticky, Password Protected and ASE / ACF / Meta Box custom field values are now internationalized, so translations (when available) will be displayed. Props to Torben H.V. for prompting this improvement.
+  * The 'Sticky' column is now sortable and can be set to be the default sort. Props to Torben H.V. for prompting this improvement.
 
-* **[FIXED in Pro] Content Management >> Custom Content Types**: 
-  * Term archive URLs of a custom taxonomy whose rewrite slug sits under a hierarchical post type's slug (e.g. /properties/type/meeting-rooms/) no longer return a 404. Props to Stijn V. for reporting the issue in detail.
-  * [WPML Integration] Custom post types and taxonomies set to "Translatable, use fallback if missing" no longer switch back to "Not translatable" after a WPML update (to v5.2.0 or greater) or when plugins are turned off and on again. If this already happened on your site, please select the translation mode again once. Props to @kcsagency for reporting the issue in great detail.
+* **[IMPROVED in Pro] Utilities >> Site Backup and Migration**: Improved WebDAV backup reliability by routing uploads and downloads through the WordPress HTTP API and detecting stalled transfers. Props to Florian D. for prompting this improvement.
+
+* **[FIXED in Pro] Security >> CAPTCHA Protection & Utilities >> Form Builder**: Fixed broken pages on WordPress 7.2 when ALTCHA is shown. The WooCommerce checkout form is visible again for logged-out customers, and Form Builder forms with an ALTCHA field keep their layout. Props to Manfred A. and Simone S. for reporting the issue in great detail and facilitating the troubleshooting process.
 
 * **[TRANSLATION in Free and Pro]** ASE is now being translated into [41 languages](https://translate.wpase.com/):
   * **Added new/improved translation** for:
-    * ASE Free: Updated German (Formal), Turkish, Slovak, Serbian, Portuguese (Brazil), Ppolish, Norwegian, Galician, Arabic.
-    * ASE Pro: Updated Arabic, German (Formal), Portuguese (Brazil).
+    * ASE Free: Updated Turkish, Spanish (Spain), Spanish (Chile), Slovak, Serbian, Portuguese (Brazil), Norwegian, Galician, Dutch (Netherlands), Czech.
+    * ASE Pro: Updated Portuguese (Brazil).
   * **More strings have been internationalized**. @Translators, please visit the respective project pages for the Free and Pro versions to translate the new strings, if you havent' done so already.
   * **Interested to help translate or improve the translation?** Please go to [https://translate.wpase.com](https://translate.wpase.com) for more info.
   * **[Chinese (China)](https://translate.wordpress.org/locale/zh-cn/default/wp-plugins/admin-site-enhancements/)**: ASE Free and Pro (completed). Props to [@bricksvip](https://profiles.wordpress.org/bricksvip/) et al. Current status: [39 strings untranslated](https://translate.wordpress.org/projects/wp-plugins/admin-site-enhancements/stable/zh-cn/default/?filters%5Bstatus%5D=untranslated).

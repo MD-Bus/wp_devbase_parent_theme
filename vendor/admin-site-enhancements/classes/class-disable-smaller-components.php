@@ -109,6 +109,35 @@ class Disable_Smaller_Components {
     }
 
     /**
+     * Remove standalone password meter scripts before head and footer output.
+     */
+    public function disable_password_strength_meter() {
+        global $pagenow;
+
+        // Check the login screen itself so Change Login URL also works.
+        if ( is_admin() || 'wp-login.php' === $pagenow || did_action( 'login_enqueue_scripts' ) ) {
+            return;
+        }
+
+        if ( ( function_exists( 'is_cart' ) && is_cart() )
+            || ( function_exists( 'is_checkout' ) && is_checkout() )
+            || ( function_exists( 'is_account_page' ) && is_account_page() )
+            || ( function_exists( 'is_lost_password_page' ) && is_lost_password_page() ) ) {
+            return;
+        }
+
+        /** Return true to keep the meter on custom registration or password forms. */
+        if ( apply_filters( 'asenha_keep_password_strength_meter', false ) ) {
+            return;
+        }
+
+        // Keep registrations intact so scripts that declare a dependency still work.
+        wp_dequeue_script( 'wc-password-strength-meter' );
+        wp_dequeue_script( 'password-strength-meter' );
+        wp_dequeue_script( 'zxcvbn-async' );
+    }
+
+    /**
      * Remove the tinymce emoji plugin
      * 
      * @since 4.5.0

@@ -622,6 +622,10 @@ class Settings_Sanitization {
             $options['disable_jquery_migrate'] = false;
         }
         $options['disable_jquery_migrate'] = ( 'on' == $options['disable_jquery_migrate'] ? true : false );
+        if ( !isset( $options['disable_password_strength_meter'] ) ) {
+            $options['disable_password_strength_meter'] = false;
+        }
+        $options['disable_password_strength_meter'] = ( 'on' == $options['disable_password_strength_meter'] ? true : false );
         if ( !isset( $options['disable_block_widgets'] ) ) {
             $options['disable_block_widgets'] = false;
         }

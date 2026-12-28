@@ -2,5 +2,5 @@
 	'dependencies' => array(
 		'wp-polyfill'
 	),
-	'version' => 'babbc69a09b188c39159'
+	'version' => 'b9a096a453eab32dfe20'
 );

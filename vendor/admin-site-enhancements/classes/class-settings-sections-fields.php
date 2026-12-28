@@ -2484,6 +2484,22 @@ class Settings_Sections_Fields {
                 'class'       => 'asenha-checkbox asenha-hide-th disable-components ' . $field_slug,
             )
         );
+        $field_id = 'disable_password_strength_meter';
+        $field_slug = 'disable-password-strength-meter';
+        add_settings_field(
+            $field_id,
+            '',
+            [$render_field, 'render_checkbox_plain'],
+            ASENHA_SLUG,
+            'main-section',
+            array(
+                'option_name' => ASENHA_SLUG_U,
+                'field_id'    => $field_id,
+                'field_name'  => ASENHA_SLUG_U . '[' . $field_id . ']',
+                'field_label' => __( 'Disable loading of the <strong>password strength meter</strong> (zxcvbn.min.js) on the frontend, except on WordPress login and password reset screens, and WooCommerce cart, checkout and account pages. This may affect custom registration and password reset forms. Make sure to check those forms after disabling.', 'admin-site-enhancements' ),
+                'class'       => 'asenha-checkbox asenha-hide-th disable-components ' . $field_slug,
+            )
+        );
         $field_id = 'disable_block_widgets';
         $field_slug = 'disable-block-widgets';
         add_settings_field(

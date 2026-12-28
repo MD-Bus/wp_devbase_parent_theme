@@ -1054,6 +1054,10 @@ class Admin_Site_Enhancements {
             if ( array_key_exists( 'disable_jquery_migrate', $options ) && $options['disable_jquery_migrate'] ) {
                 add_action( 'wp_default_scripts', [$disable_smaller_components, 'disable_jquery_migrate'] );
             }
+            if ( !empty( $options['disable_password_strength_meter'] ) ) {
+                add_action( 'wp_print_scripts', [$disable_smaller_components, 'disable_password_strength_meter'], PHP_INT_MAX );
+                add_action( 'wp_print_footer_scripts', [$disable_smaller_components, 'disable_password_strength_meter'], 9 );
+            }
             if ( array_key_exists( 'disable_block_widgets', $options ) && $options['disable_block_widgets'] ) {
                 // Disables the block editor from managing widgets in the Gutenberg plugin.
                 add_filter( 'gutenberg_use_widgets_block_editor', '__return_false' );
@@ -1249,7 +1253,12 @@ class Admin_Site_Enhancements {
             add_filter( 'wp_handle_upload', [$image_upload_control, 'image_upload_handler'] );
             if ( function_exists( 'wp_is_client_side_media_processing_enabled' ) ) {
                 add_filter( 'wp_client_side_media_processing_enabled', [$image_upload_control, 'maybe_disable_client_side_media_processing'] );
-                add_filter( 'big_image_size_threshold', [$image_upload_control, 'maybe_set_big_image_size_threshold'] );
+                add_filter(
+                    'big_image_size_threshold',
+                    [$image_upload_control, 'maybe_set_big_image_size_threshold'],
+                    10,
+                    4
+                );
                 add_filter(
                     'image_editor_output_format',
                     [$image_upload_control, 'maybe_set_image_editor_output_format'],
