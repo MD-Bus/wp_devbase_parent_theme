@@ -1235,6 +1235,39 @@ class Change_Login_URL {
     }
 
     /**
+     * Distinguish WordPress shortcuts from front-end routes such as /account/login/.
+     *
+     * @param string $request_path_lower Decoded, normalized, lowercased request path.
+     * @param bool   $is_core_auth_request Whether this is a wp-login.php or wp-signup.php request.
+     * @return bool
+     */
+    private function has_blocked_login_path( $request_path_lower, $is_core_auth_request ) {
+        // Match complete segments, including the last one without a trailing slash.
+        $path = '/' . trim( $request_path_lower, '/' ) . '/';
+        // Servers can route prefixed paths such as /prefix/wp-admin/ to the real admin.
+        foreach ( array('/wp-admin/', '/wp-login/', '/login.php/') as $segment ) {
+            if ( false !== strpos( $path, $segment ) ) {
+                return true;
+            }
+        }
+        if ( false === strpos( $path, '/login/' ) && false === strpos( $path, '/admin/' ) ) {
+            return false;
+        }
+        if ( $is_core_auth_request || is_admin() ) {
+            return true;
+        }
+        // On the front end, reserve shortcuts at the root and directly under the
+        // effective home and site paths (e.g. a language directory or a core subfolder).
+        $bases = array('', rtrim( $this->get_decoded_request_path_lower( home_url() ), '/' ), rtrim( $this->get_decoded_request_path_lower( site_url() ), '/' ));
+        foreach ( array_unique( $bases ) as $base ) {
+            if ( 0 === strpos( $path, $base . '/login/' ) || 0 === strpos( $path, $base . '/admin/' ) ) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
      * Whether the current request is a front-end REST API request.
      *
      * REST_REQUEST is not defined yet on wp_loaded (it is set later, in
@@ -1448,28 +1481,6 @@ class Change_Login_URL {
                 exit;
             }
         } elseif ( !is_user_logged_in() ) {
-            // Block default login/admin paths when any path segment matches (not only the first).
-            // Covers /wp-admin/, /prefix/wp-admin/, /wp-admin/network/, /admin/, /login/, /login.php, etc.
-            // Decoded and lowercased so /%77p-admin/ and /WP-ADMIN/ cannot bypass.
-            // Prevents auth_redirect() + login_url filter from exposing the custom login slug.
-            $blocked_login_path_segments = array(
-                'admin',
-                'wp-admin',
-                'login',
-                'login.php',
-                'wp-login'
-            );
-            $request_path_segments = array();
-            if ( '' !== $request_path_lower ) {
-                $request_path_segments = array_values( array_filter( explode( '/', trim( $request_path_lower, '/' ) ), 'strlen' ) );
-            }
-            $has_blocked_login_path_segment = false;
-            foreach ( $request_path_segments as $path_segment ) {
-                if ( in_array( $path_segment, $blocked_login_path_segments, true ) ) {
-                    $has_blocked_login_path_segment = true;
-                    break;
-                }
-            }
             // Login page CSS/JS loaders must remain reachable under /wp-admin/ (matched by script, never PATH_INFO).
             $is_allowed_wp_admin_asset = $this->is_request_script( 'load-styles.php' ) || $this->is_request_script( 'load-scripts.php' );
             $is_wp_login_request = $this->is_wp_login_script_request() || false !== strpos( $request_path_lower, 'wp-login.php' );
@@ -1481,7 +1492,7 @@ class Change_Login_URL {
                 exit;
             } elseif ( $this->is_request_script( 'admin-post.php' ) ) {
                 // Do nothing. i.e. do not redirect to /not_found/
-            } elseif ( $has_blocked_login_path_segment && !$is_allowed_wp_admin_asset ) {
+            } elseif ( !$is_allowed_wp_admin_asset && $this->has_blocked_login_path( $request_path_lower, $is_wp_login_request || $is_wp_signup_request ) ) {
                 // Redirect to /not_found/ or custom redirect slug
                 wp_safe_redirect( home_url( $redirect_slug . '/' ), 302 );
                 exit;

@@ -5,7 +5,7 @@ Donate link: https://bowo.io/asenha-sp-rdm
 Tags: enhancements, tweaks, optimizations, tools  
 Requires at least: 4.6  
 Tested up to: 7.2  
-Stable tag: 9.5.3  
+Stable tag: 9.6.0  
 Requires PHP: 5.6  
 License: GPLv2 or later  
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
@@ -42,8 +42,8 @@ _"ASE is an amazing plugin! **Time and money saver**. Thank you!"_ ~[Iulian Baci
 
 ### FEATURES & MODULES
 
-**82 modules** in total:  
-**63 free modules** (36 has Pro features) | **19 Pro modules**
+**83 modules** in total:  
+**63 free modules** (36 has Pro features) | **20 Pro modules**
 
 [**See all features >>**](https://www.wpase.com/features/)
 
@@ -52,6 +52,7 @@ _"ASE is an amazing plugin! **Time and money saver**. Thank you!"_ ~[Iulian Baci
 * **[[ASE Pro](https://www.wpase.com/rdme-to-web)] Custom Content Types**. Register custom post types, taxonomies, field groups and options pages. Integrates with Bricks, Breakdance, Oxygen, Elementor and block themes, and works with WPML and TranslatePress. An alternative to ACF Pro, Meta Box, Pods or JetEngine.
 * **[[ASE Pro](https://www.wpase.com/rdme-to-web)] Post Type Switcher**. Switch one or more posts to a different post type.
 * **Content Duplication**. Duplicate pages, posts and public CPTs. [ASE Pro](https://www.wpase.com/rdme-to-web) adds per-role and per-post-type control and link location options.
+* **[[ASE Pro](https://www.wpase.com/rdme-to-web)] Content Bookmarks**. Add the ability to bookmark pages, posts and CPT posts. Bookmarked posts can be easily accessible via the admin menu, the admin bar and a dashboard widget.
 * **Content Order**. Drag-and-drop ordering of hierarchical post types. [ASE Pro](https://www.wpase.com/rdme-to-web) adds non-hierarchical post types and media, parent changes, frontend ordering and WPML support.
 * **[[ASE Pro](https://www.wpase.com/rdme-to-web)] Terms Order**. Drag-and-drop ordering of terms and child terms, applied on the frontend. WPML compatible.
 * **Media Files Visibility Control**. Non-administrators only see media files they uploaded. [ASE Pro](https://www.wpase.com/rdme-to-web) adds per-role control.
@@ -212,32 +213,27 @@ ASE does not officially support multisite. Please use at your own risk. That sai
 
 ## Changelog
 
-**Admin and Site Enhancements (ASE) v1.0.0** was released on October 17, 2022. Since then, there have been **95 _major_ releases** (e.g. 1.1.0 ) and **219 _minor_ releases** (e.g. 4.9.1), for a **total of 314 releases**.
+**Admin and Site Enhancements (ASE) v1.0.0** was released on October 17, 2022. Since then, there have been **96 _major_ releases** (e.g. 1.1.0 ) and **219 _minor_ releases** (e.g. 4.9.1), for a **total of 315 releases**.
 
 Each **_major release_** usually corresponds with the addition of one new module/feature. Each module/feature usually is the equivalent of one (or more) single-purpose plugin. Each **_minor release_** usually contain one or more bugfix or improvements to existing modules/features.
 
 [**Upgrade to ASE Pro**](https://www.wpase.com/chnlg-to-web). **Currently on YEAR END SALE, 20% discount on new license and license upgrade**. Lifetime Deal (LTD) available.
 
-### 9.5.3 (2026.12.21) - ASE Free and Pro
+### 9.6.0 (2026.12.28) - ASE Free and Pro
 
-* **[IMPROVED in Free and Pro] Disable Components >> Disable Smaller Components**: Added an optional setting to prevent unnecessary loading of zxcvbn.min.js on the front end. Login, password reset, cart, checkout and account pages keep their usual behavior. Props to Andreas B. for prompting this improvement.
+* **[IMPROVED in Free and Pro] Utilities >> Email Delivery**: Browsers and password managers are now told not to autofill the SMTP username and password fields, which could replace the saved credentials when saving settings. Props to A. Remut for prompting this improvement.
 
-* **[FIXED in Free and Pro] Optimizations >> Image Upload Control**: Images whose file name ends in "-nr" (e.g. image-nr.png) are no longer converted to WebP or JPG in sites with WP 7.2. Props to Andreas B. for reporting the issue.
+* **[FIXED in Free and Pro] Log In/Out & Register >> Change Login URL**: The module now allows nested front-end paths containing `login` or `admin`, e.g. `/account/login` with the HivePress plugin, while keeping WordPress `login` and `admin` shortcuts protected. Props to [@pepe80](https://wordpress.org/support/users/pepe80/) for [reporting](https://wordpress.org/support/topic/change-login-url-9-x-redirects-legitimate-front-end-pages-like-account-login/) this in great detail.
 
-* **[IMPROVED in Pro] Utilities >> Form Builder**: 
-  * Forms can now send several email notifications, each with its own recipients, subject and message. They can be sent only when the answers match rules you set, or routed to different emails based on a field's value. Props to Ashley and Jose C. for prompting this improvement.
-  * Security hardening: fixed unsafe handling of submitted data that could be abused through draft resume, webhooks, the Entries screens and notification emails. Added missing request checks on the forms list and form settings. Tightened Save and Resume emails, file uploads, ALTCHA verification, webhooks and CSV export.
+* **[FIXED in Free and Pro] Admin Interface >> Disable Dashboard Widgets**: the list of available widgets is now only built on the ASE settings page, so it no longer interferes with WooCommerce orders, products and coupons screens. Props to Diane S. for reporting the issue in great detail.
 
-* **[IMPROVED in Pro] Utilities >> Email Delivery >> Email Log**: Added bulk delete. Props to A. Remut for suggesting this.
+* **[ADDED in Pro] Content Management >> Content Bookmarks**: New module to to bookmark pages, posts and custom post type posts. Bookmarked posts can be easily accessible via the admin menu, the admin bar and/or a dashboard widget.
 
-* **[IMPROVED in Pro] Admin Interface >> Admin Columns Manager**: 
-  * For the Featured Image column, uou can now choose between Medium or Thumbnail size and optionally fit them to the column width. Props to Stijn V. for prompting this improvement.
-  * 'Yes' and 'No' values in Sticky, Password Protected and ASE / ACF / Meta Box custom field values are now internationalized, so translations (when available) will be displayed. Props to Torben H.V. for prompting this improvement.
-  * The 'Sticky' column is now sortable and can be set to be the default sort. Props to Torben H.V. for prompting this improvement.
+* **[IMPROVED in Pro] Admin Interface >> Admin Columns Manager**: Newly registered columns now shows in both the posts list and the columns manager without requiring to click "Reset Columns".
 
-* **[IMPROVED in Pro] Utilities >> Site Backup and Migration**: Improved WebDAV backup reliability by routing uploads and downloads through the WordPress HTTP API and detecting stalled transfers. Props to Florian D. for prompting this improvement.
+* **[FIXED in Pro] Security >> CAPTCHA Protection**: Fixed an ASE Pro 9.5.3 regression that could block login after entering a valid Wordfence two-factor authentication code when ALTCHA was enabled. Props to Simon for reporting the issue in great detail.
 
-* **[FIXED in Pro] Security >> CAPTCHA Protection & Utilities >> Form Builder**: Fixed broken pages on WordPress 7.2 when ALTCHA is shown. The WooCommerce checkout form is visible again for logged-out customers, and Form Builder forms with an ALTCHA field keep their layout. Props to Manfred A. and Simone S. for reporting the issue in great detail and facilitating the troubleshooting process.
+* **[IMPROVED in Pro] Utilities >> Site Backup and Migration**: scheduled backups now keep the time set in the policy, even after a late run.
 
 * **[TRANSLATION in Free and Pro]** ASE is now being translated into [41 languages](https://translate.wpase.com/):
   * **Added new/improved translation** for:

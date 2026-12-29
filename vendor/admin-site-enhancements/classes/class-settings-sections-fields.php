@@ -9,6 +9,22 @@ namespace ASENHA\Classes;
  */
 class Settings_Sections_Fields {
     /**
+     * Whether the current request is for ASE's main settings page, by a user who can access it
+     *
+     * Meant for admin_init, where the current screen is not yet set.
+     *
+     * @since 9.5.4
+     *
+     * @return bool
+     */
+    private function is_main_settings_page_request() {
+        global $pagenow;
+        // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Only identifies the page being viewed.
+        $page = ( isset( $_GET['page'] ) && is_string( $_GET['page'] ) ? sanitize_text_field( wp_unslash( $_GET['page'] ) ) : '' );
+        return 'tools.php' === $pagenow && ASENHA_SLUG === $page && current_user_can( 'manage_options' );
+    }
+
+    /**
      * Register plugin settings and the corresponding fields
      *
      * @link https://wpshout.com/making-an-admin-options-page-with-the-wordpress-settings-api/
@@ -59,6 +75,7 @@ class Settings_Sections_Fields {
             $asenha_public_post_types,
             $asenha_nonpublic_post_types,
             $asenha_gutenberg_post_types,
+            $asenha_show_ui_post_types,
             $asenha_revisions_post_types,
             $active_plugin_slugs,
             $workable_nodes
@@ -141,6 +158,17 @@ class Settings_Sections_Fields {
                 unset($asenha_gutenberg_post_types[$post_type_slug]);
             }
         }
+        // Get array of slugs and plural labels for post types with show_ui enabled, e.g. array( 'post' => 'Posts', 'page' => 'Pages' )
+        $asenha_show_ui_post_types = array();
+        $show_ui_post_type_names = get_post_types( array(
+            'show_ui' => true,
+        ), 'names' );
+        foreach ( $show_ui_post_type_names as $post_type_name ) {
+            $post_type_object = get_post_type_object( $post_type_name );
+            $asenha_show_ui_post_types[$post_type_name] = $post_type_object->label;
+        }
+        asort( $asenha_show_ui_post_types );
+        // sort by value, ascending
         // Get array of slugs and plural labels for post types supporting revisions, e.g. array( 'post' => 'Posts', 'page' => 'Pages' )
         $asenha_revisions_post_types = array();
         foreach ( get_post_types( array(), 'names' ) as $post_type_slug ) {
@@ -743,8 +771,13 @@ class Settings_Sections_Fields {
         );
         $field_id = 'disabled_dashboard_widgets';
         $field_slug = 'disabled-dashboard-widgets';
-        if ( array_key_exists( 'dashboard_widgets', $options_extra ) ) {
+        if ( !empty( $options_extra['dashboard_widgets'] ) && is_array( $options_extra['dashboard_widgets'] ) ) {
             $dashboard_widgets = $options_extra['dashboard_widgets'];
+        } elseif ( !$this->is_main_settings_page_request() ) {
+            // This runs on every admin request. Building the list sets the current screen to 'dashboard',
+            // which stops plugins that act once on 'current_screen' from setting up the screen being viewed,
+            // e.g. WooCommerce's orders, products and coupons list tables.
+            $dashboard_widgets = array();
         } else {
             $disable_dashboard_widgets = new Disable_Dashboard_Widgets();
             $dashboard_widgets = $disable_dashboard_widgets->get_dashboard_widgets();
@@ -3559,14 +3592,15 @@ class Settings_Sections_Fields {
             ASENHA_SLUG,
             'main-section',
             array(
-                'option_name'       => ASENHA_SLUG_U,
-                'field_id'          => $field_id,
-                'field_name'        => ASENHA_SLUG_U . '[' . $field_id . ']',
-                'field_type'        => '',
-                'field_prefix'      => '',
-                'field_suffix'      => '',
-                'field_description' => '',
-                'class'             => 'asenha-text with-prefix-suffix wide utilities ' . $field_slug,
+                'option_name'              => ASENHA_SLUG_U,
+                'field_id'                 => $field_id,
+                'field_name'               => ASENHA_SLUG_U . '[' . $field_id . ']',
+                'field_type'               => '',
+                'field_prefix'             => '',
+                'field_suffix'             => '',
+                'field_description'        => '',
+                'ignore_password_managers' => true,
+                'class'                    => 'asenha-text with-prefix-suffix wide utilities ' . $field_slug,
             )
         );
         $field_id = 'smtp_password';

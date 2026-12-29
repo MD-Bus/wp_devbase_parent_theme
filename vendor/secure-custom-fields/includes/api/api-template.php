@@ -1244,27 +1244,95 @@ function scf_escape_shortcode_in_untrusted_block( $block_content, $block ) {
 		return $block_content;
 	}
 
-	$untrusted_blocks = array(
-		'core/latest-comments',
-		'core/comments',
-		'core/comment-template',
-		'core/post-comments',
-		'core/query-title',
-		'core/rss',
-		'core/breadcrumbs',
-	);
+	$block_name = $block['blockName'];
+	$bindings   = $block['attrs']['metadata']['bindings'] ?? array();
+	$is_bound   = is_array( $bindings ) && array_diff( array_column( $bindings, 'source' ), array( 'core/pattern-overrides' ) );
+	$own        = $block;
 
-	// Legacy widgets that list posts, comments, terms or feed items. Text and Custom HTML widgets hold the author's own content.
-	$listing_widgets = array( 'recent-posts', 'recent-comments', 'tag_cloud', 'rss', 'categories', 'archives' );
-	$is_listing      = 'core/legacy-widget' === $block['blockName'] && in_array( $block['attrs']['idBase'] ?? '', $listing_widgets, true );
-
-	if ( ! $is_listing && ! in_array( $block['blockName'], $untrusted_blocks, true ) ) {
-		return $block_content;
+	if ( 'core/legacy-widget' === $block_name ) {
+		// Any widget can print text from elsewhere, such as a page title.
+		$is_untrusted = true;
+		$own[]        = scf_get_legacy_widget_settings( $block['attrs'] ?? array() );
+	} elseif ( in_array( $block_name, array( 'core/comments', 'core/comment-template' ), true ) ) {
+		$is_untrusted = true;
+	} else {
+		// A core block saved without content prints text from elsewhere, such as a post title. The listed ones print content written by the site's authors.
+		$author_blocks = array( 'core/block', 'core/footnotes', 'core/navigation', 'core/pattern', 'core/template-part' );
+		$is_empty      = empty( $block['innerBlocks'] ) && '' === trim( $block['innerHTML'] ?? '' );
+		$is_untrusted  = $is_empty && 0 === strpos( $block_name, 'core/' ) && ! in_array( $block_name, $author_blocks, true );
 	}
 
-	return str_replace( '[acf', '&#91;acf', $block_content );
+	return $is_bound || $is_untrusted ? scf_escape_shortcodes_from_outside_block( $block_content, $own ) : $block_content;
 }
 add_filter( 'render_block', 'scf_escape_shortcode_in_untrusted_block', PHP_INT_MAX, 2 );
+
+/**
+ * Returns the settings of the widget that a Legacy Widget block renders.
+ *
+ * @since SCF 6.9.14.1
+ *
+ * @param array $attrs The block attributes.
+ * @return mixed The settings, serialized if the block stores them itself.
+ */
+function scf_get_legacy_widget_settings( $attrs ) {
+	// Like WordPress, look for a saved widget first, such as `text-2`.
+	if ( is_string( $attrs['id'] ?? null ) ) {
+		$widget = wp_parse_widget_id( $attrs['id'] );
+
+		return get_option( 'widget_' . $widget['id_base'] )[ $widget['number'] ?? 0 ] ?? '';
+	}
+
+	$encoded = $attrs['instance']['encoded'] ?? '';
+
+	return is_string( $encoded ) ? base64_decode( $encoded ) : ''; // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_decode -- WordPress stores the settings of some widgets only in base64.
+}
+
+/**
+ * Escapes the [acf] shortcodes in a block's output, except the ones its author wrote in the block.
+ *
+ * @since SCF 6.9.14
+ *
+ * @param string $html The block output.
+ * @param array  $own  What the author wrote: the parsed block, or its attributes and inner content.
+ * @return string
+ */
+function scf_escape_shortcodes_from_outside_block( $html, $own ) {
+	if ( false === strpos( $html, '[acf' ) ) {
+		return $html;
+	}
+
+	$own_text = '';
+	array_walk_recursive(
+		$own,
+		static function ( $value ) use ( &$own_text ) {
+			$own_text .= is_string( $value ) ? $value . "\n" : '';
+		}
+	);
+
+	// The lookahead also checks a tag that starts inside another one, such as `[acf [acf field="x"]`.
+	return (string) preg_replace_callback(
+		'/\[(?=(acf(?![\w-])[^\]]*\]?))/',
+		static function ( $matches ) use ( $own_text ) {
+			$is_own = ']' === substr( $matches[1], -1 ) && false !== strpos( $own_text, '[' . $matches[1] );
+			return $is_own ? '[' : '&#91;';
+		},
+		$html
+	);
+}
+
+/**
+ * Shows the shortcodes in the title or HTML of an embed as text.
+ *
+ * @since SCF 6.9.14.1
+ *
+ * @param string|false $html The embed.
+ * @return string|false
+ */
+function scf_escape_shortcodes_in_embed( $html ) {
+	return is_string( $html ) ? preg_replace( '~<(script|style)\b.*?</\1>(*SKIP)(*FAIL)|\[~is', '&#091;', $html ) ?? '' : $html;
+}
+// Runs first, so shortcodes that other plugins add to embeds still work.
+add_filter( 'embed_oembed_html', 'scf_escape_shortcodes_in_embed', PHP_INT_MIN );
 
 /**
  * Checks whether a User field's value should be reduced to user IDs before it is

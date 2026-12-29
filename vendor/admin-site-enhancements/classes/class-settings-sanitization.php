@@ -21,6 +21,7 @@ class Settings_Sanitization {
             $asenha_public_post_types,
             $asenha_nonpublic_post_types,
             $asenha_gutenberg_post_types,
+            $asenha_show_ui_post_types,
             $asenha_revisions_post_types,
             $active_plugin_slugs
         ;
@@ -170,7 +171,7 @@ class Settings_Sanitization {
             $options['disable_dashboard_widgets'] = false;
         }
         $options['disable_dashboard_widgets'] = ( 'on' == $options['disable_dashboard_widgets'] ? true : false );
-        $dashboard_widgets = $options_extra['dashboard_widgets'];
+        $dashboard_widgets = ( isset( $options_extra['dashboard_widgets'] ) ? $options_extra['dashboard_widgets'] : array() );
         if ( is_array( $dashboard_widgets ) ) {
             foreach ( $dashboard_widgets as $widget ) {
                 if ( !isset( $options['disabled_dashboard_widgets'][$widget['id'] . '__' . $widget['context'] . '__' . $widget['priority']] ) ) {

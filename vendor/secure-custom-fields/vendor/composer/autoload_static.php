@@ -4,7 +4,7 @@
 
 namespace Composer\Autoload;
 
-class ComposerStaticInitb858699864578c66b2ddae4494f7a6e4
+class ComposerStaticInit7c4034d28a4c51440e7b6acb1398e9bc
 {
     public static $prefixLengthsPsr4 = array (
         'S' =>
@@ -136,6 +136,7 @@ class ComposerStaticInitb858699864578c66b2ddae4494f7a6e4
         'SCF\\Fields\\FlexibleContent\\Layout' => __DIR__ . '/../..' . '/includes/fields/FlexibleContent/Layout.php',
         'SCF\\Fields\\FlexibleContent\\Render' => __DIR__ . '/../..' . '/includes/fields/FlexibleContent/Render.php',
         'SCF\\Forms\\Option_Save_Guard' => __DIR__ . '/../..' . '/includes/forms/Option_Save_Guard.php',
+        'SCF\\Forms\\Shortcode_Filter' => __DIR__ . '/../..' . '/includes/forms/Shortcode_Filter.php',
         'SCF\\Forms\\WC_Order' => __DIR__ . '/../..' . '/includes/forms/WC_Order.php',
         'SCF\\Meta\\Comment' => __DIR__ . '/../..' . '/includes/Meta/Comment.php',
         'SCF\\Meta\\MetaLocation' => __DIR__ . '/../..' . '/includes/Meta/MetaLocation.php',
@@ -152,9 +153,9 @@ class ComposerStaticInitb858699864578c66b2ddae4494f7a6e4
     public static function getInitializer(ClassLoader $loader)
     {
         return \Closure::bind(function () use ($loader) {
-            $loader->prefixLengthsPsr4 = ComposerStaticInitb858699864578c66b2ddae4494f7a6e4::$prefixLengthsPsr4;
-            $loader->prefixDirsPsr4 = ComposerStaticInitb858699864578c66b2ddae4494f7a6e4::$prefixDirsPsr4;
-            $loader->classMap = ComposerStaticInitb858699864578c66b2ddae4494f7a6e4::$classMap;
+            $loader->prefixLengthsPsr4 = ComposerStaticInit7c4034d28a4c51440e7b6acb1398e9bc::$prefixLengthsPsr4;
+            $loader->prefixDirsPsr4 = ComposerStaticInit7c4034d28a4c51440e7b6acb1398e9bc::$prefixDirsPsr4;
+            $loader->classMap = ComposerStaticInit7c4034d28a4c51440e7b6acb1398e9bc::$classMap;
 
         }, null, ClassLoader::class);
     }

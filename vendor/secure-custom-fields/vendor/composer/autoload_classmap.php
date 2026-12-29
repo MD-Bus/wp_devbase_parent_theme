@@ -74,6 +74,7 @@ return array(
     'SCF\\Fields\\FlexibleContent\\Layout' => $baseDir . '/includes/fields/FlexibleContent/Layout.php',
     'SCF\\Fields\\FlexibleContent\\Render' => $baseDir . '/includes/fields/FlexibleContent/Render.php',
     'SCF\\Forms\\Option_Save_Guard' => $baseDir . '/includes/forms/Option_Save_Guard.php',
+    'SCF\\Forms\\Shortcode_Filter' => $baseDir . '/includes/forms/Shortcode_Filter.php',
     'SCF\\Forms\\WC_Order' => $baseDir . '/includes/forms/WC_Order.php',
     'SCF\\Meta\\Comment' => $baseDir . '/includes/Meta/Comment.php',
     'SCF\\Meta\\MetaLocation' => $baseDir . '/includes/Meta/MetaLocation.php',
