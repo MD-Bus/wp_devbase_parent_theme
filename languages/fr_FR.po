@@ -1311,3 +1311,17 @@ msgstr "Ajouter à la médiathèque"
 
 msgid "You are not allowed to do this."
 msgstr "Vous n’êtes pas autorisé à faire cela."
+
+msgid "Not filled in"
+msgstr "Non rempli"
+
+#, php-format
+msgid "Reply to %s"
+msgstr "Répondre à %s"
+
+msgid "Open in Submissions"
+msgstr "Ouvrir dans les soumissions"
+
+#, php-format
+msgid "Sent by the website of %1$s, %2$s"
+msgstr "Envoyé par le site web de %1$s, %2$s"

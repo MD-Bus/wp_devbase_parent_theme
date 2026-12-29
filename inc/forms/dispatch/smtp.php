@@ -1,8 +1,8 @@
 <?php
 
-// Sends a submission to a single SMTP destination row — formats the
-// generic $content map as an HTML key/value table (no per-form templates;
-// that's the whole point of a shared dispatch layer) and sends via
+// Sends a submission to a single SMTP destination row — the
+// email itself is email.php's (one template for every form, no per-form
+// ones; that's the whole point of a shared dispatch layer), sent via
 // wp_mail(). wp_mail() automatically routes through this theme's existing
 // SMTP transport (inc/theme-settings/smtp/mailer.php's phpmailer_init
 // hook) whenever smtp_enabled is on, or through the Email API
@@ -15,9 +15,10 @@
  *                           repeater (type === 'smtp'): label, to_email.
  * @param string $form_name
  * @param array  $content   The submission's field => [aria_label, value] map.
+ * @param int    $post_id   The submission, for the email's date and its link to Submissions.
  * @return array{success: bool, label: string, message: string}
  */
-function devbase_forms_dispatch_smtp( array $row, $form_name, array $content ) {
+function devbase_forms_dispatch_smtp( array $row, $form_name, array $content, $post_id = 0 ) {
 	if ( empty( $row['to_email'] ) ) {
 		$message = sprintf( 'Email destination "%s" has no To address.', $row['label'] ?? '' );
 		error_log( '[Dev Base Forms] ' . $message );
@@ -26,38 +27,8 @@ function devbase_forms_dispatch_smtp( array $row, $form_name, array $content ) {
 
 	$label = ! empty( $row['label'] ) ? $row['label'] : $row['to_email'];
 
-	$rows = '';
-	foreach ( $content as $field ) {
-		if ( ! is_array( $field ) ) {
-			continue;
-		}
-		$field_label = isset( $field['aria_label'] ) ? $field['aria_label'] : '';
-		$value       = isset( $field['value'] ) ? $field['value'] : '';
-
-		if ( isset( $field['files'] ) ) {
-			$rows .= sprintf( '<tr><td style="padding:6px 12px;font-weight:bold;vertical-align:top;">%s</td><td style="padding:6px 12px;">%s</td></tr>', esc_html( $field_label ), devbase_forms_email_files( (array) $field['files'] ) );
-			continue;
-		}
-
-		$value       = is_array( $value ) ? implode( "\n", array_map( 'strval', array_filter( $value, 'is_scalar' ) ) ) : (string) $value;
-
-		$rows .= sprintf(
-			'<tr><td style="padding:6px 12px;font-weight:bold;vertical-align:top;">%s</td><td style="padding:6px 12px;">%s</td></tr>',
-			esc_html( $field_label ),
-			nl2br( esc_html( $value ) )
-		);
-	}
-
-	$html = sprintf(
-		'<table cellpadding="0" cellspacing="0" style="border-collapse:collapse;">%s</table>',
-		$rows
-	);
-
-	$subject = sprintf(
-		/* translators: %s: form name */
-		__( 'New submission: %s', 'devbase_parent_theme' ),
-		$form_name
-	);
+	$html    = devbase_forms_email_html( $form_name, $content, $post_id );
+	$subject = devbase_forms_email_subject( $form_name, $content );
 
 	$headers  = array( 'Content-Type: text/html; charset=UTF-8' );
 	$reply_to = devbase_forms_reply_to( $content, $form_name );
@@ -73,32 +44,6 @@ function devbase_forms_dispatch_smtp( array $row, $form_name, array $content ) {
 	error_log( '[Dev Base Forms] ' . $message );
 
 	return array( 'success' => $sent, 'label' => $label, 'message' => $message );
-}
-
-/** The files of one field, for the email: a line and a "View file" button each. Not attached: a few photos would be refused by the receiving server. */
-function devbase_forms_email_files( array $files ) {
-	$html = '';
-
-	foreach ( $files as $file ) {
-		$html .= sprintf(
-			'<div style="margin:0 0 12px;">%s <span style="color:#666;">(%s)</span><br><a href="%s" style="display:inline-block;margin-top:4px;padding:7px 14px;background:#1d2327;color:#ffffff;text-decoration:none;border-radius:4px;font-size:13px;">%s</a></div>',
-			esc_html( (string) ( $file['name'] ?? '' ) ),
-			esc_html( (string) size_format( (int) ( $file['size'] ?? 0 ) ) ),
-			esc_url( (string) ( $file['url'] ?? '' ) ),
-			esc_html__( 'View file', 'devbase_parent_theme' )
-		);
-	}
-
-	if ( '' !== $html ) {
-		$days  = devbase_form_file_link_days();
-		$html .= '<div style="color:#666;font-size:12px;">' . esc_html( sprintf(
-			/* translators: %d: a number of days. */
-			_n( 'Anyone with this email can open these files for %d day. After that, open them from Submissions on the site.', 'Anyone with this email can open these files for %d days. After that, open them from Submissions on the site.', $days, 'devbase_parent_theme' ),
-			$days
-		) ) . '</div>';
-	}
-
-	return $html;
 }
 
 /**

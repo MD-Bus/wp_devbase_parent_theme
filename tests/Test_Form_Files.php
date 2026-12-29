@@ -314,7 +314,7 @@ class Test_Form_Files extends WP_UnitTestCase {
 
 	public function test_the_email_has_a_button_per_file_and_no_attachment() {
 		$mail = $this->deliver( 'smtp', $this->sent( array( 'a.jpg' => $this->jpeg(), 'b.jpg' => $this->jpeg() ) ) )[0];
-		$this->assertSame( 2, preg_match_all( '/<a href="([^"]+)"/', $mail['message'], $links ) );
+		$this->assertSame( 2, preg_match_all( '/<a href="([^"]+devbase_form_file[^"]+)"/', $mail['message'], $links ) );
 		$this->assertStringContainsString( 'a.jpg', $mail['message'] );
 		$this->assertEmpty( $mail['attachments'] );
 		$this->assertLinkOpens( html_entity_decode( $links[1][0], ENT_QUOTES ), $this->submission() );

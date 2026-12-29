@@ -246,7 +246,7 @@ function devbase_forms_dispatch( $post_id ) {
 		}
 
 		$result = 'smtp' === $type
-			? devbase_forms_dispatch_smtp( $row, $form_name, $content )
+			? devbase_forms_dispatch_smtp( $row, $form_name, $content, (int) $post_id )
 			: devbase_forms_dispatch_webhook( $row, $form_name, $content );
 
 		$result['key']      = $key;

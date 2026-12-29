@@ -1309,3 +1309,17 @@ msgstr ""
 
 msgid "You are not allowed to do this."
 msgstr ""
+
+msgid "Not filled in"
+msgstr ""
+
+#, php-format
+msgid "Reply to %s"
+msgstr ""
+
+msgid "Open in Submissions"
+msgstr ""
+
+#, php-format
+msgid "Sent by the website of %1$s, %2$s"
+msgstr ""

@@ -10,6 +10,14 @@ see the README's Versioning section. Every release needs a section here.
 
 ## [Unreleased]
 
+## [1.62.0] — 2026-12-29
+
+### Changed
+
+- **Form notification emails have a real design**, the same for every form: the site's logo or name, the form's title with who sent it and when, a table with alternating row colours, and buttons to reply and to open the submission.
+  - On a shop, the logo and colour are the ones of WooCommerce's emails. Elsewhere, set them with the new filter `devbase/forms/email_brand`.
+  - The subject has the form's title and the sender's name, `New submission: Contact Form (Jane Doe)`, where it had the form's machine name. A mail rule that looks for the old subject needs updating.
+
 ## [1.61.0] — 2026-12-29
 
 ### Added

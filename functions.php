@@ -248,6 +248,7 @@ require_once __DIR__ . '/inc/helpers/forms/fields.php';
 // Per-channel submission senders, required before dispatch/orchestrator.php
 // which calls both.
 require_once __DIR__ . '/inc/forms/files.php'; // files sent with a form: private folder, signed links, deletion
+require_once __DIR__ . '/inc/forms/dispatch/email.php';
 require_once __DIR__ . '/inc/forms/dispatch/smtp.php';
 require_once __DIR__ . '/inc/forms/dispatch/webhook.php';
 

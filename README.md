@@ -698,6 +698,19 @@ after 30 minutes), alone: one that already received the submission is not sent
 it again. The submission's screen shows each destination's outcome and how often
 it was tried.
 
+**The email.** One template for every form (`inc/forms/dispatch/email.php`): the site's logo or name, the form's title with
+who sent it and when, a table with a row per field in alternating colours, and buttons to reply and to open the submission.
+The subject is `New submission: Contact Form (Jane Doe)`. On a shop, the logo and colour are the ones set for WooCommerce's
+emails; anywhere, a child theme gives its own (any of the four keys):
+
+```php
+add_filter( 'devbase/forms/email_brand', function ( $brand ) {
+    $brand['logo']  = get_stylesheet_directory_uri() . '/assets/images/logo.png'; // PNG, JPG or GIF
+    $brand['color'] = '#7a3ba8';
+    return $brand; // also 'name' and 'footer' (plain text)
+} );
+```
+
 **Replying and resending.** An email notification's Reply-To is the person who filled in the form (the field named
 `email`, else the first field whose name contains "email", when it holds a valid address), so pressing Reply answers
 them. A submission's screen has a **Resend** button for administrators: it sends the submission again to every
@@ -765,6 +778,7 @@ the submission and its files.
 | `devbase/forms/dispatch_retry_delay` | Seconds before the next try (default 300, then 1800). |
 | `devbase/forms/defer_dispatch` | Whether destinations are called after the visitor's answer (default: where PHP-FPM allows it). |
 | `devbase/forms/retention_batch`, `devbase/forms/retention_budget` | Submissions deleted per query (200) and seconds one purge may run (20). |
+| `devbase/forms/email_brand` | The `name`, `logo`, `color` (`#rrggbb`) and `footer` of a form's email notifications. |
 | `devbase/forms/reply_to` | The Reply-To address of a form's email notifications (default: the submitter's; `''` for none). |
 | `devbase/smtp/timeout` | Seconds to wait for the SMTP server (default 15; PHPMailer's own is 300). |
 | `devbase/tracking/enabled` | Whether tracking is printed on this page (`$enabled, $kind, $reason`). For a consent plugin. |
