@@ -116,6 +116,8 @@ function devbase_form_honeypot_status_message() {
  * @param array  $args {
  *     @type array    $fields     field_name => label, or field_name => [ 'label', 'sanitize' ]:
  *                                the devbase_form_build_content() map. Only these are stored.
+ *                                A file field ('type' => 'file', see files.php) is checked by the theme; its value is
+ *                                the list of the files' names.
  *     @type callable $validate   fn( array $values, array $data ): array of field_name => message,
  *                                empty when valid. $values are the sanitized values by field
  *                                name; $data the raw submission (for anything not stored).
@@ -127,6 +129,7 @@ function devbase_form_honeypot_status_message() {
  *     @type string   $honeypot   The honeypot field name. Default devbase_form_honeypot_name(), as
  *                                printed by devbase_form_fields(). '' switches the check off.
  *     @type array    $data       The submission. Default $_POST.
+ *     @type array    $files      The uploaded files. Default $_FILES.
  * }
  * @return array{status:int, success:bool, data:array}
  */
@@ -140,6 +143,7 @@ function devbase_form_submit( $form_name, array $args = array() ) {
 		'messages'   => array(),
 		'honeypot'   => devbase_form_honeypot_name(),
 		'data'       => null,
+		'files'      => null,
 	) );
 
 	$data     = is_array( $args['data'] ) ? $args['data'] : $_POST; // phpcs:ignore WordPress.Security.NonceVerification.Missing
@@ -166,26 +170,32 @@ function devbase_form_submit( $form_name, array $args = array() ) {
 		return $answer( 403, false, array( 'code' => 'blocked', 'message' => $messages['blocked'] ) );
 	}
 
-	$content = devbase_form_build_content( $data, $args['fields'] );
+	$content = devbase_form_build_content( $data, $args['fields'], $args['files'] );
 	$values  = wp_list_pluck( $content, 'value' );
 
-	if ( is_callable( $args['validate'] ) ) {
-		$errors = array();
+	$errors = array();
 
+	if ( is_callable( $args['validate'] ) ) {
 		foreach ( (array) call_user_func( $args['validate'], $values, $data ) as $field => $message ) {
 			$errors[] = array( 'field' => (string) $field, 'message' => (string) $message );
 		}
+	}
 
-		if ( $errors ) {
-			// field/message of the first error at the top level too, for a script
-			// that shows one error at a time.
-			return $answer( 422, false, array(
-				'code'    => 'invalid',
-				'field'   => $errors[0]['field'],
-				'message' => $errors[0]['message'],
-				'errors'  => $errors,
-			) );
+	foreach ( $content as $field => $entry ) {
+		if ( ! empty( $entry['error'] ) && ! in_array( (string) $field, array_column( $errors, 'field' ), true ) ) {
+			$errors[] = array( 'field' => (string) $field, 'message' => $entry['error'] );
 		}
+	}
+
+	if ( $errors ) {
+		// field/message of the first error at the top level too, for a script
+		// that shows one error at a time.
+		return $answer( 422, false, array(
+			'code'    => 'invalid',
+			'field'   => $errors[0]['field'],
+			'message' => $errors[0]['message'],
+			'errors'  => $errors,
+		) );
 	}
 
 	if ( ! devbase_security_verify_request( $data ) ) {

@@ -85,6 +85,16 @@ requires `manage_options` throughout, so editors and authors cannot read
 submitted data. Submissions cannot be created by hand in wp-admin — only a
 real front-end submission creates one.
 
+Files sent with a form are checked by content against the types that form accepts;
+SVG, HTML and executable types cannot be accepted by any form. They are stored
+outside the Media Library under random names with no extension, and served only by
+PHP: to an administrator, or through a link signed with the site's salts that
+expires (30 days by default). Whoever holds such a link can open that one file
+until then: that is what lets a webhook or an email recipient open it. The folder is
+denied by `.htaccess`; on Nginx, which ignores it, the unguessable stored name (never
+part of a link) is the protection, and denying `/uploads/devbase-form-files/` in the
+server configuration is a sensible addition.
+
 An optional retention policy permanently deletes submissions after a
 configured period. It is off by default; submissions are kept until
 someone decides otherwise.

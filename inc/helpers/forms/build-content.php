@@ -22,12 +22,25 @@
  *                           'email'   => [ 'label' => 'Email Address', 'sanitize' => 'sanitize_email' ],
  *                           'message' => [ 'label' => 'Message', 'sanitize' => 'sanitize_textarea_field' ],
  *                       ]
- * @return array Shaped for devbase_form_log_submission()'s $content param.
+ *                       A field with 'type' => 'file' takes the settings documented in files.php.
+ * @param array|null $files The uploaded files, as in $_FILES. Null reads $_FILES.
+ * @return array Shaped for devbase_form_log_submission()'s $content param. A file field's entry also has 'files', and
+ *               'error' when a file was refused: the submission is then not stored.
  */
-function devbase_form_build_content( array $post, array $fields ) {
+function devbase_form_build_content( array $post, array $fields, $files = null ) {
 	$content = array();
 
 	foreach ( $fields as $field_name => $spec ) {
+		if ( devbase_form_is_file_field( $spec ) ) {
+			$sent                   = devbase_form_collect_files( (string) $field_name, $spec, is_array( $files ) ? $files : $_FILES ); // phpcs:ignore WordPress.Security.NonceVerification.Missing -- the callers verify it.
+			$content[ $field_name ] = array(
+				'aria_label' => $spec['label'] ?? $field_name,
+				'value'      => wp_list_pluck( $sent['files'], 'name' ),
+				'files'      => $sent['files'],
+			) + ( '' !== $sent['error'] ? array( 'error' => $sent['error'] ) : array() );
+			continue;
+		}
+
 		if ( is_array( $spec ) ) {
 			$label    = isset( $spec['label'] ) ? $spec['label'] : $field_name;
 			$sanitize = isset( $spec['sanitize'] ) && is_callable( $spec['sanitize'] ) ? $spec['sanitize'] : 'sanitize_text_field';

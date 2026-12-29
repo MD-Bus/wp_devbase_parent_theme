@@ -218,6 +218,9 @@ function devbase_forms_dispatch( $post_id ) {
 		return;
 	}
 
+	// Files go out as links, made now so they are fresh on every send (inc/forms/files.php).
+	$content = devbase_form_content_with_links( $post_id, $content );
+
 	$results  = array();
 	$previous = devbase_forms_dispatch_log_by_key( $post_id );
 	$max      = devbase_forms_dispatch_max_attempts();

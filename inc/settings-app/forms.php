@@ -256,7 +256,7 @@ function devbase_app_submission_status( $post_id ) {
 	return array( 'logged', __( 'Logged only', 'devbase_parent_theme' ), 'muted' );
 }
 
-/** The submitted fields as label => string, in order. */
+/** The submitted fields in order: array( label, text ), and for a file field its stored entry as a third item. */
 function devbase_app_submission_fields( $post_id ) {
 	$content = json_decode( (string) get_post_meta( $post_id, 'content', true ), true );
 	$out     = array();
@@ -273,7 +273,7 @@ function devbase_app_submission_fields( $post_id ) {
 		$value = $field['value'] ?? '';
 		$value = is_array( $value ) ? implode( "\n", array_map( 'strval', array_filter( $value, 'is_scalar' ) ) ) : (string) $value;
 
-		$out[] = array( (string) ( $field['aria_label'] ?? '' ), $value );
+		$out[] = isset( $field['files'] ) ? array( (string) ( $field['aria_label'] ?? '' ), $value, $field ) : array( (string) ( $field['aria_label'] ?? '' ), $value );
 	}
 
 	return $out;
@@ -474,7 +474,7 @@ function devbase_app_render_submission( $post_id ) {
 	} else {
 		echo '<dl class="devbase-fields">';
 		foreach ( $fields as $pair ) {
-			echo '<dt>' . esc_html( $pair[0] ) . '</dt><dd>' . nl2br( esc_html( $pair[1] ) ) . '</dd>';
+			echo '<dt>' . esc_html( $pair[0] ) . '</dt><dd>' . ( isset( $pair[2] ) ? devbase_form_files_html( $post->ID, $pair[2] ) : nl2br( esc_html( $pair[1] ) ) ) . '</dd>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in devbase_form_files_html().
 		}
 		echo '</dl>';
 	}

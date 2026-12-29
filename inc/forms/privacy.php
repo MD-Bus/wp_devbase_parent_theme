@@ -6,7 +6,7 @@
 // every form she filled in with it, whatever the field was called.
 //
 // Export: one item per submission, with the form, the date and every submitted field.
-// Erase: the submission is deleted outright (the post, its fields and its dispatch log). It is the
+// Erase: the submission is deleted outright (the post, its fields, its files and its dispatch log). It is the
 // person's own message, so there is nothing left worth keeping once their data is taken out of it.
 //
 // Finding them: a LIKE on the stored JSON narrows the rows, then each row is decoded and checked for an
@@ -106,7 +106,7 @@ function devbase_forms_privacy_export( $email, $page = 1 ) {
 
 		$content = json_decode( (string) get_post_meta( $post_id, 'content', true ), true );
 
-		foreach ( is_array( $content ) ? $content : array() as $name => $field ) {
+		foreach ( is_array( $content ) ? devbase_form_content_with_links( $post_id, $content ) : array() as $name => $field ) { // files as links: the person can download them
 			if ( ! is_array( $field ) ) {
 				continue;
 			}

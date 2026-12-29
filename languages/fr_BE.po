@@ -1254,3 +1254,60 @@ msgstr "La connexion à distance nécessite un forfait de maintenance actif."
 
 msgid "This site has none (or it is suspended or expired), so remote login is off and cannot be switched on. Remote login switches itself off when the plan ends."
 msgstr "Ce site n’en a pas (ou il est suspendu ou expiré) : la connexion à distance est désactivée et ne peut pas être activée. Elle se désactive d’elle-même à la fin du forfait."
+
+msgid "Please choose a file."
+msgstr "Veuillez choisir un fichier."
+
+#, php-format
+msgid "You can send %d file."
+msgid_plural "You can send up to %d files."
+msgstr[0] "Vous pouvez envoyer %d fichier."
+msgstr[1] "Vous pouvez envoyer jusqu’à %d fichiers."
+
+#, php-format
+msgid "%1$s is too large. The limit is %2$s."
+msgstr "%1$s est trop volumineux. La limite est de %2$s."
+
+#, php-format
+msgid "%1$s cannot be sent. Accepted: %2$s."
+msgstr "%1$s ne peut pas être envoyé. Formats acceptés : %2$s."
+
+#, php-format
+msgid "%s did not arrive. Please try again."
+msgstr "%s n’est pas arrivé. Veuillez réessayer."
+
+msgid "These files are too large to send together. Please remove one."
+msgstr "Ces fichiers sont trop volumineux pour être envoyés ensemble. Veuillez en retirer un."
+
+msgid "Remove"
+msgstr "Retirer"
+
+msgid "View file"
+msgstr "Voir le fichier"
+
+#, php-format
+msgid "Anyone with this email can open these files for %d day. After that, open them from Submissions on the site."
+msgid_plural "Anyone with this email can open these files for %d days. After that, open them from Submissions on the site."
+msgstr[0] "Toute personne ayant cet e-mail peut ouvrir ces fichiers pendant %d jour. Ensuite, ouvrez-les depuis les Soumissions du site."
+msgstr[1] "Toute personne ayant cet e-mail peut ouvrir ces fichiers pendant %d jours. Ensuite, ouvrez-les depuis les Soumissions du site."
+
+msgid "This link has expired. An administrator can still open the file from Theme Settings > Submissions."
+msgstr "Ce lien a expiré. Un administrateur peut toujours ouvrir le fichier depuis Réglages du thème > Soumissions."
+
+msgid "Link expired"
+msgstr "Lien expiré"
+
+msgid "This file does not exist, or was deleted."
+msgstr "Ce fichier n’existe pas ou a été supprimé."
+
+msgid "File not found"
+msgstr "Fichier introuvable"
+
+msgid "In the Media Library"
+msgstr "Dans la médiathèque"
+
+msgid "Add to Media Library"
+msgstr "Ajouter à la médiathèque"
+
+msgid "You are not allowed to do this."
+msgstr "Vous n’êtes pas autorisé à faire cela."

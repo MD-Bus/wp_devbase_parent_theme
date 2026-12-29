@@ -85,6 +85,18 @@ function devbase_form_store( $form_name, array $content ) {
 		return false;
 	}
 
+	foreach ( $content as $field ) {
+		if ( is_array( $field ) && ! empty( $field['error'] ) ) {
+			return false; // a refused file (files.php)
+		}
+	}
+
+	$content = devbase_form_keep_files( $content );
+
+	if ( false === $content ) {
+		return false;
+	}
+
 	// wp_slash() here matters: wp_insert_post()'s meta_input runs every
 	// value through wp_unslash() before storing (WordPress assumes meta
 	// input arrives already magic-quoted, same as $_POST would be, and
@@ -103,7 +115,11 @@ function devbase_form_store( $form_name, array $content ) {
 		),
 	), true );
 
-	if ( is_wp_error( $post_id ) ) {
+	if ( is_wp_error( $post_id ) || ! $post_id ) {
+		foreach ( devbase_form_content_files( $content ) as $file ) {
+			devbase_form_delete_file( $file['key'] );
+		}
+
 		return false;
 	}
 

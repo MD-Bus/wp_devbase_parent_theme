@@ -17,6 +17,11 @@
  * form is reset and the [data-form-message] shows the form's data-success text.
  * On failure with no message from the server: the form's data-failure text.
  *
+ * Files: an input printed by devbase_form_file_input() (inc/helpers/forms/files.php). Each file is checked as it is
+ * chosen; choosing again adds to the list. Large photos are made smaller here, so a phone's pictures upload quickly and
+ * stay under the server's limit. What was chosen is listed after the input in <ul class="devbase-files">, one
+ * <li class="devbase-files__item"> each: picture, name, size, Remove. The theme ships no style for it.
+ *
  * Events, for a form with more to do: "devbase:form-success" and "devbase:form-error" on the form,
  * with the reply in event.detail. Cancelling devbase:form-success (preventDefault) keeps the form.
  *
@@ -26,6 +31,149 @@
  */
 (function () {
 	function each(list, fn) { Array.prototype.forEach.call(list, fn); }
+
+	// "1.4 MB"
+	function weigh(bytes) {
+		return bytes >= 1048576 ? (bytes / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(bytes / 1024)) + ' KB';
+	}
+
+	// A photo above `side` pixels (or `max` bytes) drawn again smaller. Anything else, or any failure: the file as it was.
+	function shrink(file, side, max) {
+		if (!side || !/^image\/(jpeg|png|webp)$/.test(file.type) || !window.createImageBitmap) { return Promise.resolve(file); }
+
+		return createImageBitmap(file).then(function (picture) {
+			var longest = Math.max(picture.width, picture.height);
+			var target = Math.min(longest, side);
+
+			if (longest <= side && file.size <= max) { return file; }
+
+			function draw() {
+				var canvas = document.createElement('canvas');
+				var scale = target / longest;
+				canvas.width = Math.max(1, Math.round(picture.width * scale));
+				canvas.height = Math.max(1, Math.round(picture.height * scale));
+				canvas.getContext('2d').drawImage(picture, 0, 0, canvas.width, canvas.height);
+
+				return new Promise(function (done) { canvas.toBlob(done, file.type, 0.85); }).then(function (blob) {
+					if (!blob || blob.type !== file.type) { return file; }
+					if (blob.size > max && target > 600) { target = Math.round(target * 0.75); return draw(); }
+					return blob.size < file.size || file.size > max ? new File([blob], file.name, { type: file.type, lastModified: file.lastModified }) : file;
+				});
+			}
+
+			return draw();
+		}).catch(function () { return file; });
+	}
+
+	// One file input. Returns a function giving a promise that settles when the files are ready to send.
+	function files(form, input, say) {
+		var name = input.name.replace(/\[\]$/, '');
+		var words = JSON.parse(input.getAttribute('data-files-messages') || '{}');
+		var most = parseInt(input.getAttribute('data-devbase-files'), 10) || 1;
+		var max = parseInt(input.getAttribute('data-max-size'), 10) || Infinity;
+		var total = parseInt(input.getAttribute('data-max-total'), 10) || Infinity;
+		var side = parseInt(input.getAttribute('data-shrink'), 10) || 0;
+		var accept = input.accept.toLowerCase().split(',');
+		var ready = Promise.resolve();
+		var chosen = [];
+		var list = document.createElement('ul');
+		var canEdit = true;
+
+		try { new DataTransfer().items.add(new File(['x'], 'x')); } catch (e) { canEdit = false; } // an old browser: checked, not edited
+
+		list.className = 'devbase-files';
+		list.setAttribute('aria-live', 'polite');
+		list.hidden = true;
+		input.insertAdjacentElement('afterend', list);
+
+		function write() {
+			var box = new DataTransfer();
+			chosen.forEach(function (file) { box.items.add(file); });
+			input.files = box.files;
+			input.removeAttribute('aria-invalid');
+		}
+
+		function show() {
+			each(list.querySelectorAll('img'), function (img) { URL.revokeObjectURL(img.src); });
+			list.textContent = '';
+			list.hidden = !chosen.length;
+
+			chosen.forEach(function (file, i) {
+				var item = document.createElement('li');
+				var label = document.createElement('span');
+				item.className = 'devbase-files__item';
+
+				if (/^image\//.test(file.type)) {
+					var img = document.createElement('img');
+					img.className = 'devbase-files__image';
+					img.alt = '';
+					img.src = URL.createObjectURL(file);
+					item.appendChild(img);
+				}
+
+				label.className = 'devbase-files__name';
+				label.textContent = file.name + ' (' + weigh(file.size) + ')';
+				item.appendChild(label);
+
+				if (canEdit) {
+					var remove = document.createElement('button');
+					remove.type = 'button';
+					remove.className = 'devbase-files__remove';
+					remove.textContent = words.remove || 'Remove';
+					remove.setAttribute('aria-label', remove.textContent + ' ' + file.name);
+					remove.addEventListener('click', function () {
+						chosen.splice(i, 1);
+						write();
+						say(name, '');
+						show();
+						input.focus();
+					});
+					item.appendChild(remove);
+				}
+
+				list.appendChild(item);
+			});
+		}
+
+		function allowed(file) {
+			var extension = '.' + file.name.split('.').pop().toLowerCase();
+			return accept.indexOf(extension) > -1;
+		}
+
+		input.addEventListener('change', function () {
+			var picked = Array.prototype.slice.call(input.files);
+			var problem = '';
+
+			if (!picked.length && canEdit && chosen.length) { write(); return; } // the picker was cancelled: some browsers empty the input
+
+			// Set at once: a submit right after choosing waits for this.
+			ready = ready.then(function () {
+				return Promise.all(picked.map(function (file) { return allowed(file) && canEdit ? shrink(file, side, max) : file; }));
+			}).then(function (made) {
+				var next = canEdit && most > 1 ? chosen.slice() : [];
+				var bad = false;
+
+				made.forEach(function (file) {
+					var known = next.some(function (f) { return f.name === file.name && f.size === file.size && f.lastModified === file.lastModified; });
+					var why = !allowed(file) ? 'type' : (file.size > max ? 'size' : (known ? '' : (next.length >= most ? 'many' : (next.reduce(function (sum, f) { return sum + f.size; }, file.size) > total ? 'total' : 'ok'))));
+
+					if (why === 'ok') { next.push(file); return; }
+					if (why) { problem = problem || (words[why] || '').replace('{file}', file.name); bad = true; }
+				});
+
+				if (!canEdit && bad) { input.value = ''; next = []; }
+
+				chosen = next;
+				if (canEdit) { write(); }
+				say(name, problem);
+				show();
+			});
+		});
+
+		form.addEventListener('reset', function () { chosen = []; show(); });
+
+		return function () { return ready; };
+	}
 
 	function setup(form) {
 		var invalidClass = form.getAttribute('data-invalid-class') || 'is-invalid';
@@ -49,7 +197,8 @@
 
 		// Shows an error for a field (or the general one); returns the field to focus.
 		function fail(name, text) {
-			var field = name ? form.querySelector('[name="' + name + '"]') : null;
+			name = name ? String(name).replace(/\[\]$/, '') : name; // a file input is named photos[]
+			var field = name ? form.querySelector('[name="' + name + '"], [name="' + name + '[]"]') : null;
 			var place = name ? form.querySelector('[data-error-for="' + name + '"]') : null;
 
 			if (field) {
@@ -148,8 +297,32 @@
 				.catch(function () { /* keep the printed nonce */ });
 		}
 
+		var waits = [];
+
+		each(form.querySelectorAll('input[type=file][data-devbase-files]'), function (input) {
+			waits.push(files(form, input, function (name, text) {
+				var place = form.querySelector('[data-error-for="' + name + '"]');
+				if (place) { place.textContent = text; } else { say(text); }
+			}));
+		});
+
+		var sending = false;
+
 		form.addEventListener('submit', function (event) {
 			event.preventDefault();
+			if (sending) { return; }
+
+			// Photos still being made smaller: the submit goes on when they are done.
+			if (waits.length) {
+				sending = true;
+				Promise.all(waits.map(function (wait) { return wait(); })).then(function () { sending = false; send(); });
+				return;
+			}
+
+			send();
+		});
+
+		function send() {
 			clear();
 
 			var first = check();
@@ -171,7 +344,7 @@
 					form.removeAttribute('aria-busy');
 					resetCaptcha();
 				});
-		});
+		}
 	}
 
 	each(document.querySelectorAll('form[data-devbase-form]'), setup);

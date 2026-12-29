@@ -240,12 +240,14 @@ require_once __DIR__ . '/inc/theme-settings/miscellaneous/credit.php';
 require_once __DIR__ . '/inc/helpers/forms/rate-limit.php';
 require_once __DIR__ . '/inc/helpers/forms/log-submission.php';
 require_once __DIR__ . '/inc/helpers/forms/build-content.php';
+require_once __DIR__ . '/inc/helpers/forms/files.php'; // file fields: what a form accepts, its input, the check
 require_once __DIR__ . '/inc/helpers/forms/nonce-field.php';
 require_once __DIR__ . '/inc/helpers/forms/submit.php';
 require_once __DIR__ . '/inc/helpers/forms/fields.php';
 
 // Per-channel submission senders, required before dispatch/orchestrator.php
 // which calls both.
+require_once __DIR__ . '/inc/forms/files.php'; // files sent with a form: private folder, signed links, deletion
 require_once __DIR__ . '/inc/forms/dispatch/smtp.php';
 require_once __DIR__ . '/inc/forms/dispatch/webhook.php';
 

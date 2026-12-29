@@ -10,6 +10,18 @@ see the README's Versioning section. Every release needs a section here.
 
 ## [Unreleased]
 
+## [1.61.0] — 2026-12-29
+
+### Added
+
+- **Forms accept files.** A field with `'type' => 'file'` takes one or several files; the form says which kinds, how many and how large. See the README, Building a form > Files.
+  - **Email:** a **View file** button per file, never an attachment. **Webhook:** the field carries `files`, one `{ name, type, size, url }` per file, and `value` is the plain list of links. Other fields and forms are sent exactly as before.
+  - The links open without logging in for 30 days (`devbase/forms/file_link_days`); an administrator can open the files any time from Submissions, and Resend sends fresh links.
+  - Files are kept in a private folder, not in the Media Library. **Add to Media Library**, on the submission, copies an image there.
+  - Checked by content, not by name. SVG, HTML and anything that can run are never accepted. Nothing is kept from a refused submission.
+  - The place, date and phone written inside JPEG, PNG and WebP photos are removed. Large photos are made smaller in the browser before they are sent.
+  - Deleting a submission (by hand, by the Retention Policy or by Erase Personal Data) deletes its files.
+
 ## [1.60.1] — 2026-12-28
 
 ### Security

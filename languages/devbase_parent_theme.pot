@@ -1252,3 +1252,60 @@ msgstr ""
 
 msgid "This site has none (or it is suspended or expired), so remote login is off and cannot be switched on. Remote login switches itself off when the plan ends."
 msgstr ""
+
+msgid "Please choose a file."
+msgstr ""
+
+#, php-format
+msgid "You can send %d file."
+msgid_plural "You can send up to %d files."
+msgstr[0] ""
+msgstr[1] ""
+
+#, php-format
+msgid "%1$s is too large. The limit is %2$s."
+msgstr ""
+
+#, php-format
+msgid "%1$s cannot be sent. Accepted: %2$s."
+msgstr ""
+
+#, php-format
+msgid "%s did not arrive. Please try again."
+msgstr ""
+
+msgid "These files are too large to send together. Please remove one."
+msgstr ""
+
+msgid "Remove"
+msgstr ""
+
+msgid "View file"
+msgstr ""
+
+#, php-format
+msgid "Anyone with this email can open these files for %d day. After that, open them from Submissions on the site."
+msgid_plural "Anyone with this email can open these files for %d days. After that, open them from Submissions on the site."
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "This link has expired. An administrator can still open the file from Theme Settings > Submissions."
+msgstr ""
+
+msgid "Link expired"
+msgstr ""
+
+msgid "This file does not exist, or was deleted."
+msgstr ""
+
+msgid "File not found"
+msgstr ""
+
+msgid "In the Media Library"
+msgstr ""
+
+msgid "Add to Media Library"
+msgstr ""
+
+msgid "You are not allowed to do this."
+msgstr ""

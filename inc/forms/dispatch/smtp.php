@@ -33,6 +33,12 @@ function devbase_forms_dispatch_smtp( array $row, $form_name, array $content ) {
 		}
 		$field_label = isset( $field['aria_label'] ) ? $field['aria_label'] : '';
 		$value       = isset( $field['value'] ) ? $field['value'] : '';
+
+		if ( isset( $field['files'] ) ) {
+			$rows .= sprintf( '<tr><td style="padding:6px 12px;font-weight:bold;vertical-align:top;">%s</td><td style="padding:6px 12px;">%s</td></tr>', esc_html( $field_label ), devbase_forms_email_files( (array) $field['files'] ) );
+			continue;
+		}
+
 		$value       = is_array( $value ) ? implode( "\n", array_map( 'strval', array_filter( $value, 'is_scalar' ) ) ) : (string) $value;
 
 		$rows .= sprintf(
@@ -67,6 +73,32 @@ function devbase_forms_dispatch_smtp( array $row, $form_name, array $content ) {
 	error_log( '[Dev Base Forms] ' . $message );
 
 	return array( 'success' => $sent, 'label' => $label, 'message' => $message );
+}
+
+/** The files of one field, for the email: a line and a "View file" button each. Not attached: a few photos would be refused by the receiving server. */
+function devbase_forms_email_files( array $files ) {
+	$html = '';
+
+	foreach ( $files as $file ) {
+		$html .= sprintf(
+			'<div style="margin:0 0 12px;">%s <span style="color:#666;">(%s)</span><br><a href="%s" style="display:inline-block;margin-top:4px;padding:7px 14px;background:#1d2327;color:#ffffff;text-decoration:none;border-radius:4px;font-size:13px;">%s</a></div>',
+			esc_html( (string) ( $file['name'] ?? '' ) ),
+			esc_html( (string) size_format( (int) ( $file['size'] ?? 0 ) ) ),
+			esc_url( (string) ( $file['url'] ?? '' ) ),
+			esc_html__( 'View file', 'devbase_parent_theme' )
+		);
+	}
+
+	if ( '' !== $html ) {
+		$days  = devbase_form_file_link_days();
+		$html .= '<div style="color:#666;font-size:12px;">' . esc_html( sprintf(
+			/* translators: %d: a number of days. */
+			_n( 'Anyone with this email can open these files for %d day. After that, open them from Submissions on the site.', 'Anyone with this email can open these files for %d days. After that, open them from Submissions on the site.', $days, 'devbase_parent_theme' ),
+			$days
+		) ) . '</div>';
+	}
+
+	return $html;
 }
 
 /**

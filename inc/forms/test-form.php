@@ -17,6 +17,8 @@ if ( ! in_array( wp_get_environment_type(), array( 'local', 'development' ), tru
 	return;
 }
 
+const DEVBASE_TEST_FORM_FILES = array( 'label' => 'Files', 'type' => 'file', 'accept' => array( 'images', 'documents' ), 'max_files' => 3 );
+
 add_action( 'template_redirect', function () {
 	if ( ! isset( $_GET['devbase_test_form'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 		return;
@@ -39,7 +41,7 @@ add_action( 'template_redirect', function () {
 			<p style="color:red;">Blocked (invalid/missing security nonce, or CAPTCHA verification failed).</p>
 		<?php endif; ?>
 
-		<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
+		<form method="post" enctype="multipart/form-data" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
 			<input type="hidden" name="action" value="devbase_test_form_submit">
 			<?php devbase_form_nonce_field( 'devbase_test_form' ); ?>
 
@@ -54,6 +56,11 @@ add_action( 'template_redirect', function () {
 			<p>
 				<label for="btf-message">Message</label><br>
 				<textarea id="btf-message" name="message" aria-label="Message" required style="width:100%;" rows="4"></textarea>
+			</p>
+
+			<p>
+				<label for="btf-files">Files</label><br>
+				<?php echo devbase_form_file_input( 'files', DEVBASE_TEST_FORM_FILES, array( 'id' => 'btf-files' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 			</p>
 
 			<?php echo devbase_security_widget_html(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
@@ -76,6 +83,7 @@ foreach ( array( 'admin_post_devbase_test_form_submit', 'admin_post_nopriv_devba
 			'name'    => 'Name',
 			'email'   => array( 'label' => 'Email Address', 'sanitize' => 'sanitize_email' ),
 			'message' => array( 'label' => 'Message', 'sanitize' => 'sanitize_textarea_field' ),
+			'files'   => DEVBASE_TEST_FORM_FILES,
 		) );
 
 		$result = devbase_form_log_submission( 'devbase_test_form', $content );

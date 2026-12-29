@@ -704,9 +704,54 @@ them. A submission's screen has a **Resend** button for administrators: it sends
 destination that applies to its form, from the start, for a notification that went to spam or a destination fixed
 after its tries ran out.
 
+#### Files
+
+A file field is one more entry in `fields`. Write its settings once and give them to both the template and the handler:
+
+```php
+const MY_PHOTOS = array(
+    'label'     => 'Photos',
+    'type'      => 'file',
+    'accept'    => 'images',  // 'images', 'documents', an extension such as 'pdf', or a list of these
+    'max_files' => 5,         // default 1
+    'max_size'  => 10,        // MB per file (default 10), never above the server's own limit
+    'required'  => false,
+    'shrink'    => 2400,      // photos longer than this many pixels are made smaller in the browser; 0 = never
+);
+
+// in the handler: 'fields' => array( 'email' => ..., 'photos' => MY_PHOTOS )
+// in the template: devbase_form_file_input( 'photos', MY_PHOTOS, array( 'id' => 'photos' ) )
+```
+
+The input is printed by `devbase_form_file_input()`; put a `<p data-error-for="photos"></p>` near it. The shared script lists
+what was chosen after the input, in `<ul class="devbase-files">` (`__item`, `__image`, `__name`, `__remove`), with no style of
+its own. To take files only in some cases, leave the field out of `fields` in the others: files for a field the form does not
+list are ignored. In `validate`, the field's value is the list of file names.
+
+**What a destination receives.** An email has a **View file** button per file. A webhook has, always as arrays:
+
+```json
+"photos": {
+  "aria_label": "Photos",
+  "value": [ "https://site.com/...signed-link" ],
+  "files": [ { "name": "kim.jpg", "type": "image/jpeg", "size": 842113, "url": "https://site.com/...signed-link" } ]
+}
+```
+
+The links open without logging in for 30 days (filter `devbase/forms/file_link_days`), so a receiver downloads the files when the
+webhook arrives. They also stop working if the salts in `wp-config.php` change. **Resend** makes new ones.
+
+**Where files are.** In `uploads/devbase-form-files/`, closed to the web and under names no link shows, never in the Media
+Library. They are deleted with their submission. A backup of uploads contains them.
+
+**What is accepted.** Images (JPG, PNG, WebP, GIF), documents (PDF, Word, Excel, PowerPoint, OpenDocument, RTF, TXT, CSV), and by
+extension `mp3`, `m4a`, `wav`, `mp4`, `mov`, `zip`. Each file's content must match its type. Files are not scanned for viruses:
+treat a document from a stranger as you would one in an email. The place and phone are removed from photos, not from PDF or
+Office files. An iPhone converts its HEIC photos to JPEG by itself when it sends them.
+
 **Personal data.** Form submissions are part of WordPress's own Tools > Export Personal Data and Erase Personal Data.
 A submission belongs to an address when one of its values is that address (without regard to case); erasing deletes
-the submission.
+the submission and its files.
 
 | Filter | Purpose |
 | --- | --- |
