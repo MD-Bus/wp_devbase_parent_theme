@@ -10,6 +10,12 @@ see the README's Versioning section. Every release needs a section here.
 
 ## [Unreleased]
 
+## [1.63.0] — 2026-12-29
+
+### Security
+
+- **RSS and Atom feeds no longer show author names.** WordPress prints the display name of each item's author, which is the login name for anyone who never changed it. Each item now names the site instead; pages are unchanged. `devbase/public_exposure/feed_authors` brings the names back.
+
 ## [1.62.0] — 2026-12-29
 
 ### Changed

@@ -1,5 +1,5 @@
 <?php
-// Covers inc/public-exposure.php: who may read users through the REST API, and XML-RPC without its pingback methods.
+// Covers inc/public-exposure.php: who may read users through the REST API, feeds without author names, and XML-RPC without its pingback methods.
 
 class Test_Public_Exposure extends WP_UnitTestCase {
 
@@ -14,6 +14,7 @@ class Test_Public_Exposure extends WP_UnitTestCase {
 
 	public function tear_down() {
 		remove_all_filters( 'devbase/public_exposure/users' );
+		remove_all_filters( 'devbase/public_exposure/feed_authors' );
 		remove_all_filters( 'devbase/public_exposure/pingbacks' );
 		parent::tear_down();
 	}
@@ -59,6 +60,40 @@ class Test_Public_Exposure extends WP_UnitTestCase {
 		add_filter( 'devbase/public_exposure/users', '__return_true' );
 
 		$this->assertSame( 200, $this->status( '/wp/v2/users/' . $this->author ) );
+	}
+
+	/** The feed as WordPress prints it. */
+	private function feed( $type ) {
+		$this->go_to( '/?feed=' . $type );
+		ob_start();
+		try {
+			@require ABSPATH . WPINC . '/feed-' . $type . '.php'; // phpcs:ignore WordPress.PHP.NoSilencedErrors -- it sends headers
+			return ob_get_contents();
+		} finally {
+			ob_end_clean();
+		}
+	}
+
+	public function test_feeds_name_the_site_and_not_the_author() {
+		update_option( 'blogname', 'Tea & Co' );
+		$name = get_userdata( $this->author )->display_name;
+
+		foreach ( array( 'rss2', 'atom', 'rdf' ) as $type ) {
+			$xml = $this->feed( $type );
+			$this->assertStringNotContainsString( $name, $xml, $type );
+			$this->assertMatchesRegularExpression( '#<(dc:creator|name)>(<!\[CDATA\[)?Tea &(amp|\#038);#', $xml, $type );
+			$this->assertNotFalse( simplexml_load_string( $xml ), $type );
+		}
+	}
+
+	public function test_pages_keep_the_author_and_a_site_can_have_it_back_in_feeds() {
+		$name = get_userdata( $this->author )->display_name;
+
+		$this->go_to( '/' );
+		$this->assertSame( $name, apply_filters( 'the_author', $name ) );
+
+		add_filter( 'devbase/public_exposure/feed_authors', '__return_true' );
+		$this->assertStringContainsString( $name, $this->feed( 'rss2' ) );
 	}
 
 	public function test_pingbacks_are_off_and_the_rest_of_xmlrpc_stays() {

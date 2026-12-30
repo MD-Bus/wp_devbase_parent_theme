@@ -1,10 +1,11 @@
 <?php
 
-// Two things WordPress shows or offers to any visitor that our sites do not need. Only filters: nothing is stored, so
+// Three things WordPress shows or offers to any visitor that our sites do not need. Only filters: nothing is stored, so
 // switching away from this theme restores WordPress's own behaviour with nothing to clean up. Each has a filter, because
 // a site can have a good reason to want it back (a headless front end that prints authors, a blog that uses pingbacks):
 //
 //     add_filter( 'devbase/public_exposure/users', '__return_true' );
+//     add_filter( 'devbase/public_exposure/feed_authors', '__return_true' );
 //     add_filter( 'devbase/public_exposure/pingbacks', '__return_true' );
 
 /**
@@ -31,6 +32,19 @@ function devbase_public_exposure_guard_users( $result, $server, $request ) {
 	return new WP_Error( 'rest_user_cannot_view', __( 'Sorry, you are not allowed to list users.' ), array( 'status' => rest_authorization_required_code() ) ); // phpcs:ignore WordPress.WP.I18n.MissingArgDomain
 }
 add_filter( 'rest_pre_dispatch', 'devbase_public_exposure_guard_users', 10, 3 );
+
+/**
+ * FEED AUTHORS. Every item of an RSS or Atom feed names its author (dc:creator, <name>), which is the login name for anyone
+ * who never changed their display name. Feeds name the site instead. Pages keep the real name: a site prints it on purpose.
+ */
+function devbase_public_exposure_feed_author( $name ) {
+	if ( ! is_feed() || apply_filters( 'devbase/public_exposure/feed_authors', false ) ) {
+		return $name;
+	}
+
+	return get_bloginfo_rss( 'name' ); // As the feed's own title prints it, safe in XML.
+}
+add_filter( 'the_author', 'devbase_public_exposure_feed_author', 99 );
 
 /**
  * PINGBACKS. Anyone can use them to make the site send requests to other addresses. XML-RPC itself stays ON on purpose:

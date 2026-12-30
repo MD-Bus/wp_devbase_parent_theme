@@ -791,6 +791,7 @@ the submission and its files.
 | `devbase/maintenance/sync_plugins_on_ping` | `false` stops a ping from applying a pending bundled-plugin change. |
 | `devbase/admin_menu/hidden_items` | Change which admin menu items are hidden. |
 | `devbase/public_exposure/users` | `true` lets visitors read users through the REST API again (off by default). |
+| `devbase/public_exposure/feed_authors` | `true` puts the authors' names back in the RSS and Atom feeds (by default each item names the site). |
 | `devbase/public_exposure/pingbacks` | `true` brings XML-RPC pingbacks back (off by default; XML-RPC itself is always left on). |
 | `devbase/updates/tracks` | Override update track detection (rarely needed). |
 | `devbase/consent/stylesheet_url` | Reserved for consent integrations. |
