@@ -60,7 +60,8 @@ class Disable_Dashboard_Widgets {
 
         if ( ! isset( $wp_meta_boxes['dashboard'] ) ) {
             $options_extra = get_option( ASENHA_SLUG_U . '_extra', array() );
-            if ( ! array_key_exists( 'dashboard_widgets', $options_extra ) ) {
+            // Don't start a build from within wp_dashboard_setup, as that would run it again recursively.
+            if ( empty( $options_extra['dashboard_widgets'] ) && ! doing_action( 'wp_dashboard_setup' ) ) {
                 require_once ABSPATH . '/wp-admin/includes/dashboard.php';
                 set_current_screen( 'dashboard' );
                 wp_dashboard_setup();

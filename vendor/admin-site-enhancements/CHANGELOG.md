@@ -1,10 +1,31 @@
 ## Changelog
 
-**Admin and Site Enhancements (ASE) v1.0.0** was released on October 17, 2022. Since then, there have been **95 _major_ releases** (e.g. 1.1.0 ) and **219 _minor_ releases** (e.g. 4.9.1), for a **total of 314 releases**.
+**Admin and Site Enhancements (ASE) v1.0.0** was released on October 17, 2022. Since then, there have been **96 _major_ releases** (e.g. 1.1.0 ) and **219 _minor_ releases** (e.g. 4.9.1), for a **total of 315 releases**.
 
 Each **_major release_** usually corresponds with the addition of one new module/feature. Each module/feature usually is the equivalent of one (or more) single-purpose plugin. Each **_minor release_** usually contain one or more bugfix or improvements to existing modules/features.
 
 [**Upgrade to ASE Pro**](https://www.wpase.com/chnlg-to-web). **Currently on YEAR END SALE, 20% discount on new license and license upgrade**. Lifetime Deal (LTD) available.
+
+### 9.6.0 (2026.12.28) - ASE Free and Pro
+
+* **[IMPROVED in Free and Pro] Utilities >> Email Delivery**: Browsers and password managers are now told not to autofill the SMTP username and password fields, which could replace the saved credentials when saving settings. Props to A. Remut for prompting this improvement.
+
+* **[FIXED in Free and Pro] Log In/Out & Register >> Change Login URL**: The module now allows nested front-end paths containing `login` or `admin`, e.g. `/account/login` with the HivePress plugin, while keeping WordPress `login` and `admin` shortcuts protected. Props to [@pepe80](https://wordpress.org/support/users/pepe80/) for [reporting](https://wordpress.org/support/topic/change-login-url-9-x-redirects-legitimate-front-end-pages-like-account-login/) this in great detail.
+
+* **[FIXED in Free and Pro] Admin Interface >> Disable Dashboard Widgets**: the list of available widgets is now only built on the ASE settings page, so it no longer interferes with WooCommerce orders, products and coupons screens. Props to Diane S. for reporting the issue in great detail.
+
+* **[ADDED in Pro] Content Management >> Content Bookmarks**: New module to to bookmark pages, posts and custom post type posts. Bookmarked posts can be easily accessible via the admin menu, the admin bar and/or a dashboard widget.
+
+* **[IMPROVED in Pro] Admin Interface >> Admin Columns Manager**: Newly registered columns now shows in both the posts list and the columns manager without requiring to click "Reset Columns".
+
+* **[FIXED in Pro] Security >> CAPTCHA Protection**: Fixed an ASE Pro 9.5.3 regression that could block login after entering a valid Wordfence two-factor authentication code when ALTCHA was enabled. Props to Simon for reporting the issue in great detail.
+
+* **[IMPROVED in Pro] Utilities >> Site Backup and Migration**: scheduled backups now keep the time set in the policy, even after a late run.
+
+* **[TRANSLATION in Free and Pro]** ASE is now being translated into [41 languages](https://translate.wpase.com/):
+  * **Added new/improved translation** for:
+    * ASE Free: Updated Turkish, Spanish (Spain), Spanish (Chile), Slovak, Serbian, Portuguese (Brazil), Norwegian, Galician, Dutch (Netherlands), Czech.
+    * ASE Pro: Updated Portuguese (Brazil).
 
 ### 9.5.3 (2026.12.21) - ASE Free and Pro
 
@@ -19,7 +40,7 @@ Each **_major release_** usually corresponds with the addition of one new module
 * **[IMPROVED in Pro] Utilities >> Email Delivery >> Email Log**: Added bulk delete. Props to A. Remut for suggesting this.
 
 * **[IMPROVED in Pro] Admin Interface >> Admin Columns Manager**: 
-  * For the Featured Image column, uou can now choose between Medium or Thumbnail size and optionally fit them to the column width. Props to Stijn V. for prompting this improvement.
+  * For the Featured Image column, you can now choose between Medium or Thumbnail size and optionally fit them to the column width. Props to Stijn V. for prompting this improvement.
   * 'Yes' and 'No' values in Sticky, Password Protected and ASE / ACF / Meta Box custom field values are now internationalized, so translations (when available) will be displayed. Props to Torben H.V. for prompting this improvement.
   * The 'Sticky' column is now sortable and can be set to be the default sort. Props to Torben H.V. for prompting this improvement.
 

@@ -6025,9 +6025,9 @@ __webpack_require__.r(__webpack_exports__);
   var tabsManager = new acf.Model({
     priority: 50,
     actions: {
-      refresh: 'render',
       prepare: 'render',
       append: 'render',
+      remount: 'render',
       unload: 'onUnload',
       show: 'render',
       invalid_field: 'onInvalidField'

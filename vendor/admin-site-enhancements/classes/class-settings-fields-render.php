@@ -212,6 +212,24 @@ class Settings_Fields_Render {
     }
 
     /**
+     * Get input attributes that ask browsers and password managers not to autofill a field.
+     *
+     * All modules share one settings form, so an autofilled credential would be saved
+     * even when the user is changing an unrelated setting. Password inputs need
+     * 'new-password' because browsers commonly ignore 'off' on them. The data attributes
+     * cover 1Password, LastPass, Bitwarden, Dashlane and Proton Pass.
+     *
+     * @since 9.5.4
+     *
+     * @param string $autocomplete Autocomplete value, 'off' or 'new-password'.
+     * @return string Attributes with a leading space, safe to output as is.
+     */
+    private function get_autofill_prevention_attributes( $autocomplete = 'off' ) {
+        $autocomplete = ( 'new-password' === $autocomplete ? 'new-password' : 'off' );
+        return ' autocomplete="' . $autocomplete . '" data-1p-ignore data-lpignore="true" data-bwignore="true" data-form-type="other" data-protonpass-ignore="true"';
+    }
+
+    /**
      * Render text field as sub-field of a toggle/switcher checkbox
      *
      * @since 1.4.0
@@ -233,6 +251,7 @@ class Settings_Fields_Render {
         $field_is_read_only = ( isset( $args['read_only'] ) ? $args['read_only'] : false );
         $field_is_read_only_output = ( $field_is_read_only ? ' readonly="readonly"' : '' );
         $field_placeholder = ( isset( $args['field_placeholder'] ) ? $args['field_placeholder'] : '' );
+        $autofill_attributes = ( !empty( $args['ignore_password_managers'] ) ? $this->get_autofill_prevention_attributes( 'off' ) : '' );
         $field_description = $args['field_description'];
         if ( isset( $options[$field_id] ) ) {
             if ( 'live_site_url' == $field_id ) {
@@ -268,7 +287,7 @@ class Settings_Fields_Render {
         if ( !empty( $field_width_classname ) ) {
             $field_classname .= ' ' . $field_width_classname;
         }
-        echo wp_kses_post( $field_prefix ) . '<input type="text" id="' . esc_attr( $field_name ) . '" class="asenha-subfield-text' . esc_attr( $field_classname ) . '" name="' . esc_attr( $field_name ) . '" placeholder="' . esc_attr( $field_placeholder ) . '" value="' . esc_attr( $field_option_value ) . '"' . esc_html( $field_is_read_only_output ) . '>' . wp_kses_post( $field_suffix );
+        echo wp_kses_post( $field_prefix ) . '<input type="text" id="' . esc_attr( $field_name ) . '" class="asenha-subfield-text' . esc_attr( $field_classname ) . '" name="' . esc_attr( $field_name ) . '" placeholder="' . esc_attr( $field_placeholder ) . '" value="' . esc_attr( $field_option_value ) . '"' . esc_html( $field_is_read_only_output ) . $autofill_attributes . '>' . wp_kses_post( $field_suffix );
         if ( !empty( $field_description ) ) {
             echo '<label for="' . esc_attr( $field_name ) . '" class="asenha-subfield-checkbox-label">' . wp_kses_post( $field_description ) . '</label>';
         }
@@ -461,7 +480,7 @@ class Settings_Fields_Render {
             $field_option_value = '';
         }
         $placeholder = ( isset( $args['field_placeholder'] ) ? $args['field_placeholder'] : '' );
-        echo wp_kses_post( $field_prefix ) . '<input type="password" id="' . esc_attr( $field_name ) . '" class="asenha-subfield-password' . esc_attr( $field_classname ) . '" name="' . esc_attr( $field_name ) . '" placeholder="' . esc_attr( $placeholder ) . '" size="24" autocomplete="off" value="' . esc_attr( $field_option_value ) . '">' . wp_kses_post( $field_suffix );
+        echo wp_kses_post( $field_prefix ) . '<input type="password" id="' . esc_attr( $field_name ) . '" class="asenha-subfield-password' . esc_attr( $field_classname ) . '" name="' . esc_attr( $field_name ) . '" placeholder="' . esc_attr( $placeholder ) . '" size="24"' . $this->get_autofill_prevention_attributes( 'new-password' ) . ' value="' . esc_attr( $field_option_value ) . '">' . wp_kses_post( $field_suffix );
         echo '<label for="' . esc_attr( $field_name ) . '" class="asenha-subfield-checkbox-label">' . esc_html( $field_description ) . '</label>';
     }
 
@@ -499,7 +518,7 @@ class Settings_Fields_Render {
             $warning_class .= ' asenha-smtp-password-warning';
         }
         echo '<div class="asenha-subfield-password-wrapper">';
-        echo '<input type="password" id="' . esc_attr( $field_name ) . '" class="asenha-subfield-password" name="' . esc_attr( $field_name ) . '" placeholder="' . esc_attr( $placeholder ) . '" size="24" autocomplete="off" value="">';
+        echo '<input type="password" id="' . esc_attr( $field_name ) . '" class="asenha-subfield-password" name="' . esc_attr( $field_name ) . '" placeholder="' . esc_attr( $placeholder ) . '" size="24"' . $this->get_autofill_prevention_attributes( 'new-password' ) . ' value="">';
         echo '<label for="' . esc_attr( $field_name ) . '" class="' . esc_attr( $description_class ) . '">' . esc_html( $ui_state['description'] ) . '</label>';
         echo '<div class="' . esc_attr( $warning_class ) . '"' . (( empty( $ui_state['show_warning'] ) ? ' style="display:none;"' : '' )) . '>';
         if ( !empty( $ui_state['show_warning'] ) && !empty( $ui_state['warning_message'] ) ) {
@@ -532,7 +551,7 @@ class Settings_Fields_Render {
         $cct_secrets = new CCT_Secrets();
         $ui_state = $cct_secrets->get_api_key_ui_state( $options );
         echo '<div class="asenha-subfield-password-wrapper">';
-        echo '<input type="password" id="' . esc_attr( $field_name ) . '" class="asenha-subfield-password" name="' . esc_attr( $field_name ) . '" placeholder="' . esc_attr( $placeholder ) . '" size="40" autocomplete="off" value="">';
+        echo '<input type="password" id="' . esc_attr( $field_name ) . '" class="asenha-subfield-password" name="' . esc_attr( $field_name ) . '" placeholder="' . esc_attr( $placeholder ) . '" size="40"' . $this->get_autofill_prevention_attributes( 'new-password' ) . ' value="">';
         echo '<label for="' . esc_attr( $field_name ) . '" class="asenha-subfield-description">' . esc_html( $ui_state['description'] ) . '</label>';
         echo '</div>';
     }

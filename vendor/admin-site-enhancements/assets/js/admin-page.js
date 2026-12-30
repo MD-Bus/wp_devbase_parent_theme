@@ -882,6 +882,7 @@
 
       
       subfieldsToggler( 'enable_duplication', 'enable-duplication' );
+      
       subfieldsToggler( 'content_order', 'content-order' );
       
       subfieldsToggler( 'media_files_visibility_control', 'media-files-visibility-control' );
