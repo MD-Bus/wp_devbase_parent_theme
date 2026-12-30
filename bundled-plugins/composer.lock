@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "7e6c4024bc591765ecee5813931f49e7",
+    "content-hash": "feebab6a9579adfe49f6cd9a1f156d6b",
     "packages": [
         {
             "name": "composer/installers",
@@ -149,15 +149,15 @@
         },
         {
             "name": "wp-plugin/woocommerce",
-            "version": "11.4.1",
+            "version": "11.4.2",
             "source": {
                 "type": "svn",
                 "url": "https://plugins.svn.wordpress.org/woocommerce/",
-                "reference": "tags/11.4.1"
+                "reference": "tags/11.4.2"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://downloads.wordpress.org/plugin/woocommerce.11.4.1.zip"
+                "url": "https://downloads.wordpress.org/plugin/woocommerce.11.4.2.zip"
             },
             "require": {
                 "composer/installers": "~1.0|~2.0"
@@ -176,7 +176,7 @@
                 "issues": "https://wordpress.org/support/plugin/woocommerce",
                 "source": "https://plugins.svn.wordpress.org/woocommerce"
             },
-            "time": "2026-12-17T17:10:35+00:00"
+            "time": "2026-12-29T18:35:35+00:00"
         },
         {
             "name": "wp-plugin/wpvivid-backuprestore",

@@ -10,6 +10,26 @@ see the README's Versioning section. Every release needs a section here.
 
 ## [Unreleased]
 
+## [1.64.1] — 2026-12-29
+
+### Security
+
+- **WooCommerce 11.4.1 → 11.4.2**: more than 20 security fixes, in checkout and payment, orders, customer data, the REST and Store APIs, and the product importer. No database update. Only shop sites are affected: their copy updates itself after this release, the next time someone opens wp-admin.
+  - One template changed, `checkout/form-pay.php`: a child theme that overrides it should compare its copy.
+- **Secure Custom Fields 6.9.13 → 6.9.14.1**:
+  - User fields limited to some roles no longer save or show users without those roles.
+  - The `[acf]` shortcode no longer runs in text that a block or a Legacy Widget takes from somewhere else. Shortcodes written in the content still run.
+  - A Taxonomy field on a post no longer assigns or loads terms of a taxonomy registered only for users or comments.
+  - HTML in Google Map values is filtered for every user, administrators included.
+  - The WYSIWYG, Icon Picker, oEmbed and search-based fields are hardened.
+
+### Fixed
+
+- **Secure Custom Fields**: field settings tabs work again (since 6.9.13 every tab showed at once), and links and images keep their attributes on WordPress 7.2 for users who can't save unfiltered HTML.
+- **Admin and Site Enhancements 9.5.3 → 9.6.0**: it no longer interferes with WooCommerce's orders, products and coupons screens, Change Login URL allows front-end addresses such as `/account/login`, and password managers no longer fill in its SMTP fields.
+
+Dependabot PR #30, and WooCommerce by hand (no pull request yet). Upgraded from 11.4.1 on a throwaway shop: WooCommerce updated itself, an earlier order opened, and a guest order went through the Checkout block.
+
 ## [1.64.0] — 2026-12-29
 
 ### Added
