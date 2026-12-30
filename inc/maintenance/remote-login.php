@@ -307,7 +307,8 @@ function devbase_remote_login_notify( WP_User $user, $by, $ip ) {
 	);
 }
 
-add_action( 'login_form_devbase_relay_login', function () {
+/** Answers a login link: signs in and goes to wp-admin, or says why not. */
+function devbase_remote_login_open() {
 	nocache_headers();
 	header( 'Referrer-Policy: no-referrer' );
 
@@ -320,7 +321,24 @@ add_action( 'login_form_devbase_relay_login', function () {
 	devbase_remote_login_start_session( $redeemed['user'], $redeemed['by'], $redeemed['ip'] );
 	wp_safe_redirect( admin_url() );
 	exit;
-} );
+}
+add_action( 'login_form_devbase_relay_login', 'devbase_remote_login_open' );
+
+/** Whether this request is a login link. Read from the address: plugins that hide wp-login.php change $pagenow. */
+function devbase_remote_login_is_link() {
+	$path = isset( $_SERVER['REQUEST_URI'] ) ? (string) wp_parse_url( esc_url_raw( wp_unslash( $_SERVER['REQUEST_URI'] ) ), PHP_URL_PATH ) : '';
+
+	// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- the ticket is the proof.
+	return 'devbase_relay_login' === ( $_GET['action'] ?? '' ) && isset( $_GET['ticket'] ) && '/wp-login.php' === substr( $path, -13 );
+}
+
+// Plugins that hide wp-login.php (ASE, WPS Hide Login) turn the visitor away on wp_loaded, before the hook above. Every
+// plugin has started by now, so the link is answered just before them.
+add_action( 'wp_loaded', function () {
+	if ( devbase_remote_login_is_link() ) {
+		devbase_remote_login_open();
+	}
+}, -9999 );
 
 /** Whether the site has a maintenance plan in force now (any plan: active, started, not expired), as Brand Relay last said. */
 function devbase_remote_login_plan_active() {

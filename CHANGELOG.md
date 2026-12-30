@@ -10,6 +10,21 @@ see the README's Versioning section. Every release needs a section here.
 
 ## [Unreleased]
 
+## [1.65.0] — 2026-12-30
+
+### Added
+
+- **Change the login address** (Theme Settings > Security > Login address, off by default). `/your-address` opens the login page; `wp-login.php` answers 404 to anyone who has not been through it, and `wp-admin` leads nowhere else. Fewer bots, not a replacement for good passwords.
+  - 2FA steps, password reset links, logout, protected posts, WooCommerce's My Account and one-click login keep working.
+  - It steps aside when ASE's own option or a login-hiding plugin is on. `define( 'DEVBASE_LOGIN_ADDRESS', false );` in `wp-config.php` turns it off.
+- **A login code by email** (Theme Settings > Security > Login code, off by default). After their password, people who can edit the site type a 6-digit code on a new browser, on a new network, and every 30 days. Customers are not asked, nor is one-click login.
+  - It is switched on only by typing a code that arrived. If a code cannot be sent, the login goes on without it; if the email settings or the domain change, it pauses. The tab says so.
+  - It steps aside for a 2FA plugin. `define( 'DEVBASE_LOGIN_CODE', false );` in `wp-config.php` turns it off.
+
+### Fixed
+
+- **One-click login works beside plugins that hide wp-login.php** (ASE's Change Login URL, WPS Hide Login): they turned its link away.
+
 ## [1.64.1] — 2026-12-29
 
 ### Security

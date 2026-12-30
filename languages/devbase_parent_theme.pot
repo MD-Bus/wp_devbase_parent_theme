@@ -1381,3 +1381,121 @@ msgstr ""
 
 msgid "The check passed."
 msgstr ""
+
+msgid "Login address"
+msgstr ""
+
+msgid "Change the login address"
+msgstr ""
+
+msgid "Hides wp-login.php and wp-admin from visitors and bots. Everyone who logs in needs the new address."
+msgstr ""
+
+msgid "New login address"
+msgstr ""
+
+msgid "Small letters, numbers and dashes. Bookmark the address before you log out."
+msgstr ""
+
+msgid "Use at least 4 small letters or numbers, with dashes between words."
+msgstr ""
+
+msgid "This address is easy to guess or used by WordPress. Choose another one."
+msgstr ""
+
+msgid "This address is already used on this site. Choose another one."
+msgstr ""
+
+msgid "Another plugin already changes the login address. Switch that off first."
+msgstr ""
+
+msgid "Page not found."
+msgstr ""
+
+msgid "Page not found"
+msgstr ""
+
+msgid "Login code"
+msgstr ""
+
+msgid "Email a code at login"
+msgstr ""
+
+msgid "After their password, people who work on the site type a code sent to their email address: on a new browser, on a new network, and every 30 days. Customers are not asked."
+msgstr ""
+
+msgid "Code received"
+msgstr ""
+
+msgid "To switch it on, save once: a code is sent to your own email address. Type it here and save again."
+msgstr ""
+
+msgid "Paused: switched off in wp-config.php (DEVBASE_LOGIN_CODE)."
+msgstr ""
+
+msgid "Paused: another plugin already asks for a second step at login."
+msgstr ""
+
+msgid "Paused: the email settings or the domain changed. Save to get a new code and confirm that email still arrives."
+msgstr ""
+
+#, php-format
+msgid "Email is not working: on %s a code could not be sent and the login went on without it."
+msgstr ""
+
+msgid "This is not the code that was sent. Check the latest email and try again."
+msgstr ""
+
+msgid "The email could not be sent, so the login code cannot be switched on. Check the email settings first."
+msgstr ""
+
+#, php-format
+msgid "A code was sent to %s. Type it in \"Code received\" and save again."
+msgstr ""
+
+msgid "Another plugin already asks for a second step at login. Switch that off first."
+msgstr ""
+
+#, php-format
+msgid "[%s] Your login code"
+msgstr ""
+
+#, php-format
+msgid "Your login code for %2$s is:\n\n%1$s\n\nIt works once, for %3$d minutes. The request came from %4$s.\n\nIf this was not you, someone knows your password: change it now."
+msgstr ""
+
+msgid "Too many attempts. Wait an hour, then log in again."
+msgstr ""
+
+msgid "Please try again."
+msgstr ""
+
+msgid "This code has expired. Ask for a new one."
+msgstr ""
+
+msgid "This code is not right."
+msgstr ""
+
+msgid "This account needs a login code. Use an application password."
+msgstr ""
+
+msgid "Type the code sent to your email address to finish logging in."
+msgstr ""
+
+msgid "You have logged in successfully."
+msgstr ""
+
+msgid "A new code was sent. Earlier ones no longer work."
+msgstr ""
+
+msgid "A 6-digit code was sent to your email address. It works for 10 minutes."
+msgstr ""
+
+msgid "Do not ask here for 30 days"
+msgstr ""
+
+msgid "Log in"
+msgstr ""
+
+msgid "Send a new code"
+msgstr ""

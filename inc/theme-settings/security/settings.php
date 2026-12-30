@@ -2,7 +2,8 @@
 
 // Registers the Security sub-page (under Theme Settings): a tab each for
 // Cloudflare Turnstile and Google reCAPTCHA, with its own enable toggle and
-// credentials, and one for the login pages (login-check.php). Only one provider may be active at a time (see
+// credentials, then the login pages (login-check.php), the login address (login-address.php) and the
+// login code (login-code.php). Only one provider may be active at a time (see
 // the mutual-exclusivity enforcement below); forms read which one is
 // active and verify tokens through inc/theme-settings/security/verify.php,
 // never by talking to either provider directly.
@@ -127,7 +128,7 @@ add_action( 'acf/init', function () {
 				'wrapper'           => array( 'width' => '50' ),
 				'conditional_logic' => $recaptcha_enabled_condition,
 			),
-		), devbase_login_captcha_fields() ), // Tab 3: Login pages (login-check.php).
+		), devbase_login_captcha_fields(), devbase_login_address_fields(), devbase_login_code_fields() ), // Tabs 3 to 5: login-check.php, login-address.php, login-code.php.
 		'location' => array(
 			array(
 				array(

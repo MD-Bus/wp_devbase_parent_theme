@@ -1383,3 +1383,121 @@ msgstr "Le fournisseur a refusé le jeton. Vérifiez que la clé du site et la c
 
 msgid "The check passed."
 msgstr "La vérification a réussi."
+
+msgid "Login address"
+msgstr "Adresse de connexion"
+
+msgid "Change the login address"
+msgstr "Changer l'adresse de connexion"
+
+msgid "Hides wp-login.php and wp-admin from visitors and bots. Everyone who logs in needs the new address."
+msgstr "Cache wp-login.php et wp-admin aux visiteurs et aux robots. Toute personne qui se connecte a besoin de la nouvelle adresse."
+
+msgid "New login address"
+msgstr "Nouvelle adresse de connexion"
+
+msgid "Small letters, numbers and dashes. Bookmark the address before you log out."
+msgstr "Lettres minuscules, chiffres et tirets. Ajoutez l'adresse à vos favoris avant de vous déconnecter."
+
+msgid "Use at least 4 small letters or numbers, with dashes between words."
+msgstr "Utilisez au moins 4 lettres minuscules ou chiffres, avec des tirets entre les mots."
+
+msgid "This address is easy to guess or used by WordPress. Choose another one."
+msgstr "Cette adresse est facile à deviner ou utilisée par WordPress. Choisissez-en une autre."
+
+msgid "This address is already used on this site. Choose another one."
+msgstr "Cette adresse est déjà utilisée sur ce site. Choisissez-en une autre."
+
+msgid "Another plugin already changes the login address. Switch that off first."
+msgstr "Une autre extension change déjà l'adresse de connexion. Désactivez-la d'abord."
+
+msgid "Page not found."
+msgstr "Page introuvable."
+
+msgid "Page not found"
+msgstr "Page introuvable"
+
+msgid "Login code"
+msgstr "Code de connexion"
+
+msgid "Email a code at login"
+msgstr "Envoyer un code par e-mail à la connexion"
+
+msgid "After their password, people who work on the site type a code sent to their email address: on a new browser, on a new network, and every 30 days. Customers are not asked."
+msgstr "Après leur mot de passe, les personnes qui travaillent sur le site saisissent un code envoyé à leur adresse e-mail : sur un nouveau navigateur, sur un nouveau réseau et tous les 30 jours. Les clients ne sont pas concernés."
+
+msgid "Code received"
+msgstr "Code reçu"
+
+msgid "To switch it on, save once: a code is sent to your own email address. Type it here and save again."
+msgstr "Pour l'activer, enregistrez une première fois : un code est envoyé à votre propre adresse e-mail. Saisissez-le ici et enregistrez à nouveau."
+
+msgid "Paused: switched off in wp-config.php (DEVBASE_LOGIN_CODE)."
+msgstr "En pause : coupé dans wp-config.php (DEVBASE_LOGIN_CODE)."
+
+msgid "Paused: another plugin already asks for a second step at login."
+msgstr "En pause : une autre extension demande déjà une deuxième étape à la connexion."
+
+msgid "Paused: the email settings or the domain changed. Save to get a new code and confirm that email still arrives."
+msgstr "En pause : les réglages d'e-mail ou le domaine ont changé. Enregistrez pour recevoir un nouveau code et confirmer que les e-mails arrivent toujours."
+
+#, php-format
+msgid "Email is not working: on %s a code could not be sent and the login went on without it."
+msgstr "L'envoi d'e-mails ne fonctionne pas : le %s, un code n'a pas pu être envoyé et la connexion s'est faite sans lui."
+
+msgid "This is not the code that was sent. Check the latest email and try again."
+msgstr "Ce n'est pas le code envoyé. Vérifiez le dernier e-mail et réessayez."
+
+msgid "The email could not be sent, so the login code cannot be switched on. Check the email settings first."
+msgstr "L'e-mail n'a pas pu être envoyé : le code de connexion ne peut pas être activé. Vérifiez d'abord les réglages d'e-mail."
+
+#, php-format
+msgid "A code was sent to %s. Type it in \"Code received\" and save again."
+msgstr "Un code a été envoyé à %s. Saisissez-le dans « Code reçu » et enregistrez à nouveau."
+
+msgid "Another plugin already asks for a second step at login. Switch that off first."
+msgstr "Une autre extension demande déjà une deuxième étape à la connexion. Désactivez-la d'abord."
+
+#, php-format
+msgid "[%s] Your login code"
+msgstr "[%s] Votre code de connexion"
+
+#, php-format
+msgid "Your login code for %2$s is:\n\n%1$s\n\nIt works once, for %3$d minutes. The request came from %4$s.\n\nIf this was not you, someone knows your password: change it now."
+msgstr "Votre code de connexion pour %2$s est :\n\n%1$s\n\nIl fonctionne une seule fois, pendant %3$d minutes. La demande vient de %4$s.\n\nSi ce n'était pas vous, quelqu'un connaît votre mot de passe : changez-le maintenant."
+
+msgid "Too many attempts. Wait an hour, then log in again."
+msgstr "Trop de tentatives. Attendez une heure, puis reconnectez-vous."
+
+msgid "Please try again."
+msgstr "Veuillez réessayer."
+
+msgid "This code has expired. Ask for a new one."
+msgstr "Ce code a expiré. Demandez-en un nouveau."
+
+msgid "This code is not right."
+msgstr "Ce code n'est pas correct."
+
+msgid "This account needs a login code. Use an application password."
+msgstr "Ce compte demande un code de connexion. Utilisez un mot de passe d'application."
+
+msgid "Type the code sent to your email address to finish logging in."
+msgstr "Saisissez le code envoyé à votre adresse e-mail pour terminer la connexion."
+
+msgid "You have logged in successfully."
+msgstr "Vous êtes connecté."
+
+msgid "A new code was sent. Earlier ones no longer work."
+msgstr "Un nouveau code a été envoyé. Les précédents ne fonctionnent plus."
+
+msgid "A 6-digit code was sent to your email address. It works for 10 minutes."
+msgstr "Un code à 6 chiffres a été envoyé à votre adresse e-mail. Il fonctionne pendant 10 minutes."
+
+msgid "Do not ask here for 30 days"
+msgstr "Ne plus demander ici pendant 30 jours"
+
+msgid "Log in"
+msgstr "Se connecter"
+
+msgid "Send a new code"
+msgstr "Envoyer un nouveau code"

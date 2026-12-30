@@ -199,6 +199,31 @@ registration forms and on WooCommerce's My Account ones, `wp_login_form()` inclu
 - A child theme that overrides WooCommerce's login templates must keep their `woocommerce_login_form`,
   `woocommerce_register_form` and `woocommerce_lostpassword_form` hooks, or those forms are refused.
 
+**Login address** (off by default) moves the login page to `/your-address`. `wp-login.php` then answers 404 to anyone who has
+not opened that address in this browser in the last 30 days.
+
+- No server rule is needed. The site and WordPress must be on the same domain, or it stays off.
+- Only the log in, lost password and registration screens and posted passwords are stopped. Any other `wp-login.php` action
+  goes through: 2FA steps, reset links, logout, protected posts, Brand Relay's one-click login.
+- `wp_login_form()` on a page works. A form written by hand that posts to `wp-login.php` needs
+  `apply_filters( 'login_form_middle', '', array() )` printed inside it.
+- A plugin whose public button opens `wp-login.php` itself (some social logins) can be let through with
+  `devbase/login_address/allow` (`$allowed, $action`).
+- Forgotten the address? `define( 'DEVBASE_LOGIN_ADDRESS', false );` in `wp-config.php`.
+
+**Login code** (off by default) emails a 6-digit code after the right password, to people who can edit the site
+(filter `devbase/login_code/required`: `$required, $user`).
+
+- Asked on a browser that was not remembered, on a new network, and every 30 days. Only at login: a session in progress is
+  never interrupted. Changing the password forgets every browser.
+- A code works once, for 10 minutes; 10 wrong codes, or 10 emails, in an hour stop that person's code logins until the hour is over.
+- **Broken email cannot lock you out.** Switching it on takes a code that arrived. When a code cannot be sent the login goes on
+  without it, and other email settings or another domain pause it. An email accepted for sending and then lost cannot be
+  detected: use one-click login, or `define( 'DEVBASE_LOGIN_CODE', false );` in `wp-config.php`.
+- XML-RPC with a password is refused for these people; application passwords work.
+- Behind a proxy, return the visitor's address from `devbase/forms/client_ip`, or every network looks the same.
+- It steps aside when a 2FA plugin is active (filter `devbase/login_code/other_plugin`).
+
 Upgrading from a version that used v2: a v2 key stops working here. Create a v3
 key and enter it on the reCAPTCHA tab, or switch to Turnstile.
 
