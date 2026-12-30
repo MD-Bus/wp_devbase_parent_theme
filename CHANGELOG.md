@@ -10,6 +10,13 @@ see the README's Versioning section. Every release needs a section here.
 
 ## [Unreleased]
 
+## [1.65.2] — 2026-12-30
+
+### Changed
+
+- **Login address: logging out hides the login page again.** The browser forgets the address and lands on the home page; `wp-admin` and `wp-login.php` lead to the 404 page until the address is opened again. Keep it bookmarked.
+  - A session that merely expires changes nothing, and a browser remembered for the login code stays remembered.
+
 ## [1.65.1] — 2026-12-30
 
 ### Changed

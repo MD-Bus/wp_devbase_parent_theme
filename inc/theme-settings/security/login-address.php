@@ -146,21 +146,30 @@ function devbase_login_address_cookie_value( $slug, $expires ) {
 	return $expires . '.' . devbase_login_address_sign( $slug, (string) $expires );
 }
 
-/** Remembers this browser for 30 days. */
+/** Sends the cookie, for the site's path and WordPress's own, which differ when WordPress sits in a folder. */
+function devbase_login_address_send_cookie( $value, $expires ) {
+	if ( headers_sent() ) {
+		return;
+	}
+
+	foreach ( array_unique( array( constant( 'COOKIEPATH' ), constant( 'SITECOOKIEPATH' ) ) ) as $path ) {
+		setcookie( DEVBASE_LOGIN_ADDRESS_COOKIE, $value, array( 'expires' => $expires, 'path' => $path, 'domain' => (string) COOKIE_DOMAIN, 'secure' => is_ssl(), 'httponly' => true, 'samesite' => 'Lax' ) );
+	}
+}
+
+/** Remembers this browser for 30 days, or until its user logs out. */
 function devbase_login_address_remember( $slug ) {
 	$expires = time() + 30 * DAY_IN_SECONDS;
 	$value   = devbase_login_address_cookie_value( $slug, $expires );
 
 	$_COOKIE[ DEVBASE_LOGIN_ADDRESS_COOKIE ] = $value;
+	devbase_login_address_send_cookie( $value, $expires );
+}
 
-	if ( headers_sent() ) {
-		return;
-	}
-
-	// The site's path and WordPress's own, which differ when WordPress sits in a folder.
-	foreach ( array_unique( array( constant( 'COOKIEPATH' ), constant( 'SITECOOKIEPATH' ) ) ) as $path ) {
-		setcookie( DEVBASE_LOGIN_ADDRESS_COOKIE, $value, array( 'expires' => $expires, 'path' => $path, 'domain' => (string) COOKIE_DOMAIN, 'secure' => is_ssl(), 'httponly' => true, 'samesite' => 'Lax' ) );
-	}
+/** Forgets this browser: wp-login.php and wp-admin are hidden from it again. */
+function devbase_login_address_forget() {
+	unset( $_COOKIE[ DEVBASE_LOGIN_ADDRESS_COOKIE ] );
+	devbase_login_address_send_cookie( '', 1 );
 }
 
 /** Whether this browser has been through the address. */
@@ -328,9 +337,24 @@ function devbase_login_address_login_url( $url ) {
 }
 add_filter( 'login_url', 'devbase_login_address_login_url', 20 );
 
-// After logging out WordPress shows the login page. Someone who never used the address (a customer) goes to the home page.
-add_filter( 'logout_redirect', function ( $redirect_to, $requested ) {
-	$slug = devbase_login_address_slug();
+// --- Logging out ------------------------------------------------------------
 
-	return '' === $slug || '' !== (string) $requested || devbase_login_address_known( $slug ) ? $redirect_to : home_url( '/' );
-}, 10, 2 );
+/**
+ * Logging out hides the login page again. Only when the person asked to log out, on wp-login.php or on WooCommerce's My
+ * Account: some 2FA plugins call wp_logout() in the middle of a login. A session that expires is not a logout.
+ */
+function devbase_login_address_logged_out() {
+	$woocommerce = isset( $GLOBALS['wp'] ) && $GLOBALS['wp'] instanceof WP && isset( $GLOBALS['wp']->query_vars['customer-logout'] );
+
+	if ( '' !== devbase_login_address_slug() && ( did_action( 'login_form_logout' ) || $woocommerce ) ) {
+		devbase_login_address_forget();
+	}
+}
+add_action( 'wp_logout', 'devbase_login_address_logged_out', 0 ); // Before a plugin that redirects from here.
+
+// WordPress then shows the login page, which is hidden now: the home page instead. Any other page asked for is kept.
+add_filter( 'logout_redirect', function ( $redirect_to ) {
+	$hidden = false !== strpos( (string) $redirect_to, 'wp-login.php' ) || 0 === strpos( (string) $redirect_to, admin_url() );
+
+	return $hidden && '' !== devbase_login_address_slug() ? home_url( '/' ) : $redirect_to;
+} );

@@ -142,11 +142,35 @@ class Test_Login_Address extends WP_UnitTestCase {
 	}
 
 	public function test_logging_out_never_ends_on_a_404() {
-		$login = site_url( 'wp-login.php?loggedout=true' );
-		$this->assertSame( home_url( '/' ), apply_filters( 'logout_redirect', $login, '', wp_get_current_user() ) );
-		$this->assertSame( 'https://x.test/bye', apply_filters( 'logout_redirect', 'https://x.test/bye', 'https://x.test/bye', wp_get_current_user() ) );
 		devbase_login_address_remember( 'team-door' );
-		$this->assertSame( $login, apply_filters( 'logout_redirect', $login, '', wp_get_current_user() ) );
+		foreach ( array( site_url( 'wp-login.php?loggedout=true' ), admin_url( 'edit.php' ) ) as $hidden ) {
+			$this->assertSame( home_url( '/' ), apply_filters( 'logout_redirect', $hidden, '', wp_get_current_user() ) );
+		}
+		$this->assertSame( 'https://x.test/bye', apply_filters( 'logout_redirect', 'https://x.test/bye', 'https://x.test/bye', wp_get_current_user() ) );
+		update_field( 'login_address_enabled', 0, 'option' );
+		$this->assertSame( admin_url(), apply_filters( 'logout_redirect', admin_url(), '', wp_get_current_user() ) );
+	}
+
+	public function test_logging_out_hides_the_login_page_again() {
+		devbase_login_address_remember( 'team-door' );
+		$GLOBALS['wp_actions']['login_form_logout'] = 1;
+		devbase_login_address_logged_out();
+		$this->assertFalse( $this->allows( 'login' ) );
+	}
+
+	public function test_logging_out_of_my_account_does_too() {
+		devbase_login_address_remember( 'team-door' );
+		$GLOBALS['wp']->query_vars['customer-logout'] = '';
+		devbase_login_address_logged_out();
+		unset( $GLOBALS['wp']->query_vars['customer-logout'] );
+		$this->assertFalse( $this->allows( 'login' ) );
+	}
+
+	public function test_a_plugin_ending_a_session_mid_login_does_not() {
+		devbase_login_address_remember( 'team-door' );
+		unset( $GLOBALS['wp_actions']['login_form_logout'] );
+		devbase_login_address_logged_out();
+		$this->assertTrue( $this->allows( 'login' ) );
 	}
 
 	public function test_a_stranger_is_sent_to_the_sites_own_404() {
