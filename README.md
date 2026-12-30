@@ -156,7 +156,7 @@ as `mail`, with the error scrubbed and no recipient.
 
 ![Security, reCAPTCHA tab](docs/screenshots/security-settings.jpg)
 
-Turnstile and reCAPTCHA on separate tabs. Only one may be active; a
+Turnstile and reCAPTCHA on separate tabs, and a third for the login pages. Only one may be active; a
 server-side `acf/validate_save_post` handler enforces that, with the
 JavaScript toggle being a convenience that proves nothing.
 
@@ -181,6 +181,23 @@ owner: Invalid key type". How it works:
   not a v3 answer and fails.
 - Google's floating reCAPTCHA badge shows on pages with a form, as Google
   requires.
+
+**Login pages** (third tab, off by default) asks for the same CAPTCHA on WordPress's log in, lost password and
+registration forms and on WooCommerce's My Account ones, `wp_login_form()` included.
+
+1. Turn on Turnstile or reCAPTCHA with its keys, and save.
+2. On **Login pages**, press **Run the check**: a real token, confirmed with the saved keys.
+3. Switch on **Protect login pages**, and save.
+
+- **It cannot lock you out over a broken CAPTCHA.** Protection holds only for the keys and domain the check passed with
+  (new keys, or a copy of the site on another domain, pause it), and a provider that is down or refuses the secret key
+  lets the login through. In an emergency: `define( 'DEVBASE_LOGIN_CAPTCHA', false );` in `wp-config.php`.
+- A refused CAPTCHA is not a failed login: it does not count towards the login limit, which keeps working beside it.
+- **Prefer Turnstile here.** With reCAPTCHA v3 a real person with a low score has nothing to click. A login therefore
+  needs only 0.3 (or the Minimum Score, if lower): filter `devbase/security/login_min_score`.
+- Not covered, having no form: XML-RPC, application passwords, the REST API and Brand Relay's one-click login.
+- A child theme that overrides WooCommerce's login templates must keep their `woocommerce_login_form`,
+  `woocommerce_register_form` and `woocommerce_lostpassword_form` hooks, or those forms are refused.
 
 Upgrading from a version that used v2: a v2 key stops working here. Create a v3
 key and enter it on the reCAPTCHA tab, or switch to Turnstile.
@@ -790,6 +807,7 @@ the submission and its files.
 | `devbase/maintenance/spawn_cron` | `false` stops a Brand Relay ping from starting WordPress's scheduled tasks. |
 | `devbase/maintenance/sync_plugins_on_ping` | `false` stops a ping from applying a pending bundled-plugin change. |
 | `devbase/admin_menu/hidden_items` | Change which admin menu items are hidden. |
+| `devbase/security/login_min_score` | The lowest reCAPTCHA score that may log in (default 0.3, or the Minimum Score if lower). |
 | `devbase/public_exposure/users` | `true` lets visitors read users through the REST API again (off by default). |
 | `devbase/public_exposure/feed_authors` | `true` puts the authors' names back in the RSS and Atom feeds (by default each item names the site). |
 | `devbase/public_exposure/pingbacks` | `true` brings XML-RPC pingbacks back (off by default; XML-RPC itself is always left on). |

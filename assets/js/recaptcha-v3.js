@@ -14,8 +14,8 @@
  *
  *  - Tokens expire after 2 minutes and work once, so once loaded they are refreshed every 90 s, when the
  *    tab comes back to the front (browsers slow timers in background tabs), and after each submit.
- *  - A failed load or token never blocks the page: the server rejects a submit with no token and the form
- *    shows its own error.
+ *  - A failed load or token never blocks the page: after 10 seconds at most the submit goes out without a token,
+ *    the server decides, and the form shows its own error.
  */
 (function () {
 	var inputs = Array.prototype.slice.call(document.querySelectorAll('input[data-devbase-recaptcha]'));
@@ -86,6 +86,8 @@
 
 		if (!input) { return; }
 
+		if (form.devbaseGaveUp) { form.devbaseGaveUp = false; return; }
+
 		if (fresh(input)) {
 			// This submit uses the token in the field; the next one needs a new token.
 			window.setTimeout(function () { refresh(); }, 1500);
@@ -95,12 +97,23 @@
 		event.preventDefault();
 		event.stopImmediatePropagation();
 
-		refresh([input]).then(function () {
+		if (form.devbaseWaiting) { return; }
+		form.devbaseWaiting = true;
+
+		var sent = false;
+		function send() {
+			if (sent) { return; }
+			sent = true;
+			form.devbaseWaiting = false;
+			form.devbaseGaveUp = !fresh(input); // No token to be had: let this one submit through.
 			if (typeof form.requestSubmit === 'function') {
 				form.requestSubmit(event.submitter || undefined);
 			} else {
 				form.submit();
 			}
-		});
+		}
+
+		refresh([input]).then(send, send);
+		window.setTimeout(send, 10000);
 	}, true);
 }());

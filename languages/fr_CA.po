@@ -895,8 +895,8 @@ msgstr "Courriel (SMTP)"
 msgid "Send the site's email through a real mail server instead of PHP mail()."
 msgstr "Envoyer les courriels du site par un vrai serveur de messagerie plutôt que par PHP mail()."
 
-msgid "Spam protection for forms: Cloudflare Turnstile or Google reCAPTCHA."
-msgstr "Protection des formulaires contre les pourriels : Cloudflare Turnstile ou Google reCAPTCHA."
+msgid "Spam protection for forms and login pages: Cloudflare Turnstile or Google reCAPTCHA."
+msgstr "Protection des formulaires et des pages de connexion contre les pourriels : Cloudflare Turnstile ou Google reCAPTCHA."
 
 msgid "Analytics IDs and custom scripts for the site's head and footer."
 msgstr "Identifiants d'analyse et scripts personnalisés pour l'en-tête et le pied de page du site."
@@ -1325,3 +1325,61 @@ msgstr "Ouvrir dans les soumissions"
 #, php-format
 msgid "Sent by the website of %1$s, %2$s"
 msgstr "Envoyé par le site web de %1$s, %2$s"
+
+msgid "The security check did not pass. Please try again."
+msgstr "La vérification de sécurité a échoué. Veuillez réessayer."
+
+msgid "Error:"
+msgstr "Erreur :"
+
+msgid "Login pages"
+msgstr "Pages de connexion"
+
+msgid "Protect login pages"
+msgstr "Protéger les pages de connexion"
+
+msgid "Asks for the active CAPTCHA (Turnstile or reCAPTCHA) on the WordPress and WooCommerce log in, lost password and registration forms. It starts once the check below has passed."
+msgstr "Demande le CAPTCHA actif (Turnstile ou reCAPTCHA) sur les formulaires de connexion, de mot de passe oublié et d’inscription de WordPress et de WooCommerce. La protection commence une fois la vérification ci-dessous réussie."
+
+msgid "Run the check"
+msgstr "Lancer la vérification"
+
+msgid "Off: switched off in wp-config.php (DEVBASE_LOGIN_CAPTCHA)."
+msgstr "Désactivé : coupé dans wp-config.php (DEVBASE_LOGIN_CAPTCHA)."
+
+msgid "Not protecting: turn on Turnstile or reCAPTCHA with both keys and save first."
+msgstr "Aucune protection : activez d’abord Turnstile ou reCAPTCHA avec ses deux clés, puis enregistrez."
+
+msgid "Not protecting: the check has not passed with the current keys and domain. Run it below."
+msgstr "Aucune protection : la vérification n’a pas réussi avec les clés et le domaine actuels. Lancez-la ci-dessous."
+
+msgid "On: the login pages are protected."
+msgstr "Activé : les pages de connexion sont protégées."
+
+msgid "Off: the check has passed. Switch it on and save to protect the login pages."
+msgstr "Désactivé : la vérification a réussi. Activez l’option et enregistrez pour protéger les pages de connexion."
+
+msgid "Turn on Turnstile or reCAPTCHA with both keys and save first: the check uses the saved settings."
+msgstr "Activez d’abord Turnstile ou reCAPTCHA avec ses deux clés, puis enregistrez : la vérification utilise les réglages enregistrés."
+
+msgid "The CAPTCHA did not load or refused this site. Check the site key and that this domain is allowed for it."
+msgstr "Le CAPTCHA ne s’est pas chargé ou a refusé ce site. Vérifiez la clé du site et que ce domaine y est autorisé."
+
+msgid "The check could not be run. Reload the page and try again."
+msgstr "La vérification n’a pas pu être lancée. Rechargez la page et réessayez."
+
+#, php-format
+msgid "The keys work, but Google scored you %1$s and logging in needs %2$s: you could be refused. Use Turnstile for the login pages."
+msgstr "Les clés fonctionnent, mais Google vous a donné la note %1$s et la connexion exige %2$s : vous pourriez être refusé. Utilisez Turnstile pour les pages de connexion."
+
+msgid "The CAPTCHA answered for another domain than this site's."
+msgstr "Le CAPTCHA a répondu pour un autre domaine que celui de ce site."
+
+msgid "The provider did not answer or refused the secret key. Check the secret key and try again."
+msgstr "Le fournisseur n’a pas répondu ou a refusé la clé secrète. Vérifiez la clé secrète et réessayez."
+
+msgid "The provider refused the token. Check that the site key and the secret key belong together."
+msgstr "Le fournisseur a refusé le jeton. Vérifiez que la clé du site et la clé secrète vont ensemble."
+
+msgid "The check passed."
+msgstr "La vérification a réussi."

@@ -158,6 +158,10 @@ require_once __DIR__ . '/inc/theme-settings/security/settings.php';
 // Reusable functions forms call to render/verify whichever provider is active.
 require_once __DIR__ . '/inc/theme-settings/security/verify.php';
 
+// The same CAPTCHA on the WordPress and WooCommerce login pages, and its tab with the check that must pass first.
+require_once __DIR__ . '/inc/theme-settings/security/login.php';
+require_once __DIR__ . '/inc/theme-settings/security/login-check.php';
+
 // Registers the Tracking sub-page (Analytics / Custom Scripts tabs).
 require_once __DIR__ . '/inc/theme-settings/tracking/settings.php';
 

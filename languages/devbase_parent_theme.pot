@@ -893,7 +893,7 @@ msgstr ""
 msgid "Send the site's email through a real mail server instead of PHP mail()."
 msgstr ""
 
-msgid "Spam protection for forms: Cloudflare Turnstile or Google reCAPTCHA."
+msgid "Spam protection for forms and login pages: Cloudflare Turnstile or Google reCAPTCHA."
 msgstr ""
 
 msgid "Analytics IDs and custom scripts for the site's head and footer."
@@ -1322,4 +1322,62 @@ msgstr ""
 
 #, php-format
 msgid "Sent by the website of %1$s, %2$s"
+msgstr ""
+
+msgid "The security check did not pass. Please try again."
+msgstr ""
+
+msgid "Error:"
+msgstr ""
+
+msgid "Login pages"
+msgstr ""
+
+msgid "Protect login pages"
+msgstr ""
+
+msgid "Asks for the active CAPTCHA (Turnstile or reCAPTCHA) on the WordPress and WooCommerce log in, lost password and registration forms. It starts once the check below has passed."
+msgstr ""
+
+msgid "Run the check"
+msgstr ""
+
+msgid "Off: switched off in wp-config.php (DEVBASE_LOGIN_CAPTCHA)."
+msgstr ""
+
+msgid "Not protecting: turn on Turnstile or reCAPTCHA with both keys and save first."
+msgstr ""
+
+msgid "Not protecting: the check has not passed with the current keys and domain. Run it below."
+msgstr ""
+
+msgid "On: the login pages are protected."
+msgstr ""
+
+msgid "Off: the check has passed. Switch it on and save to protect the login pages."
+msgstr ""
+
+msgid "Turn on Turnstile or reCAPTCHA with both keys and save first: the check uses the saved settings."
+msgstr ""
+
+msgid "The CAPTCHA did not load or refused this site. Check the site key and that this domain is allowed for it."
+msgstr ""
+
+msgid "The check could not be run. Reload the page and try again."
+msgstr ""
+
+#, php-format
+msgid "The keys work, but Google scored you %1$s and logging in needs %2$s: you could be refused. Use Turnstile for the login pages."
+msgstr ""
+
+msgid "The CAPTCHA answered for another domain than this site's."
+msgstr ""
+
+msgid "The provider did not answer or refused the secret key. Check the secret key and try again."
+msgstr ""
+
+msgid "The provider refused the token. Check that the site key and the secret key belong together."
+msgstr ""
+
+msgid "The check passed."
 msgstr ""

@@ -36,8 +36,10 @@ function devbase_security_active_provider() {
  * The widget markup for the currently active provider, ready to echo/print
  * straight into a form. Empty string if no provider is active — forms
  * should just skip rendering (and skip verification) in that case.
+ *
+ * @param string $action The reCAPTCHA action to make the token for. '' is the forms' own.
  */
-function devbase_security_widget_html() {
+function devbase_security_widget_html( $action = '' ) {
 	$provider = devbase_security_active_provider();
 
 	if ( 'turnstile' === $provider ) {
@@ -48,7 +50,7 @@ function devbase_security_widget_html() {
 
 		wp_enqueue_script( 'devbase-turnstile', 'https://challenges.cloudflare.com/turnstile/v0/api.js', array(), null, true );
 
-		return '<div class="cf-turnstile" data-sitekey="' . esc_attr( $site_key ) . '"></div>';
+		return '<div class="cf-turnstile" data-sitekey="' . esc_attr( $site_key ) . '"' . ( 'login' === $action ? ' data-before-interactive-callback="devbaseTurnstileInteractive"' : '' ) . '></div>';
 	}
 
 	if ( 'recaptcha' === $provider ) {
@@ -62,7 +64,7 @@ function devbase_security_widget_html() {
 		// the footer do not pay for it. The site key travels in the field's data-sitekey.
 		wp_enqueue_script( 'devbase-recaptcha-v3', get_template_directory_uri() . '/assets/js/recaptcha-v3.js', array(), (string) filemtime( get_template_directory() . '/assets/js/recaptcha-v3.js' ), array( 'in_footer' => true, 'strategy' => 'defer' ) );
 
-		return '<input type="hidden" name="g-recaptcha-response" value="" data-devbase-recaptcha data-sitekey="' . esc_attr( $site_key ) . '" data-action="' . esc_attr( devbase_security_recaptcha_action() ) . '">';
+		return '<input type="hidden" name="g-recaptcha-response" value="" data-devbase-recaptcha data-sitekey="' . esc_attr( $site_key ) . '" data-action="' . esc_attr( '' !== $action ? $action : devbase_security_recaptcha_action() ) . '">';
 	}
 
 	return '';
@@ -109,25 +111,27 @@ function devbase_security_allowed_hostnames() {
 }
 
 /**
- * Verifies a submitted CAPTCHA token against whichever provider is active.
+ * Has the active provider judge a token.
  *
- * @param string $token The token submitted with the form (field name
- *                       'cf-turnstile-response' for Turnstile, 'g-recaptcha-response'
- *                       for reCAPTCHA — read the right one before calling this).
- * @return bool True if verification passed, or if no provider is active
- *              (nothing to check, so nothing blocks the form). False only
- *              when a provider is active and the token failed verification.
+ * 'unavailable' is kept apart from 'refused': the provider did not answer, or it refused OUR secret key. A form treats both
+ * as a refusal; the login pages (login.php) must not lock people out over it.
+ *
+ * @param string $token     The token sent with the form.
+ * @param string $action    The reCAPTCHA action it must have been made for.
+ * @param float  $min_score The lowest reCAPTCHA score let through.
+ * @return array{result:string,reason:string,score:?float} result: 'ok', 'refused' or 'unavailable'.
  */
-function devbase_security_verify( $token ) {
+function devbase_security_check_token( $token, $action, $min_score ) {
+	$answer = static function ( $result, $reason = '', $score = null ) {
+		return array( 'result' => $result, 'reason' => $reason, 'score' => $score );
+	};
+
+	// Refused here, so that a monstrous or malformed "token" cannot make the provider's answer look like a breakdown.
+	if ( ! is_string( $token ) || ! preg_match( '/^[A-Za-z0-9._~:+\/=-]{1,8192}$/D', $token ) ) {
+		return $answer( 'refused', 'token' );
+	}
+
 	$provider = devbase_security_active_provider();
-
-	if ( null === $provider ) {
-		return true;
-	}
-
-	if ( empty( $token ) ) {
-		return false;
-	}
 
 	if ( 'turnstile' === $provider ) {
 		$secret = get_field( 'turnstile_secret_key', 'option' );
@@ -138,7 +142,7 @@ function devbase_security_verify( $token ) {
 	}
 
 	if ( empty( $secret ) ) {
-		return false;
+		return $answer( 'unavailable', 'secret' );
 	}
 
 	$response = wp_remote_post( $url, array(
@@ -150,39 +154,73 @@ function devbase_security_verify( $token ) {
 		),
 	) );
 
-	if ( is_wp_error( $response ) ) {
-		return false;
+	$body = is_wp_error( $response ) ? null : json_decode( wp_remote_retrieve_body( $response ), true );
+
+	if ( ! is_array( $body ) || ! isset( $body['success'] ) ) {
+		return $answer( 'unavailable', 'no-answer' );
 	}
 
-	$body = json_decode( wp_remote_retrieve_body( $response ), true );
-
 	if ( empty( $body['success'] ) ) {
-		return false;
+		$ours = array_intersect( (array) ( $body['error-codes'] ?? array() ), array( 'missing-input-secret', 'invalid-input-secret', 'internal-error' ) );
+
+		return $ours ? $answer( 'unavailable', (string) reset( $ours ) ) : $answer( 'refused', 'token' );
 	}
 
 	// The token must have been earned on this site. Both providers name the hostname the widget
 	// ran on; a token from another site using the same keys is refused.
 	if ( isset( $body['hostname'] ) && ! in_array( strtolower( (string) $body['hostname'] ), devbase_security_allowed_hostnames(), true ) ) {
-		return false;
+		return $answer( 'refused', 'hostname' );
 	}
 
 	if ( 'recaptcha' !== $provider ) {
-		return true;
+		return $answer( 'ok' );
 	}
 
 	// v3: "success" only means Google recognised the token. Whether to trust the
 	// visitor is the score, and the token must be for the action we asked for.
 	// An answer with no score is not a v3 answer (a v2 key's, say), so it fails.
 	if ( ! isset( $body['score'] ) || ! is_numeric( $body['score'] ) ) {
-		return false;
+		return $answer( 'refused', 'not-v3' );
 	}
 
 	// A v3 answer always names its action: one without it is not accepted.
-	if ( ! isset( $body['action'] ) || devbase_security_recaptcha_action() !== $body['action'] ) {
-		return false;
+	if ( ! isset( $body['action'] ) || $action !== $body['action'] ) {
+		return $answer( 'refused', 'action' );
 	}
 
-	return (float) $body['score'] >= devbase_security_recaptcha_min_score();
+	$score = (float) $body['score'];
+
+	return $score >= $min_score ? $answer( 'ok', '', $score ) : $answer( 'refused', 'score', $score );
+}
+
+/**
+ * Verifies a submitted CAPTCHA token against whichever provider is active.
+ *
+ * @param string $token The token submitted with the form (field name
+ *                       'cf-turnstile-response' for Turnstile, 'g-recaptcha-response'
+ *                       for reCAPTCHA — read the right one before calling this).
+ * @return bool True if verification passed, or if no provider is active
+ *              (nothing to check, so nothing blocks the form). False only
+ *              when a provider is active and the token failed verification.
+ */
+function devbase_security_verify( $token ) {
+	if ( null === devbase_security_active_provider() ) {
+		return true;
+	}
+
+	return 'ok' === devbase_security_check_token( $token, devbase_security_recaptcha_action(), devbase_security_recaptcha_min_score() )['result'];
+}
+
+/**
+ * The token sent for the active provider, '' when there is none.
+ *
+ * @param array|null $data The submitted values, raw (slashed, as in $_POST). Null reads $_POST.
+ */
+function devbase_security_request_token( $data = null ) {
+	$data  = is_array( $data ) ? $data : $_POST; // phpcs:ignore WordPress.Security.NonceVerification.Missing
+	$field = 'turnstile' === devbase_security_active_provider() ? 'cf-turnstile-response' : 'g-recaptcha-response';
+
+	return isset( $data[ $field ] ) && is_string( $data[ $field ] ) ? sanitize_text_field( wp_unslash( $data[ $field ] ) ) : '';
 }
 
 /**
@@ -195,16 +233,5 @@ function devbase_security_verify( $token ) {
  *                         Null reads $_POST.
  */
 function devbase_security_verify_request( $data = null ) {
-	$provider = devbase_security_active_provider();
-
-	if ( null === $provider ) {
-		return true;
-	}
-
-	$data  = is_array( $data ) ? $data : $_POST; // phpcs:ignore WordPress.Security.NonceVerification.Missing
-	$field = 'turnstile' === $provider ? 'cf-turnstile-response' : 'g-recaptcha-response';
-
-	$token = isset( $data[ $field ] ) && is_string( $data[ $field ] ) ? sanitize_text_field( wp_unslash( $data[ $field ] ) ) : '';
-
-	return devbase_security_verify( $token );
+	return devbase_security_verify( devbase_security_request_token( $data ) );
 }

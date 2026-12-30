@@ -10,6 +10,20 @@ see the README's Versioning section. Every release needs a section here.
 
 ## [Unreleased]
 
+## [1.64.0] — 2026-12-29
+
+### Added
+
+- **The CAPTCHA can protect the login pages** (Theme Settings > Security > Login pages, off by default): WordPress's and WooCommerce's log in, lost password and registration forms, with the Turnstile or reCAPTCHA v3 keys already set.
+  - It starts only after **Run the check** has passed, and pauses if the keys or the domain change.
+  - If the provider is down, or refuses the secret key, logins go through. `define( 'DEVBASE_LOGIN_CAPTCHA', false );` in `wp-config.php` turns it off.
+  - A refused CAPTCHA does not count towards the login limit. Apps, the REST API and one-click login are not concerned.
+  - A child theme that overrides WooCommerce's login templates must keep their form hooks. See the README, Security.
+
+### Fixed
+
+- **reCAPTCHA**: a form no longer waits forever when Google's script cannot load. It is sent after 10 seconds at most, and shows its own error.
+
 ## [1.63.0] — 2026-12-29
 
 ### Security

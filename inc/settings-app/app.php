@@ -50,7 +50,7 @@ function devbase_app_all_sections() {
 		'security'      => array(
 			'title'       => __( 'Security', 'devbase_parent_theme' ),
 			'icon'        => 'dashicons-shield',
-			'description' => __( 'Spam protection for forms: Cloudflare Turnstile or Google reCAPTCHA.', 'devbase_parent_theme' ),
+			'description' => __( 'Spam protection for forms and login pages: Cloudflare Turnstile or Google reCAPTCHA.', 'devbase_parent_theme' ),
 			'groups'      => array( 'group_devbase_security' ),
 			'classic'     => 'security-settings',
 		),
