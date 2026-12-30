@@ -19,7 +19,7 @@ define( 'DEVBASE_LOGIN_CODE_COOKIE', 'wordpress_devbase_code' );
 define( 'DEVBASE_LOGIN_CODE_DEVICE_COOKIE', 'wordpress_devbase_device_' );
 define( 'DEVBASE_LOGIN_CODE_TTL', 10 * MINUTE_IN_SECONDS );
 define( 'DEVBASE_LOGIN_CODE_DAYS', 30 );
-define( 'DEVBASE_LOGIN_CODE_MAX', 10 ); // Codes sent, and wrong codes typed, per person per hour.
+define( 'DEVBASE_LOGIN_CODE_MAX', 10 ); // Codes sent per person per hour. Wrong codes: devbase_login_code_max_wrong().
 define( 'DEVBASE_LOGIN_CODE_NETWORKS', 5 ); // Networks remembered per browser: home, office, phone…
 
 // --- The tab ----------------------------------------------------------------
@@ -52,7 +52,26 @@ function devbase_login_code_fields() {
 			'instructions'      => __( 'To switch it on, save once: a code is sent to your own email address. Type it here and save again.', 'devbase_parent_theme' ),
 			'conditional_logic' => $on,
 		),
+		array(
+			'key'               => 'field_devbase_login_code_max_wrong',
+			'label'             => __( 'Wrong codes allowed per hour', 'devbase_parent_theme' ),
+			'name'              => 'login_code_max_wrong',
+			'type'              => 'number',
+			'default_value'     => 5,
+			'min'               => 3,
+			'max'               => 20,
+			'step'              => 1,
+			'instructions'      => __( 'After this many, the person has to wait until the hour is over. From 3 to 20.', 'devbase_parent_theme' ),
+			'conditional_logic' => $on,
+		),
 	);
+}
+
+/** How many wrong codes a person may type per hour: the setting, 5 when it was never saved, always between 3 and 20. */
+function devbase_login_code_max_wrong() {
+	$max = (int) get_field( 'login_code_max_wrong', 'option' );
+
+	return $max ? min( 20, max( 3, $max ) ) : 5;
 }
 
 // Never stored, and not shown once it is on.
@@ -244,7 +263,7 @@ function devbase_login_code_busy() {
 
 /** Makes a new code for a pending login and sends it. */
 function devbase_login_code_send( WP_User $user, array $state ) {
-	if ( $state['sent'] >= DEVBASE_LOGIN_CODE_MAX || $state['wrong'] >= DEVBASE_LOGIN_CODE_MAX ) {
+	if ( $state['sent'] >= DEVBASE_LOGIN_CODE_MAX || $state['wrong'] >= devbase_login_code_max_wrong() ) {
 		return devbase_login_code_too_many();
 	}
 
@@ -313,7 +332,7 @@ function devbase_login_code_check( WP_User $user, $typed ) {
 	$stored = get_user_meta( $user->ID, DEVBASE_LOGIN_CODE_META, true );
 	$state  = devbase_login_code_state( $user->ID );
 
-	if ( $state['wrong'] >= DEVBASE_LOGIN_CODE_MAX ) {
+	if ( $state['wrong'] >= devbase_login_code_max_wrong() ) {
 		return devbase_login_code_too_many();
 	}
 

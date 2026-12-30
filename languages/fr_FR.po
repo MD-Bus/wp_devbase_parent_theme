@@ -1495,3 +1495,9 @@ msgstr "Se connecter"
 
 msgid "Send a new code"
 msgstr "Envoyer un nouveau code"
+
+msgid "Wrong codes allowed per hour"
+msgstr "Codes erronés autorisés par heure"
+
+msgid "After this many, the person has to wait until the hour is over. From 3 to 20."
+msgstr "Au-delà, la personne doit attendre la fin de l'heure. De 3 à 20."

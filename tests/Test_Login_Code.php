@@ -27,6 +27,7 @@ class Test_Login_Code extends WP_UnitTestCase {
 		$_COOKIE = array();
 		update_field( 'login_code_enabled', 0, 'option' );
 		delete_option( 'devbase_login_code_confirmed' );
+		delete_field( 'login_code_max_wrong', 'option' );
 		parent::tear_down();
 	}
 
@@ -78,12 +79,28 @@ class Test_Login_Code extends WP_UnitTestCase {
 
 	public function test_wrong_codes_run_out_and_a_new_login_does_not_reset_them() {
 		$this->log_in();
-		for ( $i = 0; $i < DEVBASE_LOGIN_CODE_MAX; $i++ ) {
+		for ( $i = 0; $i < 5; $i++ ) {
 			$this->assertSame( 'devbase_login_code_wrong', devbase_login_code_check( $this->user, $this->wrong() )->get_error_code() );
 		}
 		$this->assertSame( 'devbase_login_code_limit', devbase_login_code_check( $this->user, $this->code() )->get_error_code() );
 		$this->log_in();
 		$this->assertCount( 1, $this->mails );
+	}
+
+	public function test_the_number_of_wrong_codes_is_a_setting_within_limits() {
+		$this->assertSame( 5, devbase_login_code_max_wrong() );
+		foreach ( array( '8' => 8, '1' => 3, '-4' => 3, '500' => 20, 'x' => 5 ) as $saved => $used ) {
+			update_field( 'login_code_max_wrong', $saved, 'option' );
+			$this->assertSame( $used, devbase_login_code_max_wrong(), (string) $saved );
+		}
+
+		update_field( 'login_code_max_wrong', 3, 'option' );
+		$this->log_in();
+		for ( $i = 0; $i < 3; $i++ ) {
+			$this->assertSame( 'devbase_login_code_wrong', devbase_login_code_check( $this->user, $this->wrong() )->get_error_code() );
+		}
+		$this->assertSame( 'devbase_login_code_limit', devbase_login_code_check( $this->user, $this->code() )->get_error_code() );
+		$this->assertSame( 'devbase_login_code_limit', devbase_login_code_send( $this->user, devbase_login_code_state( $this->user->ID ) )->get_error_code() );
 	}
 
 	public function test_a_new_code_replaces_the_earlier_one() {

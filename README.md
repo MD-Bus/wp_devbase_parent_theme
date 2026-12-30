@@ -217,7 +217,8 @@ leads to the home page; a session that merely expires does not.
 
 - Asked on a browser that was not remembered, on a new network, and every 30 days. Only at login: a session in progress is
   never interrupted. Changing the password forgets every browser.
-- A code works once, for 10 minutes; 10 wrong codes, or 10 emails, in an hour stop that person's code logins until the hour is over.
+- A code works once, for 10 minutes; 5 wrong codes in an hour (**Wrong codes allowed per hour**, 3 to 20), or 10 emails, stop that person's
+  code logins until the hour is over. It counts per person, not per IP address.
 - **Broken email cannot lock you out.** Switching it on takes a code that arrived. When a code cannot be sent the login goes on
   without it, and other email settings or another domain pause it. An email accepted for sending and then lost cannot be
   detected: use one-click login, or `define( 'DEVBASE_LOGIN_CODE', false );` in `wp-config.php`.

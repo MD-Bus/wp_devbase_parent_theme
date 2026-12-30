@@ -1493,3 +1493,9 @@ msgstr ""
 
 msgid "Send a new code"
 msgstr ""
+
+msgid "Wrong codes allowed per hour"
+msgstr ""
+
+msgid "After this many, the person has to wait until the hour is over. From 3 to 20."
+msgstr ""

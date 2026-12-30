@@ -10,6 +10,12 @@ see the README's Versioning section. Every release needs a section here.
 
 ## [Unreleased]
 
+## [1.66.0] — 2026-12-30
+
+### Added
+
+- **Login code: choose how many wrong codes are allowed per hour** (Theme Settings > Security > Login code, 3 to 20). The default is now 5; it was fixed at 10. After that the person waits until the hour is over, even with the right code. It counts per person, whatever their IP address, and starts over once a right code is typed.
+
 ## [1.65.2] — 2026-12-30
 
 ### Changed
