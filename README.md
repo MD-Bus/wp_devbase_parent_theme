@@ -199,8 +199,8 @@ registration forms and on WooCommerce's My Account ones, `wp_login_form()` inclu
 - A child theme that overrides WooCommerce's login templates must keep their `woocommerce_login_form`,
   `woocommerce_register_form` and `woocommerce_lostpassword_form` hooks, or those forms are refused.
 
-**Login address** (off by default) moves the login page to `/your-address`. `wp-login.php` then answers 404 to anyone who has
-not opened that address in this browser in the last 30 days.
+**Login address** (off by default) moves the login page to `/your-address`. `wp-login.php` and `wp-admin` then lead to the site's
+own 404 page for anyone who has not opened that address in this browser in the last 30 days.
 
 - No server rule is needed. The site and WordPress must be on the same domain, or it stays off.
 - Only the log in, lost password and registration screens and posted passwords are stopped. Any other `wp-login.php` action

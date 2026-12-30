@@ -1,7 +1,7 @@
 <?php
 
 // The site's own login address (Theme Settings > Security > Login address). /your-address opens the login page, and
-// wp-login.php answers 404 to anyone who has not been through it. Fewer bots; not a lock: passwords, 2FA and the login
+// wp-login.php sends anyone who has not been through it to the site's own 404 page. Fewer bots; not a lock: passwords, 2FA and the login
 // limit are what protect an account.
 //
 // How it works: the address leaves a signed cookie in the browser and sends it to the real wp-login.php. No server rule
@@ -255,6 +255,11 @@ function devbase_login_address_allows( $action, $slug ) {
 	return (bool) apply_filters( 'devbase/login_address/allow', $open, $action );
 }
 
+/** An address that does not exist, so the site shows its own 404 page. */
+function devbase_login_address_not_found_url() {
+	return get_option( 'permalink_structure' ) ? home_url( '/not-found/' ) : home_url( '/?error=404' );
+}
+
 /** Turns a stranger away from wp-login.php. */
 function devbase_login_address_guard() {
 	$slug = devbase_login_address_slug();
@@ -264,7 +269,9 @@ function devbase_login_address_guard() {
 	}
 
 	if ( ! devbase_login_address_allows( isset( $GLOBALS['action'] ) ? (string) $GLOBALS['action'] : 'login', $slug ) ) {
-		wp_die( esc_html__( 'Page not found.', 'devbase_parent_theme' ), esc_html__( 'Page not found', 'devbase_parent_theme' ), array( 'response' => 404 ) );
+		nocache_headers();
+		wp_safe_redirect( devbase_login_address_not_found_url() );
+		exit;
 	}
 
 	// A wrong password on the site's own form continues on wp-login.php, which prints its form without the field.

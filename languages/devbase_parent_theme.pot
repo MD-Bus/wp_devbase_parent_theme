@@ -1409,12 +1409,6 @@ msgstr ""
 msgid "Another plugin already changes the login address. Switch that off first."
 msgstr ""
 
-msgid "Page not found."
-msgstr ""
-
-msgid "Page not found"
-msgstr ""
-
 msgid "Login code"
 msgstr ""
 

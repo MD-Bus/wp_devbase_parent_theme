@@ -149,24 +149,30 @@ class Test_Login_Address extends WP_UnitTestCase {
 		$this->assertSame( $login, apply_filters( 'logout_redirect', $login, '', wp_get_current_user() ) );
 	}
 
-	public function test_login_init_refuses_a_stranger_with_a_404() {
+	public function test_a_stranger_is_sent_to_the_sites_own_404() {
 		$GLOBALS['action'] = 'login';
-		$status            = 0;
-		$handler           = function () use ( &$status ) {
-			return function ( $message, $title, $args ) use ( &$status ) {
-				$status = $args['response'];
-				throw new WPDieException( 'refused' );
-			};
+		$sent              = '';
+		$catch             = function ( $location ) use ( &$sent ) {
+			$sent = $location;
+			throw new WPDieException( 'sent' ); // Before the exit.
 		};
-		add_filter( 'wp_die_handler', $handler, 99 );
 		$this->assertSame( 9999, has_action( 'login_init', 'devbase_login_address_guard' ) );
+		add_filter( 'wp_redirect', $catch );
 		try {
 			devbase_login_address_guard();
 		} catch ( WPDieException $e ) {
-			$this->assertSame( 'refused', $e->getMessage() );
+			$this->assertSame( 'sent', $e->getMessage() );
 		}
-		$this->assertSame( 404, $status );
 		unset( $GLOBALS['action'] );
+		$this->assertSame( home_url( '/not-found/' ), $sent );
+		$this->go_to( $sent );
+		$this->assertTrue( is_404() );
+	}
+
+	public function test_the_404_works_without_pretty_permalinks() {
+		$this->set_permalink_structure( '' );
+		$this->go_to( devbase_login_address_not_found_url() );
+		$this->assertTrue( is_404() );
 	}
 
 	public function test_a_one_click_login_link_is_recognised_from_its_address() {

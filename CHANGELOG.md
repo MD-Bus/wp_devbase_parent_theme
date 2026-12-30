@@ -10,6 +10,12 @@ see the README's Versioning section. Every release needs a section here.
 
 ## [Unreleased]
 
+## [1.65.1] — 2026-12-30
+
+### Changed
+
+- **Login address: a visitor turned away from `wp-login.php` or `wp-admin` now sees the site's own 404 page**, with its design and menu, instead of WordPress's plain "Page not found." box.
+
 ## [1.65.0] — 2026-12-30
 
 ### Added

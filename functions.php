@@ -162,7 +162,7 @@ require_once __DIR__ . '/inc/theme-settings/security/verify.php';
 require_once __DIR__ . '/inc/theme-settings/security/login.php';
 require_once __DIR__ . '/inc/theme-settings/security/login-check.php';
 
-// The site's own login address: wp-login.php answers 404 to whoever has not opened it.
+// The site's own login address: wp-login.php leads to the site's 404 page for whoever has not opened it.
 require_once __DIR__ . '/inc/theme-settings/security/login-address.php';
 
 // A code by email after the password, on a new browser or network. After login.php: it runs once the CAPTCHA has passed.

@@ -1411,12 +1411,6 @@ msgstr "Cette adresse est déjà utilisée sur ce site. Choisissez-en une autre.
 msgid "Another plugin already changes the login address. Switch that off first."
 msgstr "Une autre extension change déjà l'adresse de connexion. Désactivez-la d'abord."
 
-msgid "Page not found."
-msgstr "Page introuvable."
-
-msgid "Page not found"
-msgstr "Page introuvable"
-
 msgid "Login code"
 msgstr "Code de connexion"
 
